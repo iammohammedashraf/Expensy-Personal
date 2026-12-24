@@ -80,6 +80,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_amoledSubtitle => 'فرض خلفيات سوداء في الوضع الداكن';
 
   @override
+  String get settings_digits => 'الأرقام';
+
+  @override
+  String get settings_digitsSub =>
+      'الأرقام العربية تتبع لغة التطبيق. شغّل ده عشان يكتب 123 في كل مكان.';
+
+  @override
+  String get settings_digitsAuto => 'لغة التطبيق';
+
+  @override
+  String get settings_digitsLatin => '123 لاتينية';
+
+  @override
   String get settings_systemDefault => 'الافتراضي للنظام';
 
   @override
@@ -143,8 +156,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_privacy => 'الخصوصية';
 
   @override
-  String get settings_privacySubtitle =>
-      'يتم تخزين جميع البيانات محليًا — ١٠٠٪ بدون إنترنت';
+  String settings_privacySubtitle(String percent) {
+    return 'يتم تخزين جميع البيانات محليًا — $percent٪ بدون إنترنت';
+  }
 
   @override
   String get settings_github => 'جيثب';
@@ -690,8 +704,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_getStarted => 'البدء';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'متتبع أموالك الشخصي وبدون إنترنت بنسبة ١٠٠٪.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'متتبع أموالك الشخصي وبدون إنترنت بنسبة $percent٪.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟';
+  }
 
   @override
   String get onboarding_restoring => 'جاري الاستعادة...';
@@ -869,10 +884,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budget_budgeted => 'الميزانية المحددة';
 
   @override
+  String get budget_budgetedPerMonth => 'الميزانية المحددة في الشهر';
+
+  @override
   String get budget_leftToSpend => 'متبقي للإنفاق';
 
   @override
   String get budget_spent => 'ما تم إنفاقه';
+
+  @override
+  String get budget_spentThisMonth => 'ما تم إنفاقه هذا الشهر';
 
   @override
   String get budget_overLimit => 'تجاوز الحد';
@@ -1046,6 +1067,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'أقساط القروض';
+
+  @override
+  String get calendar_forwardCards => 'كشوف البطاقات';
 
   @override
   String get calendar_lendedDue => 'المستحقات المتوقع استردادها';
@@ -2050,7 +2074,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_income => 'دخل';
 
   @override
-  String get recurring_2D => '−٢ي';
+  String recurring_2D(String days) {
+    return '−$daysي';
+  }
 
   @override
   String get recurring_skipNextPayment => 'تخطي الدفعة القادمة؟';
@@ -2731,7 +2757,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardHolderOptional => 'اسم حامل البطاقة (اختياري)';
 
   @override
-  String get accounts_last4Digits => 'آخر ٤';
+  String accounts_last4Digits(String digits) {
+    return 'آخر $digits';
+  }
 
   @override
   String get accounts_expiryDate => 'تاريخ الانتهاء (شهر/سنة)';
@@ -2746,13 +2774,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_statementDayOptional => 'يوم كشف الحساب';
 
   @override
-  String get accounts_statementDayExample => 'مثال: ٢٠';
+  String accounts_statementDayExample(String day) {
+    return 'مثال: $day';
+  }
 
   @override
   String get accounts_dueDayOptional => 'يوم الاستحقاق';
 
   @override
-  String get accounts_dueDayExample => 'مثال: ١٠';
+  String accounts_dueDayExample(String day) {
+    return 'مثال: $day';
+  }
 
   @override
   String get accounts_linkedAccountOptional => 'الحساب البنكي المرتبط';
@@ -2790,7 +2822,7 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'تم تحديد $countText',
-      one: 'تم تحديد ١',
+      one: 'تم تحديد $countText',
     );
     return '$_temp0';
   }
@@ -2823,7 +2855,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presets_new => 'جديد';
 
   @override
-  String get presets_presetName => 'اسم القالب (مثال: قهوة الصباح)';
+  String get presets_presetName => 'اسم النموذج (مثال: قهوة الصبح)';
 
   @override
   String get presets_defaultAmount => 'المبلغ الافتراضي';
@@ -2973,8 +3005,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'يلزم فئتان على الأقل لتقسيم المعاملة.';
 
   @override
-  String get split_categoryAndAmountRequired =>
-      'يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من ٠.';
+  String split_categoryAndAmountRequired(String zero) {
+    return 'يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من $zero.';
+  }
 
   @override
   String get presets_addQuickPresets => 'إضافة نماذج سريعة بضغطة واحدة';
@@ -2992,10 +3025,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presets_createPreset => 'إنشاء نموذج';
 
   @override
-  String get presets_editQuickPreset => 'تعديل النموذج السريع';
+  String get presets_editQuickPreset => 'تعديل النموذج';
 
   @override
-  String get presets_newQuickPreset => 'نموذج سريع جديد';
+  String get presets_newQuickPreset => 'نموذج جديد';
 
   @override
   String get savings_addContribution => 'إضافة مساهمة';
@@ -3019,7 +3052,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savings_toAccount => 'إلى حساب';
 
   @override
-  String get presets_quickLog => 'تسجيل سريع';
+  String get presets_quickLog => 'النماذج الجاهزة';
 
   @override
   String accounts_dueOnDay(String day) {
@@ -3147,8 +3180,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_featureBudgetTitle => 'تنبيهات تتبع الميزانية';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      'تلقَّ تنبيهات عند الوصول إلى ٨٠٪ أو ١٠٠٪ من حد الإنفاق للفئة.';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return 'تلقَّ تنبيهات عند الوصول إلى $low٪ أو $high٪ من حد الإنفاق للفئة.';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => 'الاشتراكات المتكررة';
@@ -3642,7 +3676,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_unpinFromWidget => 'إلغاء التثبيت';
 
   @override
-  String get accounts_maxPinnedWarning => 'لا يمكنك تثبيت أكثر من ٣ حسابات';
+  String accounts_maxPinnedWarning(String count) {
+    return 'لا يمكنك تثبيت أكثر من $count حسابات';
+  }
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3800,7 +3836,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certificates_payoutOverride => 'العائد (تعديل يدوي)';
 
   @override
-  String get certificates_dayRange => 'اليوم (١-٣١)';
+  String certificates_dayRange(String from, String to) {
+    return 'اليوم ($from-$to)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3928,8 +3966,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities =>
-      'لا توجد التزامات مسجلة! إجمالي الديون ٠.٠٠.';
+  String netWorth_zeroLiabilities(String zero) {
+    return 'لا توجد التزامات مسجلة! إجمالي الديون $zero.';
+  }
 
   @override
   String get netWorth_lentDebts => 'الديون';
@@ -3963,7 +4002,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_cardholderName => 'اسم حامل البطاقة';
 
   @override
-  String get onboarding_last4Digits => 'آخر ٤ أرقام';
+  String onboarding_last4Digits(String digits) {
+    return 'آخر $digits أرقام';
+  }
 
   @override
   String get onboarding_cardColor => 'لون البطاقة';
@@ -4129,8 +4170,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule =>
-      'ليلياً حوالي ٢:٠٠ صباحاً إلى المجلد المختار';
+  String backup_nightlySchedule(String time) {
+    return 'ليلياً حوالي $time صباحاً إلى المجلد المختار';
+  }
 
   @override
   String get backup_noFolderSelected => 'لم يتم اختيار مجلد';
@@ -4158,8 +4200,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_backUpNow => 'نسخ احتياطي الآن';
 
   @override
-  String get backup_androidIdleNote =>
-      'يعمل حوالي ٢:٠٠ صباحاً. قد يؤخره النظام أثناء خمول الهاتف.';
+  String backup_androidIdleNote(String time) {
+    return 'يعمل حوالي $time صباحاً. قد يؤخره النظام أثناء خمول الهاتف.';
+  }
 
   @override
   String get backup_selectAll => 'تحديد الكل';
@@ -4671,10 +4714,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outlook_upcoming => 'القادم';
 
   @override
-  String get outlook_next45 => 'خلال ٤٥ يومًا';
+  String outlook_next45(String days) {
+    return 'خلال $days يومًا';
+  }
 
   @override
-  String get outlook_nothingUpcoming => 'لا شيء مجدول خلال ٤٥ يومًا القادمة.';
+  String outlook_nothingUpcoming(String days) {
+    return 'لا شيء مجدول خلال $days يومًا القادمة.';
+  }
 
   @override
   String get outlook_projection => 'نظرة أبعد';
@@ -5984,6 +6031,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get version_stateUnknown => 'لسه متشيكش';
 
   @override
+  String get version_copied => 'الإصدار اتنسخ';
+
+  @override
+  String get version_sheetTitle => 'الإصدار';
+
+  @override
+  String get version_sheetName => 'الاسم';
+
+  @override
+  String get version_sheetBuild => 'البناء';
+
+  @override
+  String version_sheetBehind(String count) {
+    return 'ورا بـ $count إصدار';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'معرفتش أوصل لآخر إصدار';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'آخر رد: بناء $build';
+  }
+
+  @override
   String get update_checking => 'بيشوف فيه نسخة أحدث';
 
   @override
@@ -6244,6 +6316,54 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_activityLog => 'سجل النشاط';
+
+  @override
+  String settings_activityLogSub(String hours) {
+    return 'كل اللي اتغير في آخر $hours ساعة';
+  }
+
+  @override
+  String get activity_title => 'سجل النشاط';
+
+  @override
+  String activity_window(String hours) {
+    return 'آخر $hours ساعة';
+  }
+
+  @override
+  String activity_empty(String hours) {
+    return 'مفيش حاجة اتغيرت في آخر $hours ساعة.';
+  }
+
+  @override
+  String get activity_added => 'إضافة';
+
+  @override
+  String get activity_edited => 'تعديل';
+
+  @override
+  String get activity_deleted => 'حذف';
+
+  @override
+  String get activity_restored => 'استرجاع';
+
+  @override
+  String get activity_imported => 'استيراد';
+
+  @override
+  String get activity_backupRestored => 'استرجاع نسخة';
+
+  @override
+  String get activity_trashEmptied => 'تفريغ السلة';
+
+  @override
+  String get activity_openTrash => 'في السلة';
+
+  @override
+  String get activity_gone => 'الحاجة دي مش موجودة خلاص';
+
+  @override
   String recurring_restOfMonth(Object month) {
     return 'بقية $month';
   }
@@ -6345,6 +6465,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get balanceChanges_title => 'تغييرات الرصيد';
+
+  @override
+  String get balanceChanges_handEditsTitle => 'تعديلات يدوية';
 
   @override
   String get balanceChanges_notSpending => 'مش مصروف';
@@ -6680,6 +6803,29 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'خصص $amount كل شهر على مدى $months أشهر';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'خصص $amount قبل الشهر القادم';
+  }
+
+  @override
+  String card_instalmentsSetAsideTwoMonths(String amount) {
+    return 'خصص $amount كل شهر على مدى شهرين';
+  }
+
+  @override
+  String card_instalmentsSetAsideManyMonths(String amount, String months) {
+    return 'خصص $amount كل شهر على مدى $months شهرًا';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'المتبقي كله مستحق هذا الشهر';
+
+  @override
   String card_instalmentsRemainingLine(
       String remaining, String total, String month) {
     return 'فاضل $remaining من $total · آخر قسط $month';
@@ -6724,8 +6870,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_reserve => 'الاحتياطي';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount مستحق في ٣٠ يوم';
+  String position_due30(Object amount, Object days) {
+    return '$amount مستحق في $days يوم';
   }
 
   @override
@@ -6810,6 +6956,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get position_lent => 'فلوس ليك عند الناس';
+
+  @override
+  String get position_overdrawnAccounts => 'حسابات مكشوفة';
 
   @override
   String get position_cards => 'البطاقات';
@@ -7067,7 +7216,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_trashRetention => 'مدة الاحتفاظ في السلة';
 
   @override
-  String settings_trashRetentionDays(int count) {
+  String settings_trashRetentionDays(String count) {
     return '$count يوم';
   }
 
@@ -7270,4 +7419,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsNew_kindRemoved => 'محذوف';
+
+  @override
+  String get lock_title => 'قرش مقفول';
+
+  @override
+  String get lock_subtitle => 'اكتب الأربع أرقام';
+
+  @override
+  String get lock_wrong => 'الرقم مش صح';
+
+  @override
+  String get lock_setTitle => 'اختار رقم سري';
+
+  @override
+  String get lock_setSubtitle => 'أربع أرقام، هيتسألوا في كل مرة التطبيق يفتح';
+
+  @override
+  String get lock_confirmTitle => 'كرر الرقم السري';
+
+  @override
+  String get lock_confirmSubtitle => 'اكتب نفس الأربع أرقام تاني';
+
+  @override
+  String get lock_mismatch => 'الرقمين مش زي بعض';
+
+  @override
+  String get settings_appLockChange => 'تغيير الرقم السري';
+
+  @override
+  String get settings_appLockRecovery =>
+      'الرقم السري مفيش طريقة ترجعه. القفل مش بيتكتب في النسخة الاحتياطية، فإعادة التثبيت واسترجاع نسخة بيرجع التطبيق مفتوح.';
+
+  @override
+  String get settings_textSizeSmall => 'صغير';
+
+  @override
+  String get settings_textSizeNormal => 'عادي';
+
+  @override
+  String get settings_textSizeLarge => 'كبير';
+
+  @override
+  String get settings_periodAsLeft => 'زي ما سبتها';
+
+  @override
+  String get settings_periodThisMonth => 'الشهر ده';
+
+  @override
+  String settings_periodLast30(String count) {
+    return 'آخر $count يوم';
+  }
+
+  @override
+  String get settings_periodAll => 'كل الوقت';
+
+  @override
+  String get presets_title => 'النماذج الجاهزة';
+
+  @override
+  String presets_count(String count) {
+    return '$count نموذج';
+  }
+
+  @override
+  String get presets_filterAll => 'الكل';
+
+  @override
+  String get presets_duplicate => 'نسخة';
+
+  @override
+  String get presets_deleteTitle => 'تحذف النموذج ده؟';
+
+  @override
+  String presets_deleteBody(String title) {
+    return '«$title» هيتشال. تقدر ترجعه فورًا بعدها.';
+  }
+
+  @override
+  String get presets_emptyWhat =>
+      'النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.';
+
+  @override
+  String get presets_seeAll => 'شوف الكل';
+
+  @override
+  String get common_delete => 'حذف';
+
+  @override
+  String get presets_starterCoffee => 'قهوة';
+
+  @override
+  String get presets_starterTransport => 'مواصلات';
+
+  @override
+  String get presets_starterGroceries => 'سوبر ماركت';
+
+  @override
+  String get presets_starterInternet => 'إنترنت';
+
+  @override
+  String get presets_amountFixed => 'مبلغ ثابت';
+
+  @override
+  String get presets_amountAsk => 'اسأل كل مرة';
+
+  @override
+  String get presets_note => 'ملاحظة (اختياري)';
+
+  @override
+  String get presets_saveAsTemplate => 'حفظ كنموذج';
 }

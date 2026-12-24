@@ -7,6 +7,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {
@@ -91,15 +92,17 @@ void main() {
       app.budgets = [budget];
       app.transactions = [txPrev1, txPrev2, txCurr];
 
+      // July was unspent, so its 300 carries into August: August's effective
+      // allowance is 600 and it spent 240, which carries 360 into September.
       final rollover = app.budgetRollover(budget, now);
-      expect(rollover, 60.0);
+      expect(rollover, 360.0);
 
       final allowance = app.budgetEffectiveAllowance(budget, now);
-      expect(allowance, 360.0); // 300 base + 60 rollover
+      expect(allowance, 660.0); // 300 base + 360 rollover
 
       final spent = app.budgetSpent(budget, now);
       expect(spent, 50.0);
-      expect(allowance - spent, 310.0);
+      expect(allowance - spent, 610.0);
       expect(app.budgetExceeded(budget), false);
     });
 
@@ -128,7 +131,9 @@ void main() {
         categoryId: 'cat_dining',
         amount: 200.0,
         period: 'monthly',
-        createdAt: DateTime(2026, 6, 1),
+        // Created in the month that overspent: an unspent month before it
+        // would carry its own allowance and mask the deficit.
+        createdAt: DateTime(2026, 8, 1),
         allowRollover: true,
       );
 
@@ -199,7 +204,9 @@ void main() {
         categoryId: 'cat_trip',
         amount: 100.0,
         period: 'monthly',
-        createdAt: DateTime(2026, 6, 1),
+        // Created in the month that overspent, so no earlier surplus is in the
+        // carry when the clamp is measured.
+        createdAt: DateTime(2026, 8, 1),
         allowRollover: true,
       );
 
@@ -236,7 +243,9 @@ void main() {
         categoryId: 'cat_snack',
         amount: 70.0,
         period: 'weekly',
-        createdAt: DateTime(2026, 8, 1),
+        // The week that spent is the first week of the carry; earlier unspent
+        // weeks would add their own allowance to it.
+        createdAt: DateTime(2026, 9, 7),
         allowRollover: true,
       );
 
@@ -328,9 +337,9 @@ void main() {
       app.rebuildSplitsCache();
 
       final rollover = app.budgetRollover(budget, now);
-      // 200 budget - 80 split spent = 120 surplus
-      expect(rollover, 120.0);
-      expect(app.budgetEffectiveAllowance(budget, now), 320.0);
+      // July was unspent (200 carries), August spent 80 of its 400 -> 320.
+      expect(rollover, 320.0);
+      expect(app.budgetEffectiveAllowance(budget, now), 520.0);
     });
   });
 
@@ -451,21 +460,22 @@ void main() {
       await tester.tap(find.text('Groceries').first);
       await tester.pumpAndSettle();
 
-      // Verify the sheet opened with Rollover (Envelope) switch
-      expect(find.text('Rollover (Envelope)'), findsOneWidget);
-      expect(find.byType(SwitchListTile), findsOneWidget);
+      // The form opens on the one entry card, with the rollover switch as a
+      // row on it: the label, the value and the switch in the row's own
+      // trailing slot, not a SwitchListTile of its own.
+      expect(find.byType(EntryCard), findsOneWidget);
+      final rollover = find.byKey(const Key('budgetRollover'));
+      expect(rollover, findsOneWidget);
 
-      final switchWidget = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(switchWidget.value, true);
+      expect(tester.widget<Switch>(rollover).value, true);
 
       // Tap the switch to toggle it
-      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.ensureVisible(rollover);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(rollover);
       await tester.pumpAndSettle();
 
-      final updatedSwitch = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(updatedSwitch.value, false);
+      expect(tester.widget<Switch>(rollover).value, false);
     });
   });
 }

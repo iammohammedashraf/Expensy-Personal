@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../providers/aggregations.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
@@ -181,8 +182,11 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // form control: the strip itself moves and the month under his
             // finger is the one the figures below describe.
             if (owned)
+            // Tall enough for the Arabic line box: at 32 the Tajawal month
+            // was clipped at the top of the pager in Arabic while the Latin
+            // one fitted.
             SizedBox(
-              height: 32,
+              height: 42,
               child: PageView.builder(
                 key: const Key('instMonthPager'),
                 controller: _pager,
@@ -220,6 +224,50 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
               color: Ember.accent,
               size: 20,
             ),
+            // The line he asked to sit beside the month's own figure: what the
+            // rest of the plans costs him a month, from what is still due and
+            // the months left before the last payment lands.
+            Builder(builder: (_) {
+              final t = planTotals(plans,
+                  currency: currency, toMain: app.convertToMain);
+              final last = t.lastPayment;
+              if (t.remaining <= 0 || last == null) return const SizedBox.shrink();
+              // What this month itself still takes: it comes out of the pot
+              // before the rest is divided, so the months on the line are the
+              // months the money is actually divided across.
+              final thisMonthDue = plans.fold<double>(
+                  0,
+                  (a, p) =>
+                      a +
+                      p.amount *
+                          planDatesInMonth(p, DateTime(now.year, now.month))
+                              .length);
+              final setAside = setAsidePerMonth(t.remaining, last, now,
+                  dueThisMonth: thisMonthDue);
+              final amount = fmt(setAside.perMonth);
+              // Arabic takes a plural for three to ten and the singular for
+              // eleven and up, so the count picks the sentence rather than
+              // being dropped into one form.
+              final line = setAside.monthsLeft <= 0
+                  ? l10n.card_instalmentsSetAsideDueNow
+                  : setAside.monthsLeft == 1
+                      ? l10n.card_instalmentsSetAsideOneMonth(amount)
+                      : setAside.monthsLeft == 2
+                          ? l10n.card_instalmentsSetAsideTwoMonths(amount)
+                          : setAside.monthsLeft <= 10
+                              ? l10n.card_instalmentsSetAsideMonths(amount,
+                                  Numerals.count(setAside.monthsLeft))
+                              : l10n.card_instalmentsSetAsideManyMonths(amount,
+                                  Numerals.count(setAside.monthsLeft));
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  line,
+                  key: const Key('instSetAside'),
+                  style: const TextStyle(fontSize: 12, color: Ember.muted),
+                ),
+              );
+            }),
             if (dueRows.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),

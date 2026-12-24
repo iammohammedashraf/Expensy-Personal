@@ -742,7 +742,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                           Icon(Icons.notifications_outlined,
                               size: 10, color: cs.secondary),
                           const SizedBox(width: 3),
-                          Text(l10n.recurring_2D,
+                          Text(l10n.recurring_2D(Numerals.count(2)),
                               style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,

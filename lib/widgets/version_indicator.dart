@@ -2,15 +2,17 @@
 // build stands against the newest one the updater has seen: green and "Latest
 // version" when this is it, amber and "Update available" one build behind, red
 // and "Outdated" two or more. The dot pulses while there is something to do
-// about it, and holds still when there is not. Tapping it asks the feed now,
-// past the six-hour window: that tap is the manual check the app did not have.
+// about it, and holds still when there is not. A tap opens the version sheet,
+// which asks the feed now, past the six-hour window; a long press copies the
+// version line. Both are the same two gestures as the version chip in
+// Settings, and both write the same string.
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/update_service.dart';
 import '../theme/ember.dart';
 import '../utils/build_flags.dart';
-import 'update_card.dart';
+import 'version_sheet.dart';
 
 class VersionIndicator extends StatefulWidget {
   final UpdateService? service;
@@ -31,7 +33,6 @@ class _VersionIndicatorState extends State<VersionIndicator>
     duration: const Duration(milliseconds: 1800),
   );
   VersionStatus _status = VersionStatus.unknown;
-  bool _checking = false;
 
   @override
   void initState() {
@@ -66,29 +67,17 @@ class _VersionIndicatorState extends State<VersionIndicator>
   }
 
   Future<void> _tap() async {
-    if (!kSelfUpdaterEnabled || _checking) return;
-    setState(() => _checking = true);
-    final check = await _service.check(manual: true);
+    if (!kSelfUpdaterEnabled) return;
+    await showVersionSheet(context, service: _service);
     if (!mounted) return;
-    setState(() {
-      _checking = false;
-      if (check.newestVersion != null) {
-        _status = versionStatusFor(check.newestVersion);
-      }
-    });
-    _pulseFor(_status);
-    final release = check.release;
-    if (release == null) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: UpdateSheet(service: _service, release: release),
-      ),
-    );
+    // The sheet asked the feed while it was open, so the dot behind it may
+    // have an answer it did not have before.
+    await _read();
+  }
+
+  Future<void> _longPress() async {
+    if (!kSelfUpdaterEnabled) return;
+    await copyVersionLine(context);
   }
 
   Color get _colour {
@@ -161,6 +150,7 @@ class _VersionIndicatorState extends State<VersionIndicator>
       key: Key('versionIndicator_${_status.name}'),
       borderRadius: BorderRadius.circular(12),
       onTap: _tap,
+      onLongPress: _longPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
         child: row,

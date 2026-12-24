@@ -283,7 +283,8 @@ class _NextBand extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           shadowBlur: 26,
           onTap: () => showForwardListSheet(context,
-              title: l10n.position_due30(formatAmount(parts.total, currency)),
+              title: l10n.position_due30(
+                  formatAmount(parts.total, currency), Numerals.count(30)),
               items: due,
               currency: currency),
           child: _Card(
@@ -291,7 +292,8 @@ class _NextBand extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.position_due30(formatAmount(parts.total, currency)),
+                l10n.position_due30(formatAmount(parts.total, currency),
+                    Numerals.count(30)),
                 style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,

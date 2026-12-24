@@ -227,6 +227,30 @@ abstract class AppLocalizations {
   /// **'Forces black backgrounds in dark mode'**
   String get settings_amoledSubtitle;
 
+  /// Display setting: which numeral set every figure is written in
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get settings_digits;
+
+  /// Subtitle of the digits setting, shown in every language including English
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.'**
+  String get settings_digitsSub;
+
+  /// Digits setting: let the interface language pick the numeral set
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settings_digitsAuto;
+
+  /// Digits setting: write Western digits in every language
+  ///
+  /// In en, this message translates to:
+  /// **'123 Latin'**
+  String get settings_digitsLatin;
+
   /// System default option in settings
   ///
   /// In en, this message translates to:
@@ -356,8 +380,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_privacySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'All data stored locally — 100% offline'**
-  String get settings_privacySubtitle;
+  /// **'All data stored locally — {percent}% offline'**
+  String settings_privacySubtitle(String percent);
 
   /// No description provided for @settings_github.
   ///
@@ -1304,8 +1328,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_yourPersonalTracker.
   ///
   /// In en, this message translates to:
-  /// **'Your personal, 100% offline finance tracker.\nAlready have a backup from another device or a previous install?'**
-  String get onboarding_yourPersonalTracker;
+  /// **'Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?'**
+  String onboarding_yourPersonalTracker(String percent);
 
   /// No description provided for @onboarding_restoring.
   ///
@@ -1601,6 +1625,12 @@ abstract class AppLocalizations {
   /// **'Budgeted'**
   String get budget_budgeted;
 
+  /// No description provided for @budget_budgetedPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgeted per month'**
+  String get budget_budgetedPerMonth;
+
   /// No description provided for @budget_leftToSpend.
   ///
   /// In en, this message translates to:
@@ -1612,6 +1642,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent'**
   String get budget_spent;
+
+  /// No description provided for @budget_spentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get budget_spentThisMonth;
 
   /// No description provided for @budget_overLimit.
   ///
@@ -1888,6 +1924,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loan payments'**
   String get calendar_forwardLoans;
+
+  /// Card statements due in the next 30 days, on the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Card statements'**
+  String get calendar_forwardCards;
 
   /// No description provided for @calendar_lendedDue.
   ///
@@ -3650,8 +3692,8 @@ abstract class AppLocalizations {
   /// No description provided for @recurring_2D.
   ///
   /// In en, this message translates to:
-  /// **'−2d'**
-  String get recurring_2D;
+  /// **'−{days}d'**
+  String recurring_2D(String days);
 
   /// No description provided for @recurring_skipNextPayment.
   ///
@@ -4910,8 +4952,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4'**
-  String get accounts_last4Digits;
+  /// **'Last {digits}'**
+  String accounts_last4Digits(String digits);
 
   /// No description provided for @accounts_expiryDate.
   ///
@@ -4940,8 +4982,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_statementDayExample.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 20'**
-  String get accounts_statementDayExample;
+  /// **'e.g. {day}'**
+  String accounts_statementDayExample(String day);
 
   /// No description provided for @accounts_dueDayOptional.
   ///
@@ -4952,8 +4994,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_dueDayExample.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 10'**
-  String get accounts_dueDayExample;
+  /// **'e.g. {day}'**
+  String accounts_dueDayExample(String day);
 
   /// No description provided for @accounts_linkedAccountOptional.
   ///
@@ -5012,7 +5054,7 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 selected} other{{countText} selected}}'**
+  /// **'{count, plural, =1{{countText} selected} other{{countText} selected}}'**
   String transactions_selectedCount(int count, String countText);
 
   /// No description provided for @transactions_changeCategory.
@@ -5072,7 +5114,7 @@ abstract class AppLocalizations {
   /// No description provided for @presets_presetName.
   ///
   /// In en, this message translates to:
-  /// **'Preset Name (e.g. Morning Coffee)'**
+  /// **'Template name (e.g. Morning coffee)'**
   String get presets_presetName;
 
   /// No description provided for @presets_defaultAmount.
@@ -5330,8 +5372,8 @@ abstract class AppLocalizations {
   /// No description provided for @split_categoryAndAmountRequired.
   ///
   /// In en, this message translates to:
-  /// **'Each split item must have a category and amount > 0.'**
-  String get split_categoryAndAmountRequired;
+  /// **'Each split item must have a category and amount > {zero}.'**
+  String split_categoryAndAmountRequired(String zero);
 
   /// No description provided for @presets_addQuickPresets.
   ///
@@ -5354,19 +5396,19 @@ abstract class AppLocalizations {
   /// No description provided for @presets_createPreset.
   ///
   /// In en, this message translates to:
-  /// **'Create Preset'**
+  /// **'Create template'**
   String get presets_createPreset;
 
   /// No description provided for @presets_editQuickPreset.
   ///
   /// In en, this message translates to:
-  /// **'Edit Quick Preset'**
+  /// **'Edit template'**
   String get presets_editQuickPreset;
 
   /// No description provided for @presets_newQuickPreset.
   ///
   /// In en, this message translates to:
-  /// **'New Quick Preset'**
+  /// **'New template'**
   String get presets_newQuickPreset;
 
   /// No description provided for @savings_addContribution.
@@ -5414,7 +5456,7 @@ abstract class AppLocalizations {
   /// No description provided for @presets_quickLog.
   ///
   /// In en, this message translates to:
-  /// **'Quick Log'**
+  /// **'Templates'**
   String get presets_quickLog;
 
   /// No description provided for @accounts_dueOnDay.
@@ -5648,8 +5690,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_featureBudgetDesc.
   ///
   /// In en, this message translates to:
-  /// **'Receive alerts when you reach 80% or 100% of your category spending limit.'**
-  String get onboarding_featureBudgetDesc;
+  /// **'Receive alerts when you reach {low}% or {high}% of your category spending limit.'**
+  String onboarding_featureBudgetDesc(String low, String high);
 
   /// No description provided for @onboarding_featureRecurringTitle.
   ///
@@ -6452,8 +6494,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_maxPinnedWarning.
   ///
   /// In en, this message translates to:
-  /// **'You cannot pin more than 3 accounts'**
-  String get accounts_maxPinnedWarning;
+  /// **'You cannot pin more than {count} accounts'**
+  String accounts_maxPinnedWarning(String count);
 
   /// No description provided for @accounts_selectLinkedBank.
   ///
@@ -6686,8 +6728,8 @@ abstract class AppLocalizations {
   /// No description provided for @certificates_dayRange.
   ///
   /// In en, this message translates to:
-  /// **'Day (1-31)'**
-  String get certificates_dayRange;
+  /// **'Day ({from}-{to})'**
+  String certificates_dayRange(String from, String to);
 
   /// No description provided for @certificates_noBankAccounts.
   ///
@@ -6884,8 +6926,8 @@ abstract class AppLocalizations {
   /// No description provided for @netWorth_zeroLiabilities.
   ///
   /// In en, this message translates to:
-  /// **'Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.'**
-  String get netWorth_zeroLiabilities;
+  /// **'Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.'**
+  String netWorth_zeroLiabilities(String zero);
 
   /// No description provided for @netWorth_lentDebts.
   ///
@@ -6944,8 +6986,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4 Digits'**
-  String get onboarding_last4Digits;
+  /// **'Last {digits} Digits'**
+  String onboarding_last4Digits(String digits);
 
   /// No description provided for @onboarding_cardColor.
   ///
@@ -7226,8 +7268,8 @@ abstract class AppLocalizations {
   /// No description provided for @backup_nightlySchedule.
   ///
   /// In en, this message translates to:
-  /// **'Nightly at ~2:00 AM to a chosen folder'**
-  String get backup_nightlySchedule;
+  /// **'Nightly at ~{time} AM to a chosen folder'**
+  String backup_nightlySchedule(String time);
 
   /// No description provided for @backup_noFolderSelected.
   ///
@@ -7274,8 +7316,8 @@ abstract class AppLocalizations {
   /// No description provided for @backup_androidIdleNote.
   ///
   /// In en, this message translates to:
-  /// **'Runs at ~2:00 AM. Android may delay it while the phone is idle.'**
-  String get backup_androidIdleNote;
+  /// **'Runs at ~{time} AM. Android may delay it while the phone is idle.'**
+  String backup_androidIdleNote(String time);
 
   /// No description provided for @backup_selectAll.
   ///
@@ -8150,14 +8192,14 @@ abstract class AppLocalizations {
   /// No description provided for @outlook_next45.
   ///
   /// In en, this message translates to:
-  /// **'Next 45 days'**
-  String get outlook_next45;
+  /// **'Next {days} days'**
+  String outlook_next45(String days);
 
   /// No description provided for @outlook_nothingUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Nothing scheduled in the next 45 days.'**
-  String get outlook_nothingUpcoming;
+  /// **'Nothing scheduled in the next {days} days.'**
+  String outlook_nothingUpcoming(String days);
 
   /// No description provided for @outlook_projection.
   ///
@@ -10080,6 +10122,48 @@ abstract class AppLocalizations {
   /// **'Not checked yet'**
   String get version_stateUnknown;
 
+  /// Snackbar after a long press copies the version line
+  ///
+  /// In en, this message translates to:
+  /// **'Version copied'**
+  String get version_copied;
+
+  /// Title of the sheet a tap on the version number opens
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version_sheetTitle;
+
+  /// Row label: the release name of the running build
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get version_sheetName;
+
+  /// Row label: the build number of the running build
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get version_sheetBuild;
+
+  /// How many builds the release feed is ahead of this one
+  ///
+  /// In en, this message translates to:
+  /// **'{count} builds behind'**
+  String version_sheetBehind(String count);
+
+  /// The one live check the version sheet runs failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the release feed'**
+  String get version_sheetCouldNotCheck;
+
+  /// The newest build the feed has ever named, when this check failed
+  ///
+  /// In en, this message translates to:
+  /// **'Last answer: build {build}'**
+  String version_sheetLastSeen(String build);
+
   /// In-app updater
   ///
   /// In en, this message translates to:
@@ -10446,6 +10530,90 @@ abstract class AppLocalizations {
   /// **'Every version, newest first ({count})'**
   String settings_changelogSub(Object count);
 
+  /// Settings row opening the 24-hour activity log
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get settings_activityLog;
+
+  /// Subtitle of the activity log row
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that changed in the last {hours} hours'**
+  String settings_activityLogSub(String hours);
+
+  /// Title of the activity log screen
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get activity_title;
+
+  /// The window the activity log covers
+  ///
+  /// In en, this message translates to:
+  /// **'The last {hours} hours'**
+  String activity_window(String hours);
+
+  /// Empty state of the activity log
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has changed in the last {hours} hours.'**
+  String activity_empty(String hours);
+
+  /// Activity log action: a record was created
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get activity_added;
+
+  /// Activity log action: a record was changed
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get activity_edited;
+
+  /// Activity log action: a record was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get activity_deleted;
+
+  /// Activity log action: a record came back from the Trash
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get activity_restored;
+
+  /// Activity log action: an import was applied
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get activity_imported;
+
+  /// Activity log action: a backup was restored
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get activity_backupRestored;
+
+  /// Activity log action: the Trash was emptied
+  ///
+  /// In en, this message translates to:
+  /// **'Trash emptied'**
+  String get activity_trashEmptied;
+
+  /// A deleted row that can still be reached through the Trash
+  ///
+  /// In en, this message translates to:
+  /// **'in the trash'**
+  String get activity_openTrash;
+
+  /// Tapping an activity row whose object no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'That item is no longer there'**
+  String get activity_gone;
+
   /// No description provided for @recurring_restOfMonth.
   ///
   /// In en, this message translates to:
@@ -10577,6 +10745,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance changes'**
   String get balanceChanges_title;
+
+  /// No description provided for @balanceChanges_handEditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand edits'**
+  String get balanceChanges_handEditsTitle;
 
   /// No description provided for @balanceChanges_notSpending.
   ///
@@ -11167,6 +11341,36 @@ abstract class AppLocalizations {
   String card_instalmentsRemainingOf(
       Object amount, num count, Object countText);
 
+  /// No description provided for @card_instalmentsSetAsideMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the {months} months left'**
+  String card_instalmentsSetAsideMonths(String amount, String months);
+
+  /// No description provided for @card_instalmentsSetAsideOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} before next month'**
+  String card_instalmentsSetAsideOneMonth(String amount);
+
+  /// No description provided for @card_instalmentsSetAsideTwoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the 2 months left'**
+  String card_instalmentsSetAsideTwoMonths(String amount);
+
+  /// No description provided for @card_instalmentsSetAsideManyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the {months} months left'**
+  String card_instalmentsSetAsideManyMonths(String amount, String months);
+
+  /// Beside the instalments month figure when the last payment lands in the current month.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest falls due this month'**
+  String get card_instalmentsSetAsideDueNow;
+
   /// No description provided for @card_instalmentsRemainingLine.
   ///
   /// In en, this message translates to:
@@ -11243,8 +11447,8 @@ abstract class AppLocalizations {
   /// No description provided for @position_due30.
   ///
   /// In en, this message translates to:
-  /// **'{amount} due in 30 days'**
-  String position_due30(Object amount);
+  /// **'{amount} due in {days} days'**
+  String position_due30(Object amount, Object days);
 
   /// No description provided for @position_due30Sub.
   ///
@@ -11377,6 +11581,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money lent out'**
   String get position_lent;
+
+  /// No description provided for @position_overdrawnAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdrawn accounts'**
+  String get position_overdrawnAccounts;
 
   /// No description provided for @position_cards.
   ///
@@ -11802,7 +12012,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} days'**
-  String settings_trashRetentionDays(int count);
+  String settings_trashRetentionDays(String count);
 
   /// No description provided for @settings_keepFor.
   ///
@@ -12103,6 +12313,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get whatsNew_kindRemoved;
+
+  /// No description provided for @lock_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Qirsh is locked'**
+  String get lock_title;
+
+  /// No description provided for @lock_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the four digits'**
+  String get lock_subtitle;
+
+  /// No description provided for @lock_wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get lock_wrong;
+
+  /// No description provided for @lock_setTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN'**
+  String get lock_setTitle;
+
+  /// No description provided for @lock_setSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Four digits, asked for every time the app opens'**
+  String get lock_setSubtitle;
+
+  /// No description provided for @lock_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the PIN'**
+  String get lock_confirmTitle;
+
+  /// No description provided for @lock_confirmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the same four digits again'**
+  String get lock_confirmSubtitle;
+
+  /// No description provided for @lock_mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two do not match'**
+  String get lock_mismatch;
+
+  /// No description provided for @settings_appLockChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the PIN'**
+  String get settings_appLockChange;
+
+  /// No description provided for @settings_appLockRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.'**
+  String get settings_appLockRecovery;
+
+  /// No description provided for @settings_textSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get settings_textSizeSmall;
+
+  /// No description provided for @settings_textSizeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settings_textSizeNormal;
+
+  /// No description provided for @settings_textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get settings_textSizeLarge;
+
+  /// No description provided for @settings_periodAsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'As you left it'**
+  String get settings_periodAsLeft;
+
+  /// No description provided for @settings_periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get settings_periodThisMonth;
+
+  /// The default period: the last 30 days. The count arrives already written in the app's numeral set, so an Arabic screen writes ٣٠ and the 123 setting writes 30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {count} days'**
+  String settings_periodLast30(String count);
+
+  /// No description provided for @settings_periodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get settings_periodAll;
+
+  /// No description provided for @presets_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get presets_title;
+
+  /// No description provided for @presets_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} templates'**
+  String presets_count(String count);
+
+  /// No description provided for @presets_filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get presets_filterAll;
+
+  /// No description provided for @presets_duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get presets_duplicate;
+
+  /// No description provided for @presets_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this template?'**
+  String get presets_deleteTitle;
+
+  /// No description provided for @presets_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be removed. You can undo this straight after.'**
+  String presets_deleteBody(String title);
+
+  /// No description provided for @presets_emptyWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'A template saves a transaction you make often, so it is one tap instead of a form.'**
+  String get presets_emptyWhat;
+
+  /// No description provided for @presets_seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get presets_seeAll;
+
+  /// No description provided for @common_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get common_delete;
+
+  /// No description provided for @presets_starterCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get presets_starterCoffee;
+
+  /// No description provided for @presets_starterTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get presets_starterTransport;
+
+  /// No description provided for @presets_starterGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get presets_starterGroceries;
+
+  /// No description provided for @presets_starterInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get presets_starterInternet;
+
+  /// No description provided for @presets_amountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get presets_amountFixed;
+
+  /// No description provided for @presets_amountAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask each time'**
+  String get presets_amountAsk;
+
+  /// No description provided for @presets_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get presets_note;
+
+  /// No description provided for @presets_saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get presets_saveAsTemplate;
 }
 
 class _AppLocalizationsDelegate

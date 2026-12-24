@@ -42,9 +42,14 @@ to Western 123 whatever the language is. lib/utils/numerals.dart stays the one
 place that carries the choice, so every figure still comes through a single
 layer: it gains a second input, not a second formatter.
 
-**Not built yet.** This queues after the glass round as its own small item. No
-part of the current round changes for it, and the amount field, the keypad and
-the separator pair stay as D-001 left them until it is built.
+**Built.** Round "additions and decimals", on a branch off 12f32f8. The field
+is `AppSettings.numeralStyle` ('auto' | 'latin'), carried in a backup; the
+layer is `Numerals.setStyle`, applied where the app already picks the language.
+The twenty-two Arabic strings that carried Arabic-Indic digits as literals are
+placeholders now, so the setting reaches a count in a sentence and not only a
+figure; the four that no screen calls were left as they are. The Android budget
+widget is handed the two figures already written, so it follows the setting
+instead of the phone's locale.
 
 **Does not supersede** D-001. That ruling, its reasoning and the separator pair
 stand. This adds an override above the language; it does not reopen what D-001
@@ -79,7 +84,10 @@ one size, one colour:
 The treatment is chosen per call site, by `EmberMoneyVariant.hero` in
 lib/theme/ember.dart, so this is three call sites and no formatter.
 
-**Not built yet.** It queues behind the glass round.
+**Built.** Round "additions and decimals", on a branch off 12f32f8: the
+three call sites named above drop `EmberMoneyVariant.hero` and nothing else
+moves - the formatter, the zero fraction and the Arabic hero exception are
+untouched.
 
 ## D-004 - The deeper sheet, with a dark wash under it
 
@@ -104,3 +112,27 @@ is why the frame over a bright page was drawn in the first place.
 
 **Not changed.** No sheet's content, no card's corner, no other surface in the
 app.
+
+## D-005 - The activity log: 24 hours, append-only, in the app's own table
+
+**Asked** by Mohamed, Dec 22, 2026, 11:43pm: a log of what happens in the app
+covering the last 24 hours only, recording every activity including delete,
+restore and edit, where tapping a row opens the thing if it still exists.
+
+**What it is.** A new table, `activity_log`, schema 47 to 48, additive. One row
+per change: when, which action (added, edited, deleted, restored, imported,
+backup_restored, trash_emptied), which kind of record, its id, and the label it
+carried at the time. The label is a picture of the object, so a row still reads
+after the object is gone.
+
+**The window.** Rolling from now, not the calendar day. Pruned on every write
+and on open; no background job. Never in a backup: it describes this install's
+last day, and a restore clears it and writes the one row saying a backup came
+back.
+
+**Deletes.** The app's deletes are hard, so a deleted row opens the Trash only
+for the kinds the Trash keeps; everything else reads Deleted and does not open.
+
+**Where it lives.** Settings, beside the changelog, because that is where the
+app already keeps its record of itself. It moves with the Settings revamp when
+that lands.

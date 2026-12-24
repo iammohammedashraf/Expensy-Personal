@@ -78,6 +78,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_amoledSubtitle => 'Fuerza fondos negros en modo oscuro';
 
   @override
+  String get settings_digits => 'Digits';
+
+  @override
+  String get settings_digitsSub =>
+      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
+
+  @override
+  String get settings_digitsAuto => 'App language';
+
+  @override
+  String get settings_digitsLatin => '123 Latin';
+
+  @override
   String get settings_systemDefault => 'Valor predeterminado del sistema';
 
   @override
@@ -144,8 +157,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_privacy => 'Privacidad';
 
   @override
-  String get settings_privacySubtitle =>
-      'Todos los datos almacenados localmente: 100% sin conexión';
+  String settings_privacySubtitle(String percent) {
+    return 'Todos los datos almacenados localmente: 100% sin conexión';
+  }
 
   @override
   String get settings_github => 'GitHub';
@@ -698,8 +712,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboarding_getStarted => 'Empezar';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'Su rastreador de finanzas personal, 100% fuera de línea.\n¿Ya tienes una copia de seguridad de otro dispositivo o una instalación anterior?';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'Su rastreador de finanzas personal, 100% fuera de línea.\n¿Ya tienes una copia de seguridad de otro dispositivo o una instalación anterior?';
+  }
 
   @override
   String get onboarding_restoring => 'Restaurando...';
@@ -878,10 +893,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budget_budgeted => 'Presupuestado';
 
   @override
+  String get budget_budgetedPerMonth => 'Budgeted per month';
+
+  @override
   String get budget_leftToSpend => 'Restante por gastar';
 
   @override
   String get budget_spent => 'Gastado';
+
+  @override
+  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => 'por encima del límite';
@@ -1056,6 +1077,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'Cuotas de préstamos';
+
+  @override
+  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => 'Reembolsos esperados';
@@ -2064,7 +2088,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recurring_income => 'INGRESO';
 
   @override
-  String get recurring_2D => '-2d';
+  String recurring_2D(String days) {
+    return '-2d';
+  }
 
   @override
   String get recurring_skipNextPayment => '¿Omitir el siguiente pago?';
@@ -2733,7 +2759,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accounts_cardHolderOptional => 'Titular de la tarjeta (Opcional)';
 
   @override
-  String get accounts_last4Digits => 'Últimos 4 dígitos';
+  String accounts_last4Digits(String digits) {
+    return 'Últimos 4 dígitos';
+  }
 
   @override
   String get accounts_expiryDate => 'Fecha de vencimiento (MM/AA)';
@@ -2748,13 +2776,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accounts_statementDayOptional => 'Día de corte (Opcional)';
 
   @override
-  String get accounts_statementDayExample => 'ej. 20';
+  String accounts_statementDayExample(String day) {
+    return 'ej. 20';
+  }
 
   @override
   String get accounts_dueDayOptional => 'Día de pago (Opcional)';
 
   @override
-  String get accounts_dueDayExample => 'ej. 10';
+  String accounts_dueDayExample(String day) {
+    return 'ej. 10';
+  }
 
   @override
   String get accounts_linkedAccountOptional =>
@@ -2977,8 +3009,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se requieren al menos 2 categorías para dividir.';
 
   @override
-  String get split_categoryAndAmountRequired =>
-      'Cada elemento dividido debe tener una categoría y un monto > 0.';
+  String split_categoryAndAmountRequired(String zero) {
+    return 'Cada elemento dividido debe tener una categoría y un monto > 0.';
+  }
 
   @override
   String get presets_addQuickPresets => 'Agregar preajustes rápidos de 1 toque';
@@ -3153,8 +3186,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboarding_featureBudgetTitle => 'Alertas de presupuesto';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      'Recibe alertas cuando alcances el 80% o el 100% de tu límite de gasto por categoría.';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return 'Recibe alertas cuando alcances el 80% o el 100% de tu límite de gasto por categoría.';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => 'Suscripciones recurrentes';
@@ -3645,7 +3679,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accounts_unpinFromWidget => 'Desfijar del widget';
 
   @override
-  String get accounts_maxPinnedWarning => 'No puedes fijar más de 3 cuentas';
+  String accounts_maxPinnedWarning(String count) {
+    return 'No puedes fijar más de 3 cuentas';
+  }
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3805,7 +3841,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get certificates_payoutOverride => 'Pago (personalizado)';
 
   @override
-  String get certificates_dayRange => 'Día (1-31)';
+  String certificates_dayRange(String from, String to) {
+    return 'Día (1-31)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3936,8 +3974,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities =>
-      '¡Cero pasivos registrados! Tu deuda actual es \$0.00.';
+  String netWorth_zeroLiabilities(String zero) {
+    return '¡Cero pasivos registrados! Tu deuda actual es \$0.00.';
+  }
 
   @override
   String get netWorth_lentDebts => 'Préstamos / Deudas';
@@ -3971,7 +4010,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboarding_cardholderName => 'Titular de la tarjeta';
 
   @override
-  String get onboarding_last4Digits => 'Últimos 4 dígitos';
+  String onboarding_last4Digits(String digits) {
+    return 'Últimos 4 dígitos';
+  }
 
   @override
   String get onboarding_cardColor => 'Color de tarjeta';
@@ -4137,8 +4178,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule =>
-      'Cada noche ~2:00 AM en la carpeta elegida';
+  String backup_nightlySchedule(String time) {
+    return 'Cada noche ~2:00 AM en la carpeta elegida';
+  }
 
   @override
   String get backup_noFolderSelected => 'Ninguna carpeta seleccionada';
@@ -4166,8 +4208,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backup_backUpNow => 'Respaldar ahora';
 
   @override
-  String get backup_androidIdleNote =>
-      'Se ejecuta ~2:00 AM. Android puede retrasarlo en reposo.';
+  String backup_androidIdleNote(String time) {
+    return 'Se ejecuta ~2:00 AM. Android puede retrasarlo en reposo.';
+  }
 
   @override
   String get backup_selectAll => 'Seleccionar todo';
@@ -4684,11 +4727,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String get outlook_next45 => 'Next 45 days';
+  String outlook_next45(String days) {
+    return 'Next $days days';
+  }
 
   @override
-  String get outlook_nothingUpcoming =>
-      'Nothing scheduled in the next 45 days.';
+  String outlook_nothingUpcoming(String days) {
+    return 'Nothing scheduled in the next $days days.';
+  }
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5959,6 +6005,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get version_stateUnknown => 'Aún sin comprobar';
 
   @override
+  String get version_copied => 'Version copied';
+
+  @override
+  String get version_sheetTitle => 'Version';
+
+  @override
+  String get version_sheetName => 'Name';
+
+  @override
+  String get version_sheetBuild => 'Build';
+
+  @override
+  String version_sheetBehind(String count) {
+    return '$count builds behind';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'Last answer: build $build';
+  }
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6199,6 +6270,54 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settings_activityLog => 'Activity log';
+
+  @override
+  String settings_activityLogSub(String hours) {
+    return 'Everything that changed in the last $hours hours';
+  }
+
+  @override
+  String get activity_title => 'Activity log';
+
+  @override
+  String activity_window(String hours) {
+    return 'The last $hours hours';
+  }
+
+  @override
+  String activity_empty(String hours) {
+    return 'Nothing has changed in the last $hours hours.';
+  }
+
+  @override
+  String get activity_added => 'Added';
+
+  @override
+  String get activity_edited => 'Edited';
+
+  @override
+  String get activity_deleted => 'Deleted';
+
+  @override
+  String get activity_restored => 'Restored';
+
+  @override
+  String get activity_imported => 'Imported';
+
+  @override
+  String get activity_backupRestored => 'Backup restored';
+
+  @override
+  String get activity_trashEmptied => 'Trash emptied';
+
+  @override
+  String get activity_openTrash => 'in the trash';
+
+  @override
+  String get activity_gone => 'That item is no longer there';
+
+  @override
   String recurring_restOfMonth(Object month) {
     return 'Rest of $month';
   }
@@ -6300,6 +6419,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get balanceChanges_title => 'Balance changes';
+
+  @override
+  String get balanceChanges_handEditsTitle => 'Hand edits';
 
   @override
   String get balanceChanges_notSpending => 'Not spending';
@@ -6629,6 +6751,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'Set aside $amount before next month';
+  }
+
+  @override
+  String card_instalmentsSetAsideTwoMonths(String amount) {
+    return 'Set aside $amount a month for the 2 months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideManyMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
+
+  @override
   String card_instalmentsRemainingLine(
       String remaining, String total, String month) {
     return '$remaining of $total left · last payment $month';
@@ -6673,8 +6818,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount due in 30 days';
+  String position_due30(Object amount, Object days) {
+    return '$amount due in $days days';
   }
 
   @override
@@ -6756,6 +6901,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get position_lent => 'Money lent out';
+
+  @override
+  String get position_overdrawnAccounts => 'Overdrawn accounts';
 
   @override
   String get position_cards => 'Cards';
@@ -7012,7 +7160,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_trashRetention => 'Trash retention';
 
   @override
-  String settings_trashRetentionDays(int count) {
+  String settings_trashRetentionDays(String count) {
     return '$count days';
   }
 
@@ -7211,4 +7359,115 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNew_kindRemoved => 'Removed';
+
+  @override
+  String get lock_title => 'Qirsh is locked';
+
+  @override
+  String get lock_subtitle => 'Enter the four digits';
+
+  @override
+  String get lock_wrong => 'Wrong PIN';
+
+  @override
+  String get lock_setTitle => 'Choose a PIN';
+
+  @override
+  String get lock_setSubtitle =>
+      'Four digits, asked for every time the app opens';
+
+  @override
+  String get lock_confirmTitle => 'Repeat the PIN';
+
+  @override
+  String get lock_confirmSubtitle => 'Type the same four digits again';
+
+  @override
+  String get lock_mismatch => 'The two do not match';
+
+  @override
+  String get settings_appLockChange => 'Change the PIN';
+
+  @override
+  String get settings_appLockRecovery =>
+      'A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.';
+
+  @override
+  String get settings_textSizeSmall => 'Small';
+
+  @override
+  String get settings_textSizeNormal => 'Normal';
+
+  @override
+  String get settings_textSizeLarge => 'Large';
+
+  @override
+  String get settings_periodAsLeft => 'As you left it';
+
+  @override
+  String get settings_periodThisMonth => 'This month';
+
+  @override
+  String settings_periodLast30(String count) {
+    return 'Last $count days';
+  }
+
+  @override
+  String get settings_periodAll => 'All time';
+
+  @override
+  String get presets_title => 'Templates';
+
+  @override
+  String presets_count(String count) {
+    return '$count templates';
+  }
+
+  @override
+  String get presets_filterAll => 'All';
+
+  @override
+  String get presets_duplicate => 'Duplicate';
+
+  @override
+  String get presets_deleteTitle => 'Delete this template?';
+
+  @override
+  String presets_deleteBody(String title) {
+    return '\"$title\" will be removed. You can undo this straight after.';
+  }
+
+  @override
+  String get presets_emptyWhat =>
+      'A template saves a transaction you make often, so it is one tap instead of a form.';
+
+  @override
+  String get presets_seeAll => 'See all';
+
+  @override
+  String get common_delete => 'Delete';
+
+  @override
+  String get presets_starterCoffee => 'Coffee';
+
+  @override
+  String get presets_starterTransport => 'Transport';
+
+  @override
+  String get presets_starterGroceries => 'Groceries';
+
+  @override
+  String get presets_starterInternet => 'Internet';
+
+  @override
+  String get presets_amountFixed => 'Fixed amount';
+
+  @override
+  String get presets_amountAsk => 'Ask each time';
+
+  @override
+  String get presets_note => 'Note (optional)';
+
+  @override
+  String get presets_saveAsTemplate => 'Save as template';
 }

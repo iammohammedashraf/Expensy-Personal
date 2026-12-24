@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-build:
+  en: One Build
+  ar: بيلد واحد
+  opened: 1.22.5.0.145
 in-bounds:
   en: In Bounds
   ar: في الحدود
@@ -213,8 +217,33 @@ new-look:
   opened: 1.3.0.0.32-->
 <!-- cards
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
+one-build: 1.22.5.0.145
 -->
 
+
+## [1.22.5.0.145] - 2026-12-24 · one-build
+
+### Added
+- **The lock.** A four-digit PIN over the app, a delay before it comes back and a way to change it. Off until he turns it on, and never written into a backup, so a restore comes back open.
+- **Reminders on their own page.** The five families and a lead time, wired to the switches the schedulers already read.
+- **Display and Data.** Text size, the period the app opens on, the trash window and a line that says when the last backup ran.
+- **A day of what changed.** The activity log keeps 24 hours of edits, transfers, imports and restores, in Settings beside the changelog.
+- **The digits follow him.** Arabic-Indic figures in Arabic, Western 123 everywhere if he prefers it, and the choice reaches a count inside a sentence and not only a figure.
+- **Templates.** A transaction he makes often, saved once: a fixed one logs on tap, an asking one opens the entry screen with everything but the amount. A manager screen with a starter set, the strip on Home, and Save as template on any entry.
+- **One card for every form.** Asset, budget, wishlist, goal, certificate, person, loan, category, account, card, template and circle entries all draw on the same card, with the figure as the hero and the keypad under it.
+- **The version number opens its sheet**, and copies on a long press.
+
+### Changed
+- **An overdraft is a debt.** An account below zero comes off Available instead of being left out of it, and the Worth sheet lists overdrawn accounts apart from cards.
+- **Rollover carries the period's own allowance** instead of recomputing it from the base amount.
+- **A paused series no longer counts** in what is committed for Outlook and pacing.
+- **Two rows with one category name are one category**, and a category that came in without an Arabic name gets the one the app knows.
+- **The faded decimals keep to the hero figures.**
+
+### Fixed
+- **The set-aside line adds up.** The months it prints are the months it divides by, the current month's due comes out of the pot first, and the Arabic plural and the clipped month header are fixed.
+- **The hand-edit log says it is a log**, so it is not read as the period's Balance changes figure.
+- **The account page's chip and its figure name one set**, and only the balance counts.
 
 ## [1.22.4.2.144] - 2026-12-24 · in-bounds
 
@@ -963,6 +992,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-build:
+  en: One Build
+  ar: بيلد واحد
+  opened: 1.22.5.0.145
 in-bounds:
   en: In Bounds
   ar: في الحدود
@@ -1173,8 +1206,33 @@ new-look:
   opened: 1.3.0.0.32-->
 <!-- cards
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
+one-build: 1.22.5.0.145
 -->
 
+
+## [1.22.5.0.145] - 2026-12-24 · one-build
+
+### مضاف
+- **القفل.** أربع أرقام على التطبيق، ومهلة قبل ما يرجع، وطريقة تغيّرها. مقفول لحد ما هو يفتحه، ومش بيتكتب في النسخة الاحتياطية، فالاسترجاع بيرجع التطبيق مفتوح.
+- **التنبيهات في صفحتها.** الخمس عائلات ومهلة قبلها، متوصّلة بالمفاتيح اللي الجدولة بتقراها.
+- **العرض والبيانات.** حجم الخط، والفترة اللي التطبيق بيفتح عليها، ومدة السلة، وسطر بيقول آخر نسخة احتياطية اتعملت إمتى.
+- **يوم كامل من اللي اتغير.** سجل النشاط بيحفظ ٢٤ ساعة من التعديلات والتحويلات والاستيراد والاسترجاع، في الإعدادات جنب سجل التغييرات.
+- **الأرقام بتمشي وراه.** أرقام عربية في العربي، و123 غربية في كل حتة لو هو فضّل كده، والاختيار بيوصل لعدد جوّه جملة مش لرقم لوحده.
+- **النماذج الجاهزة.** معاملة بيعملها كتير، تتسجل مرة: الثابتة بتتسجل بضغطة، واللي بتسأل بتفتح شاشة الإدخال بكل حاجة إلا المبلغ. وصفحة إدارة بمجموعة بداية، والشريط على الرئيسية، و«حفظ كنموذج» على أي إدخال.
+- **كارت واحد لكل فورم.** الأصل والميزانية والوِيش ليست والهدف والشهادة والشخص والقرض والتصنيف والحساب والكارت والنموذج والجمعية، كلهم بيترسموا على نفس الكارت، والرقم هو البطل والكيبورد تحته.
+- **رقم الإصدار بيفتح شيتّه**، وبيتنسخ بالضغط الطويل.
+
+### متغير
+- **السحب على المكشوف دين.** الحساب اللي تحت الصفر بيتخصم من المتاح بدل ما يتشال منه، وشيت القيمة بيفصل الحسابات اللي تحت الصفر عن الكروت.
+- **الترحيل بيشيل سماح الفترة نفسها** بدل ما يحسبها من المبلغ الأساسي.
+- **السلسلة الموقوفة مش بتتحسب** في الملتزم لـ«قادم» وللإيقاع.
+- **صفّين بنفس اسم التصنيف بقوا تصنيف واحد**، والتصنيف اللي جاي من غير اسم عربي بياخد الاسم اللي التطبيق عارفه.
+- **الكسور الباهتة بقت على أرقام البطل بس.**
+
+### مصلح
+- **سطر التخصيص بيجمع صح.** الشهور اللي بيطبعها هي الشهور اللي بيقسم عليها، ومستحق الشهر ده بيطلع من الوعاء الأول، وجمع العربي ورأس الشهر المقطوع اتصلحوا.
+- **سجل التعديل اليدوي بيقول إنه سجل**، فمش بيتقري كرقم «تغييرات الرصيد» بتاع الفترة.
+- **شيب الحساب ورقمه بقوا مجموعة واحدة**، والرصيد بس اللي بيتحسب.
 
 ## [1.22.4.2.144] - 2026-12-24 · in-bounds
 

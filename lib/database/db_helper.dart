@@ -137,6 +137,18 @@ class DBHelper {
       AppDatabase.instance.deleteTrash(id);
   static Future<void> clearTrash() => AppDatabase.instance.clearTrash();
 
+  // ── Activity log ─────────────────────────────────────────────────────
+  static Future<List<ActivityEntry>> getActivitySince(DateTime since) =>
+      AppDatabase.instance.getActivitySince(since);
+
+  static Future<void> insertActivity(ActivityEntry e, DateTime keepFrom) =>
+      AppDatabase.instance.insertActivity(e, keepFrom);
+
+  static Future<void> pruneActivity(DateTime keepFrom) =>
+      AppDatabase.instance.pruneActivity(keepFrom);
+
+  static Future<void> clearActivity() => AppDatabase.instance.clearActivity();
+
   static Future<List<LendedPerson>> getLendedPeople() =>
       AppDatabase.instance.getLendedPeople();
 

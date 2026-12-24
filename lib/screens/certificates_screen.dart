@@ -3,12 +3,12 @@
 // as a card that says what it pays and when it matures. Ember: warm ground,
 // near-black cards, mint for the interest a certificate brings in.
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/certificate_sheet.dart';
@@ -18,17 +18,12 @@ import '../utils/numerals.dart';
 class CertificatesScreen extends StatelessWidget {
   const CertificatesScreen({super.key});
 
+  /// Opens the add/edit form on the same glass surface every other entry form
+  /// uses. It was the last one drawn on a flat panel with the page sharp
+  /// behind it.
   static void openSheet(BuildContext context, {Certificate? existing}) {
-    showModalBottomSheet(
-      sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Ember.surface,
-      barrierColor: const Color(0xCC000000),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-        side: BorderSide(color: Ember.lineStrong),
-      ),
+    showGlassSheet(
+      context,
       builder: (_) => EmberTheme(
         child: CertificateSheet(existing: existing),
       ),

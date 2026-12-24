@@ -5,6 +5,8 @@
 // `dumpsys notification`, taps the notice with `input tap`, and the test then
 // asserts that the card the tap asks for is on the screen. Nothing here is
 // assumed: the post is proven by the shade, and the tap by the sheet.
+import 'dart:isolate';
+
 import 'package:expensy/main.dart' as app;
 import 'package:expensy/services/update_notifier.dart';
 import 'package:expensy/services/update_service.dart';
@@ -37,11 +39,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
     }
 
+    // Breadcrumbs. The first device run that tried this sat silent for seven
+    // minutes and named no call, so every step from here on prints before it
+    // waits. The lines are the only thing that tells a hang from a slow frame.
+    debugPrint('QIRSH_STEP test: isolate ${Isolate.current.debugName ?? 'unnamed'}');
+
     final notifier = UpdateNotifier.instance;
     // The app wires the tap channel at startup; this is the same call, so the
     // tap the harness sends lands on the real listener.
-    await notifier.initialize();
+    debugPrint('QIRSH_STEP test: asking notifier.initialize');
+    await notifier.initialize().timeout(const Duration(seconds: 30),
+        onTimeout: () {
+      debugPrint('QIRSH_STEP test: notifier.initialize did not return in 30s');
+      return false;
+    });
+    debugPrint('QIRSH_STEP test: notifier.initialize returned');
 
+    debugPrint('QIRSH_STEP test: handing the answer to notifier.run');
     final result = await notifier.run(
       answer: UpdateCheck(
         release: UpdateRelease(
@@ -53,7 +67,12 @@ void main() {
           assetSize: 1,
         ),
       ),
-    );
+    ).timeout(const Duration(seconds: 120), onTimeout: () {
+      debugPrint('QIRSH_STEP test: notifier.run did not return in 120s');
+      return const UpdateNoticeResult();
+    });
+    debugPrint('QIRSH_STEP test: notifier.run returned '
+        'posted=${result.posted} needsPermission=${result.needsPermission}');
 
     // Path one: the post itself. If the permission is missing the notifier
     // says so instead of posting, and the harness reads that here.

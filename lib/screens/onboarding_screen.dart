@@ -12,6 +12,7 @@ import '../utils/haptics.dart';
 import '../utils/service_localizations.dart';
 import '../services/notification_service.dart';
 import 'main_shell.dart';
+import '../utils/numerals.dart';
 
 /// Seven segments, the ones already walked dimmed, the current one lit.
 class _EmberStepBar extends StatelessWidget {
@@ -739,7 +740,7 @@ class _PageWelcome extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.onboarding_yourPersonalTracker,
+          l10n.onboarding_yourPersonalTracker(Numerals.count(100)),
           style: const TextStyle(
               color: Ember.muted, fontSize: 14.5, height: 1.35),
         ),
@@ -1619,7 +1620,7 @@ class _PageDebitCardState extends State<_PageDebitCard> {
         ),
         const SizedBox(height: 16),
         EmberField(
-          label: l10n.onboarding_last4Digits,
+          label: l10n.onboarding_last4Digits(Numerals.count(4)),
           child: TextField(
             controller: widget.digitsCtrl,
             maxLength: 4,
@@ -1777,7 +1778,8 @@ class _PageNotification extends StatelessWidget {
             _featureTile(
               icon: Icons.pie_chart_rounded,
               title: l10n.onboarding_featureBudgetTitle,
-              desc: l10n.onboarding_featureBudgetDesc,
+              desc: l10n.onboarding_featureBudgetDesc(
+                  Numerals.count(80), Numerals.count(100)),
             ),
             _featureTile(
               icon: Icons.repeat_rounded,

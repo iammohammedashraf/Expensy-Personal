@@ -64,6 +64,7 @@ LazyDatabase _openConnection() {
   LendedPayments,
   BalanceEdits,
   BillShares,
+  ActivityLog,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -76,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 47;
+  static const int currentSchemaVersion = 48;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -108,6 +109,8 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
           await _insertDefaultCategories();
         },
         onUpgrade: (m, from, to) async {
@@ -291,6 +294,41 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(billShares);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+          }
+          if (from < 48) {
+            // One bump for three rounds, in one migration: the categories
+            // repair, then the activity log, then the preset columns.
+            //
+            // The same category can arrive twice: once from the app's own
+            // seed, once from a row an import or an older backup wrote with
+            // the same English name under an id of its own. They are one
+            // category, so they are merged into one - the row the most
+            // entries point at.
+            await repairDuplicateCategories();
+            // A row that came in without an Arabic name is given the one the
+            // app knows for that name - but only on a database that already
+            // had the column. One coming from before 42 never carried Arabic
+            // names at all: there the column arrives empty on purpose and the
+            // English name is shown, so naming those rows would put a
+            // translation on a category that never had one.
+            if (from >= 42) await fillCategoryArabicNames();
+            await m.createTable(activityLog);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
+            // A template remembers how it was used: whether it fixes the amount
+            // or asks for it, and when it was last tapped. Guarded, because a
+            // fixture or a half-built database can carry the table already, or
+            // not at all, and an upgrade must not fail over that.
+            if (await _hasTable('transaction_presets')) {
+              if (!await _hasColumn('transaction_presets', 'amount_mode')) {
+                await m.addColumn(
+                    transactionPresets, transactionPresets.amountMode);
+              }
+              if (!await _hasColumn('transaction_presets', 'last_used_at')) {
+                await m.addColumn(
+                    transactionPresets, transactionPresets.lastUsedAt);
+              }
+            }
           }
         },
         beforeOpen: (details) async {
@@ -1131,6 +1169,37 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> clearTrash() async => customUpdate('DELETE FROM trash_items');
 
+  // ── Activity log ─────────────────────────────────────────────────────────
+  /// Everything kept, newest first. The caller passes the cut-off so the
+  /// 24-hour window is one rule in one place rather than a literal here.
+  Future<List<ActivityEntry>> getActivitySince(DateTime since) async {
+    final rows = await customSelect(
+      'SELECT * FROM activity_log WHERE at >= ? ORDER BY at DESC',
+      variables: [Variable<String>(since.toIso8601String())],
+    ).get();
+    return rows.map((r) => ActivityEntry.fromMap(r.data)).toList();
+  }
+
+  /// Writes one row and prunes anything older than [keepFrom] in the same
+  /// statement pair: the table never grows past the window, and no background
+  /// job is needed to keep it that way.
+  Future<void> insertActivity(ActivityEntry e, DateTime keepFrom) async {
+    await customUpdate(
+      'DELETE FROM activity_log WHERE at < ?',
+      variables: [Variable<String>(keepFrom.toIso8601String())],
+    );
+    await insertMap('activity_log', e.toMap());
+  }
+
+  /// Drops what has aged out of the window. Runs on open as well as on every
+  /// write, so a phone left alone for days comes back to an empty log.
+  Future<void> pruneActivity(DateTime keepFrom) async => customUpdate(
+      'DELETE FROM activity_log WHERE at < ?',
+      variables: [Variable<String>(keepFrom.toIso8601String())]);
+
+  Future<void> clearActivity() async =>
+      customUpdate('DELETE FROM activity_log');
+
   // ── Lended People ────────────────────────────────────────────────────────
   Future<List<LendedPerson>> getLendedPeople() async {
     final rows = await customSelect(
@@ -1786,6 +1855,163 @@ class AppDatabase extends _$AppDatabase {
     'import_batches',
   ];
 
+  /// True when [table] exists at all.
+  Future<bool> _hasTable(String table) async {
+    final rows = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable<String>(table)],
+    ).get();
+    return rows.isNotEmpty;
+  }
+
+  /// True when [table] exists and carries [column]. Used by repairs that must
+  /// not fail an upgrade on a database that was never fully built.
+  Future<bool> _hasColumn(String table, String column) async {
+    final table_ = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable<String>(table)],
+    ).get();
+    if (table_.isEmpty) return false;
+    final cols = await customSelect('PRAGMA table_info($table)').get();
+    return cols.any((c) => c.data['name'] == column);
+  }
+
+  /// Merges categories that carry the same name, in the same direction, into
+  /// one row.
+  ///
+  /// A duplicate is not cosmetic: two "Healthcare" rows split one picker in
+  /// two, so an entry lands under whichever one is tapped and no total sees
+  /// both. The row kept is the one the most entries already point at, because
+  /// that is the one whose history is longest; a tie goes to the row with an
+  /// Arabic name, then to the app's own seeded row, then to the lower order.
+  /// Everything the other row held - entries, plans, budgets, presets, splits,
+  /// children - is moved onto the kept row before the other is deleted, and a
+  /// name the loser had and the keeper did not is carried over.
+  ///
+  /// Idempotent: a second run finds no pair and writes nothing.
+  Future<int> repairDuplicateCategories() async {
+    // A fixture or a half-built database can have no categories table at all,
+    // and a database older than the Arabic column has no name_ar: neither is
+    // something to fail an upgrade over.
+    if (!await _hasColumn('categories', 'name_ar')) return 0;
+    final rows = await customSelect(
+      'SELECT id, name, name_ar, type, order_index FROM categories',
+    ).get();
+    if (rows.length < 2) return 0;
+
+    final groups = <String, List<QueryRow>>{};
+    for (final row in rows) {
+      final id = (row.data['id'] as String?) ?? '';
+      // System rows are the app's own single rows; never merged.
+      if (id.startsWith('sys_')) continue;
+      final type = (row.data['type'] as String?) ?? 'expense';
+      final key = categoryNameKey((row.data['name'] as String?) ?? '');
+      if (key.isEmpty) continue;
+      groups.putIfAbsent('$type|$key', () => []).add(row);
+    }
+
+    var merged = 0;
+    for (final group in groups.values) {
+      if (group.length < 2) continue;
+
+      final scored = <(QueryRow, int)>[];
+      for (final row in group) {
+        final r = await customSelect(
+          'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
+          variables: [Variable<String>(row.data['id'] as String)],
+        ).getSingle();
+        scored.add((row, (r.data['n'] as int?) ?? 0));
+      }
+      scored.sort((a, b) {
+        final byUsage = b.$2.compareTo(a.$2);
+        if (byUsage != 0) return byUsage;
+        final aAr = ((a.$1.data['name_ar'] as String?) ?? '').trim().isNotEmpty;
+        final bAr = ((b.$1.data['name_ar'] as String?) ?? '').trim().isNotEmpty;
+        if (aAr != bAr) return aAr ? -1 : 1;
+        final aSeed = (a.$1.data['id'] as String).startsWith('cw_');
+        final bSeed = (b.$1.data['id'] as String).startsWith('cw_');
+        if (aSeed != bSeed) return aSeed ? -1 : 1;
+        final aOrder = (a.$1.data['order_index'] as int?) ?? 0;
+        final bOrder = (b.$1.data['order_index'] as int?) ?? 0;
+        if (aOrder != bOrder) return aOrder.compareTo(bOrder);
+        return (a.$1.data['id'] as String).compareTo(b.$1.data['id'] as String);
+      });
+
+      final keeper = scored.first.$1;
+      final keeperId = keeper.data['id'] as String;
+      var keeperAr = ((keeper.data['name_ar'] as String?) ?? '').trim();
+
+      for (final entry in scored.skip(1)) {
+        final loserId = entry.$1.data['id'] as String;
+        final loserAr = ((entry.$1.data['name_ar'] as String?) ?? '').trim();
+
+        for (final table in const [
+          'transactions',
+          'recurring_payments',
+          'budgets',
+          'transaction_presets',
+          'transaction_splits',
+        ]) {
+          try {
+            await customUpdate(
+              'UPDATE OR IGNORE $table SET category_id = ? WHERE category_id = ?',
+              variables: [
+                Variable<String>(keeperId),
+                Variable<String>(loserId),
+              ],
+            );
+          } catch (_) {
+            // A table this database has not got; nothing to move there.
+          }
+        }
+        // A subcategory of the duplicate is now the kept row's child.
+        await customUpdate(
+          'UPDATE OR IGNORE categories SET parent_id = ? WHERE parent_id = ?',
+          variables: [Variable<String>(keeperId), Variable<String>(loserId)],
+        );
+        if (keeperAr.isEmpty && loserAr.isNotEmpty) {
+          keeperAr = loserAr;
+          await customUpdate(
+            'UPDATE categories SET name_ar = ? WHERE id = ?',
+            variables: [Variable<String>(loserAr), Variable<String>(keeperId)],
+          );
+        }
+        await customUpdate(
+          'DELETE FROM categories WHERE id = ?',
+          variables: [Variable<String>(loserId)],
+        );
+        merged++;
+      }
+    }
+    return merged;
+  }
+
+  /// Gives a category with no Arabic name the one the app knows for its
+  /// English name, and leaves every other row exactly as it is. A row he
+  /// renamed to something the app does not know keeps reading as he typed it.
+  /// Idempotent: a second run finds nothing empty it can name.
+  Future<int> fillCategoryArabicNames() async {
+    if (!await _hasColumn('categories', 'name_ar')) return 0;
+    final rows = await customSelect(
+      "SELECT id, name FROM categories WHERE name_ar IS NULL OR TRIM(name_ar) = ''",
+    ).get();
+    var filled = 0;
+    for (final row in rows) {
+      final arabic =
+          kCategoryArabicByEnglishName[categoryNameKey((row.data['name'] as String?) ?? '')];
+      if (arabic == null || arabic.isEmpty) continue;
+      await customUpdate(
+        'UPDATE categories SET name_ar = ? WHERE id = ?',
+        variables: [
+          Variable<String>(arabic),
+          Variable<String>(row.data['id'] as String),
+        ],
+      );
+      filled++;
+    }
+    return filled;
+  }
+
   /// Executes idempotent data-integrity repairs.
   /// Pre-v28 repairs (D1, D3, D5) only run when [fromVersion] < 28 so that
   /// legitimate v28+ states (e.g. positive credit card overpayments) are never
@@ -2097,6 +2323,12 @@ class AppDatabase extends _$AppDatabase {
         await _repairOrphanSubcategories();
       }
       await runDataMigrationDataFixes(fromVersion: backupVersion);
+      // A backup written before the merge existed can carry the same category
+      // twice; restoring it must not put the duplicates back.
+      if (backupVersion < 48) {
+        await repairDuplicateCategories();
+        if (backupVersion >= 42) await fillCategoryArabicNames();
+      }
     });
   }
 

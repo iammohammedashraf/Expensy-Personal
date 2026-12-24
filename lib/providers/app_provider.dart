@@ -26,6 +26,7 @@ import '../services/notification_service.dart';
 import '../services/lended_notification_service.dart';
 import '../services/budget_notification_service.dart';
 import '../services/daily_reminder_service.dart';
+import '../services/app_lock.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:home_widget/home_widget.dart';
@@ -82,6 +83,12 @@ class AppSettings {
   bool   amoledSurfaces;
   bool   dynamicColorEnabled; // pure-black surfaces when dark — decoupled from themeMode
   String languageCode; // 'system'|'en'|'ar'|'fr'|'de'|'hi'
+
+  /// The digits the app writes: 'auto' follows the interface language (Arabic
+  /// writes ٠١٢, every other language 012), 'latin' unifies every figure to
+  /// Western 123 whatever the language is. D-002; [Numerals] is the one place
+  /// it is applied.
+  String numeralStyle; // 'auto'|'latin'
 
   /// The theming overrides, as JSON: a colour per surface and how strongly it
   /// lands. Empty means the app draws its own palette.
@@ -149,6 +156,7 @@ class AppSettings {
     this.amoledSurfaces = true,
     this.dynamicColorEnabled = false,
     this.languageCode  = 'en',
+    this.numeralStyle  = 'auto',
     this.themeOverrides = '{}',
     this.budgetAlertsEnabled = true,
     this.dailyReminderEnabled = false,
@@ -183,6 +191,7 @@ class AppSettings {
     'userName': userName, 'onboarded': onboarded,
     'appFont': appFont, 'amoledSurfaces': amoledSurfaces, 'dynamicColorEnabled': dynamicColorEnabled,
     'languageCode': languageCode,
+    'numeralStyle': numeralStyle,
     'themeOverrides': themeOverrides,
     'budgetAlertsEnabled': budgetAlertsEnabled,
     'dailyReminderEnabled': dailyReminderEnabled,
@@ -268,6 +277,9 @@ class AppSettings {
       amoledSurfaces: amoled,
       dynamicColorEnabled: (j['dynamicColorEnabled'] as bool?) ?? false,
       languageCode:   lang,
+      numeralStyle:   const {'auto', 'latin'}.contains(j['numeralStyle'])
+          ? j['numeralStyle'] as String
+          : 'auto',
       themeOverrides: (j['themeOverrides'] as String?) ?? '{}',
       budgetAlertsEnabled: (j['budgetAlertsEnabled'] as bool?) ?? true,
       dailyReminderEnabled: (j['dailyReminderEnabled'] as bool?) ?? false,
@@ -354,6 +366,14 @@ class AppProvider extends ChangeNotifier {
       };
 
   AppSettings settings = AppSettings();
+
+  /// Everything that happened to his records in the last 24 hours, newest
+  /// first. Rolling from now, not from midnight: the log answers "what did I
+  /// just do", and a calendar day would empty itself at an arbitrary hour.
+  /// See D-005.
+  static const Duration activityWindow = Duration(hours: 24);
+  List<ActivityEntry> activity = [];
+  DateTime get activityCutoff => DateTime.now().subtract(activityWindow);
   List<Account> _accounts = [];
   Map<String, Account> _accountsById = {};
   List<Account> get accounts => _accounts;
@@ -486,6 +506,50 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Boot ─────────────────────────────────────────────────────────────
+  /// What a transaction is called in the log: its figure and the category it
+  /// was filed under, as both read at the time.
+  String activityLabelForTx(AppTransaction t) {
+    final name = categoryDisplayName(t.categoryId, fallback: '');
+    final figure = formatAmount(t.amount, txCurrency(t));
+    return name.isEmpty ? figure : '$figure · $name';
+  }
+
+  /// Writes one row of the activity log. Never throws: a log that cannot be
+  /// written is not a reason for the change it describes to fail, so the write
+  /// is best-effort and the in-memory row still shows for this run.
+  Future<void> logActivity(String action, String kind, String? objectId,
+      String label, {String detail = ''}) async {
+    final entry = ActivityEntry(
+      id: newId(),
+      at: DateTime.now(),
+      action: action,
+      kind: kind,
+      objectId: objectId,
+      label: label,
+      detail: detail,
+    );
+    activity = [entry, ...activity];
+    try {
+      await DBHelper.insertActivity(entry, activityCutoff);
+      // The table prunes on write; the list holds the same window.
+      final cutoff = activityCutoff;
+      activity = activity.where((e) => e.at.isAfter(cutoff)).toList();
+    } catch (e) {
+      debugPrint('Activity log write failed: $e');
+    }
+  }
+
+  /// Reads the window and drops what has aged out while the app was closed.
+  Future<void> loadActivityLog() async {
+    try {
+      activity = await DBHelper.getActivitySince(activityCutoff);
+      final cutoff = activityCutoff;
+      await DBHelper.pruneActivity(cutoff);
+    } catch (e) {
+      debugPrint('Activity log load failed: $e');
+    }
+  }
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('settings');
@@ -493,7 +557,18 @@ class AppProvider extends ChangeNotifier {
       settings = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
+    Numerals.setStyle(settings.numeralStyle);
     ThemeTints.load(settings.themeOverrides);
+    // The lock and the period the app opens on are both settled before the
+    // first frame: a lock that arrives a frame late has already shown the
+    // balances it exists to hide.
+    AppLock.configure(
+      enabled: settings.appLockEnabled,
+      delayMinutes: settings.appLockDelayMinutes,
+      pinHash: settings.appLockPinHash,
+    );
+    applyDefaultPeriod();
+    await loadActivityLog();
     try {
       await loadTrashSettings();
     } catch (_) {}
@@ -703,6 +778,10 @@ class AppProvider extends ChangeNotifier {
           'category': categoryDisplayName(b.categoryId, fallback: 'Budget'),
           'spent': spent,
           'amount': allowance,
+          // The widget draws these as they are: the numeral set is the app's
+          // choice (D-002), not the phone's locale.
+          'spentText': Numerals.count(spent),
+          'amountText': Numerals.count(allowance),
           'hidden': settings.hideBalance,
           'progress': budgetProgress(b),
           'exceeded': budgetExceeded(b),
@@ -928,6 +1007,11 @@ class AppProvider extends ChangeNotifier {
       case 'languageCode':
         settings.languageCode = value as String;
         ServiceLocalizations.setLanguageCode(settings.languageCode);
+        Numerals.setStyle(settings.numeralStyle);
+        break;
+      case 'numeralStyle':
+        settings.numeralStyle = value as String;
+        Numerals.setStyle(settings.numeralStyle);
         break;
       case 'themeOverrides':
         settings.themeOverrides = value as String;
@@ -956,6 +1040,21 @@ class AppProvider extends ChangeNotifier {
     _saveSettings();
     notifyListeners();
     updateHomeWidgets();
+
+    if (key == 'appLockEnabled' ||
+        key == 'appLockDelayMinutes' ||
+        key == 'appLockPinHash') {
+      AppLock.configure(
+        enabled: settings.appLockEnabled,
+        delayMinutes: settings.appLockDelayMinutes,
+        pinHash: settings.appLockPinHash,
+      );
+      // Turning the lock on raises it at once, so the next thing he sees is
+      // the pad he just chose and he knows it works.
+      if (key == 'appLockEnabled' && settings.appLockEnabled) {
+        AppLock.lockNow();
+      }
+    }
 
     if (oldLang != settings.languageCode) {
       // Handled in main by restarting or notifying.
@@ -1280,10 +1379,27 @@ class AppProvider extends ChangeNotifier {
       // it out of an account, not out of their net worth.
       totalSaved;
 
+  /// Every account below zero, the one set the debt figures are cut from.
+  Iterable<Account> get _accountsBelowZero => accounts.where((a) =>
+      a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal);
+
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
-  double get totalDebtAccounts => accounts
-      .where((a) =>
-          a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal)
+  double get totalDebtAccounts => _accountsBelowZero
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The part of [totalDebtAccounts] that sits on cards and paylater accounts.
+  /// With [totalOverdrawnAccounts] it is a partition of that total, not a
+  /// second reading of it, so the two rows on the Worth sheet add up to the
+  /// group total above them.
+  double get totalCardDebtAccounts => _accountsBelowZero
+      .where((a) => a.isCard || a.isPaylater)
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The rest of [totalDebtAccounts]: an account below zero that is not a
+  /// card. An overdrawn bank account is a debt with a different name, and it
+  /// used to be shown under Cards.
+  double get totalOverdrawnAccounts => _accountsBelowZero
+      .where((a) => !(a.isCard || a.isPaylater))
       .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
 
   /// Unsettled money borrowed from others (payables) converted to main currency.
@@ -1625,6 +1741,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addAccount(Account a) async {
     await _serializeMutation(() async {
       await DBHelper.insertAccount(a);
+      await logActivity('added', 'account', a.id, a.name);
       accounts = await DBHelper.getAccounts();
       if (a.isCreditLike && a.creditReminderEnabled) {
         await CreditReminderService().scheduleReminder(a);
@@ -1649,6 +1766,7 @@ class AppProvider extends ChangeNotifier {
           balanceDelta != null &&
           balanceDelta.abs() >= 0.005;
       final correctionId = postsRow ? const Uuid().v4() : null;
+      await logActivity('edited', 'account', a.id, a.name);
       await DBHelper.updateAccount(a,
           balanceDelta: balanceDelta,
           balanceSource: balanceSource,
@@ -2191,6 +2309,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addCategory(AppCategory c) async {
     await _serializeMutation(() async {
       await DBHelper.insertCategory(c);
+      await logActivity('added', 'category', c.id, c.name);
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2199,6 +2318,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateCategory(AppCategory c) async {
     await _serializeMutation(() async {
       await DBHelper.updateCategory(c);
+      await logActivity('edited', 'category', c.id, c.name);
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2207,6 +2327,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteCategory(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteCategory(id);
+      await logActivity('deleted', 'category', id, categoryById(id)?.name ?? '');
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2410,6 +2531,11 @@ class AppProvider extends ChangeNotifier {
 
       await DBHelper.transaction(() async {
         await DBHelper.applyTransactionWithBalance(txToSave, delta);
+        await logActivity(
+            'added',
+            txToSave.isTransfer ? 'transfer' : 'transaction',
+            txToSave.id,
+            activityLabelForTx(txToSave));
         if (splits != null) {
           await DBHelper.saveTransactionSplits(txToSave.id, splits);
         }
@@ -2667,7 +2793,12 @@ class AppProvider extends ChangeNotifier {
       // the split rows, not on its main account: reverse those instead.
       if (oldAccSplits.isNotEmpty) {
         await _applyAccountSplits(original, oldAccSplits, reverse: true);
-      }
+      }      await logActivity(
+          'edited',
+          txToSave.isTransfer ? 'transfer' : 'transaction',
+          txToSave.id,
+          activityLabelForTx(txToSave));
+
       await DBHelper.applyTransactionEdit(
         updated: txToSave,
         oldAccountId: oldBalanceAccId,
@@ -3053,6 +3184,27 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  /// The period the app opens on. 'last' keeps what was stored, which is the
+  /// period he was last reading; the other three set the period before the
+  /// first frame. Nothing here is saved: the setting stays the source, so it
+  /// takes effect on the next launch and 'last' keeps its meaning.
+  void applyDefaultPeriod() {
+    final now = DateTime.now();
+    final choice = settings.defaultPeriod;
+    if (choice == 'thisMonth') {
+      settings.periodType = 'cycle';
+      settings.periodCycleVal = 1;
+      settings.periodCycleUnit = 'months';
+      settings.periodCycleStart =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
+    } else if (choice == 'last30') {
+      settings.periodType = 'pastDays';
+      settings.periodPastDays = 30;
+    } else if (choice == 'all') {
+      settings.periodType = 'all';
+    }
+  }
+
   /// The period shown on Home and Insights, from the shared settings.
   /// Both bounds are date-only; a null bound means open-ended (all time).
   ({DateTime? from, DateTime? to}) get periodRange =>
@@ -3174,6 +3326,13 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteTransaction(String id) async {
     await _serializeMutation(() async {
       final t = transactions.where((x) => x.id == id).firstOrNull;
+      if (t != null) {
+        await logActivity(
+            'deleted',
+            t.isTransfer ? 'transfer' : 'transaction',
+            t.id,
+            activityLabelForTx(t));
+      }
       if (t != null) {
         if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty) {
           final pair = transactions
@@ -3437,6 +3596,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addPreset(TransactionPreset p) async {
     await _serializeMutation(() async {
       await DBHelper.insertPreset(p);
+      await logActivity('added', 'preset', p.id, p.title);
       presets = await DBHelper.getPresets();
       notifyListeners();
     });
@@ -3445,6 +3605,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updatePreset(TransactionPreset p) async {
     await _serializeMutation(() async {
       await DBHelper.updatePreset(p);
+      await logActivity('edited', 'preset', p.id, p.title);
       presets = await DBHelper.getPresets();
       notifyListeners();
     });
@@ -3453,6 +3614,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> deletePreset(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deletePreset(id);
+      await logActivity('deleted', 'preset', id,
+          presets.firstWhereOrNull((x) => x.id == id)?.title ?? '');
       presets = presets.where((p) => p.id != id).toList();
       notifyListeners();
     });
@@ -3475,6 +3638,7 @@ class AppProvider extends ChangeNotifier {
       if (debit == null) {
         throw const FormatException('Invalid transfer preset accounts or amount.');
       }
+      await touchPresetUsage(preset);
       return debit;
     }
 
@@ -3495,7 +3659,121 @@ class AppProvider extends ChangeNotifier {
     );
 
     await addTransaction(tx);
+    await touchPresetUsage(preset);
     return tx;
+  }
+
+  /// A template built from an entry he is already looking at: everything the
+  /// entry holds, at the amount he paid, so the next one is one tap.
+  Future<TransactionPreset> addPresetFromTransaction(AppTransaction t) async {
+    final acc = accountById(t.accountId);
+    final cat = categoryById(t.categoryId);
+    final preset = TransactionPreset(
+      id: newId(),
+      title: t.description,
+      type: t.type,
+      amount: t.amount,
+      accountId: t.accountId,
+      categoryId: t.categoryId,
+      currency: t.currency.isNotEmpty
+          ? t.currency
+          : (acc?.currency ?? settings.currency),
+      note: t.note,
+      colorValue: cat?.colorValue ?? 0xFF2196F3,
+      orderIndex: presets.length,
+    );
+    await addPreset(preset);
+    return preset;
+  }
+
+  /// Writes the order the person dragged into and keeps it across restarts.
+  Future<void> reorderPresets(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= presets.length) return;
+    final list = List<TransactionPreset>.from(presets);
+    final moved = list.removeAt(oldIndex);
+    list.insert(newIndex.clamp(0, list.length), moved);
+    for (var i = 0; i < list.length; i++) {
+      list[i].orderIndex = i;
+      await DBHelper.updatePreset(list[i]);
+    }
+    presets = list;
+    notifyListeners();
+  }
+
+  /// A copy of a template, placed last, so a near-identical one does not have
+  /// to be typed again.
+  Future<TransactionPreset> duplicatePreset(TransactionPreset p) async {
+    final copy = TransactionPreset(
+      id: newId(),
+      title: p.title,
+      type: p.type,
+      amount: p.amount,
+      accountId: p.accountId,
+      categoryId: p.categoryId,
+      currency: p.currency,
+      note: p.note,
+      colorValue: p.colorValue,
+      iconCodePoint: p.iconCodePoint,
+      orderIndex: presets.length,
+      toAccountId: p.toAccountId,
+      toAmount: p.toAmount,
+      amountMode: p.amountMode,
+    );
+    await addPreset(copy);
+    return copy;
+  }
+
+  /// Creates one starter template. Nothing is seeded on its own: this runs
+  /// only when a starter is tapped on the empty state, and it asks for the
+  /// amount each time because a starter cannot know what he pays.
+  Future<TransactionPreset?> addStarterPreset({
+    required String title,
+    required List<String> nameHints,
+    required int colorValue,
+  }) async {
+    final account = spendableAccounts.isNotEmpty
+        ? spendableAccounts.first
+        : (accounts.isNotEmpty ? accounts.first : null);
+    if (account == null) return null;
+    final expenses =
+        userCategories.where((c) => c.type == 'expense' && !c.isSubcategory).toList();
+    AppCategory? picked;
+    for (final hint in nameHints) {
+      final needle = hint.toLowerCase();
+      picked = expenses
+          .where((c) =>
+              c.name.toLowerCase().contains(needle) ||
+              c.nameAr.contains(hint))
+          .firstOrNull;
+      if (picked != null) break;
+    }
+    picked ??= expenses.isNotEmpty ? expenses.first : null;
+    final preset = TransactionPreset(
+      id: newId(),
+      title: title,
+      type: 'expense',
+      amount: 0,
+      accountId: account.id,
+      categoryId: picked?.id ?? '',
+      currency: account.currency,
+      colorValue: picked?.colorValue ?? colorValue,
+      orderIndex: presets.length,
+      amountMode: 'ask',
+    );
+    await addPreset(preset);
+    return preset;
+  }
+
+  /// Records that a template was used. Only the manager row reads it; the
+  /// ordering on Home is his, so this never moves a chip.
+  Future<void> touchPresetUsage(TransactionPreset preset) async {
+    final touched = preset.copyWith(lastUsedAt: DateTime.now());
+    await DBHelper.updatePreset(touched);
+    final i = presets.indexWhere((p) => p.id == preset.id);
+    if (i >= 0) {
+      presets[i] = touched;
+      notifyListeners();
+    }
   }
 
   // ── Splits ────────────────────────────────────────────────────────────
@@ -3622,6 +3900,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addRecurring(RecurringPayment r) async {
     await _serializeMutation(() async {
       await DBHelper.insertRecurring(r);
+      await logActivity('added', 'recurring', r.id, r.name);
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
@@ -3637,6 +3916,7 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await _notif.cancelReminder(r.id);
       await DBHelper.updateRecurring(r);
+      await logActivity('edited', 'recurring', r.id, r.name);
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
@@ -3682,6 +3962,8 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await _notif.cancelReminder(id);
       await DBHelper.deleteRecurring(id);
+      await logActivity('deleted', 'recurring', id,
+          recurring.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       await DBHelper.deleteRecurringHistoryFor(id);
       _historyCache.remove(id);
       recurring = await DBHelper.getRecurring();
@@ -3963,6 +4245,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addWishlist(WishlistItem w) async {
     await _serializeMutation(() async {
       await DBHelper.insertWishlist(w);
+      await logActivity('added', 'wishlist', w.id, w.name);
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -3971,6 +4254,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateWishlist(WishlistItem w) async {
     await _serializeMutation(() async {
       await DBHelper.updateWishlist(w);
+      await logActivity('edited', 'wishlist', w.id, w.name);
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -3983,6 +4267,8 @@ class AppProvider extends ChangeNotifier {
       }
       savingsGoals = await DBHelper.getSavingsGoals();
       await DBHelper.deleteWishlist(id);
+      await logActivity('deleted', 'wishlist', id,
+          wishlist.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -4077,6 +4363,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addLendedPerson(LendedPerson p) async {
     await _serializeMutation(() async {
       await DBHelper.insertLendedPerson(p);
+      await logActivity('added', 'person', p.id, p.name);
       lendedPeople = await DBHelper.getLendedPeople();
       notifyListeners();
     });
@@ -4085,6 +4372,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateLendedPerson(LendedPerson p) async {
     await _serializeMutation(() async {
       await DBHelper.updateLendedPerson(p);
+      await logActivity('edited', 'person', p.id, p.name);
       lendedPeople = await DBHelper.getLendedPeople();
       notifyListeners();
     });
@@ -4105,6 +4393,8 @@ class AppProvider extends ChangeNotifier {
         }
       }
       await DBHelper.deleteLendedForPerson(id);
+      await logActivity('deleted', 'person', id,
+          personById(id)?.name ?? '');
       await DBHelper.deleteLendedPerson(id);
       lended       = await DBHelper.getLended();
       lendedPeople = await DBHelper.getLendedPeople();
@@ -4458,6 +4748,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addAsset(AssetItem a) async {
     await _serializeMutation(() async {
       await DBHelper.insertAsset(a);
+      await logActivity('added', 'asset', a.id, a.name);
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4467,6 +4758,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateAsset(AssetItem a) async {
     await _serializeMutation(() async {
       await DBHelper.updateAsset(a);
+      await logActivity('edited', 'asset', a.id, a.name);
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4476,6 +4768,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteAsset(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteAsset(id);
+      await logActivity('deleted', 'asset', id,
+          assets.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4509,6 +4803,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> addBudget(Budget b) async {
     await _serializeMutation(() async {
       await DBHelper.insertBudget(b);
+      await logActivity('added', 'budget', b.id,
+          categoryDisplayName(b.categoryId, fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -4518,6 +4814,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateBudget(Budget b) async {
     await _serializeMutation(() async {
       await DBHelper.updateBudget(b);
+      await logActivity('edited', 'budget', b.id,
+          categoryDisplayName(b.categoryId, fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -4527,6 +4825,10 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteBudget(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteBudget(id);
+      await logActivity('deleted', 'budget', id,
+          categoryDisplayName(
+              budgets.firstWhereOrNull((x) => x.id == id)?.categoryId ?? '',
+              fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -4591,10 +4893,10 @@ class AppProvider extends ChangeNotifier {
             !t.date.isBefore(start) &&
             t.date.isBefore(end))
         .fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
+      // The month's own resolver, not each row's balance account: a row paid
+      // through a card in another currency has to read at the rate the month
+      // reads it at, or the budget's spent disagrees with the month it sits in.
+      final txCur = txCurrency(t);
       if (isTransactionSplit(t.id)) {
         final txSplits =
             getSplits(t.id).where((s) => familyIds.contains(s.categoryId));
@@ -4620,15 +4922,16 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Computes the rollover surplus (positive) or overspending deficit (negative)
-  /// from the previous period if [budget.allowRollover] is true.
-  /// If rollover is disabled, returns 0.0.
+  /// carried into the current period if [budget.allowRollover] is true.
+  ///
+  /// Each period carries its own effective allowance minus what it spent, so a
+  /// good month adds to the next one instead of being measured against the base
+  /// amount again, and a run of months accumulates rather than looking back
+  /// exactly one period. If rollover is disabled, returns 0.0.
   double budgetRollover(Budget budget, [DateTime? referenceDate]) {
     if (!budget.allowRollover) return 0.0;
     final now = referenceDate ?? DateTime.now();
-    final prevStart = getPreviousPeriodStart(budget, now);
     final currentStart = getCurrentPeriodStart(budget, now);
-
-    final prevSpent = budgetSpentInPeriod(budget, prevStart, currentStart);
 
     // Brand-new budgets created in the current period must not inherit a
     // synthetic surplus or deficit from pre-budget transactions (C6).
@@ -4636,7 +4939,17 @@ class AppProvider extends ChangeNotifier {
       return 0.0;
     }
 
-    return budget.amount - prevSpent;
+    var carried = 0.0;
+    var start = getCurrentPeriodStart(budget, budget.createdAt);
+    var guard = 0;
+    while (start.isBefore(currentStart) && guard++ < 240) {
+      final end = budget.period == 'weekly'
+          ? start.add(const Duration(days: 7))
+          : DateTime(start.year, start.month + 1, 1);
+      carried = (budget.amount + carried) - budgetSpentInPeriod(budget, start, end);
+      start = end;
+    }
+    return carried;
   }
 
   /// Effective budget allowance for the current period:
@@ -4679,18 +4992,25 @@ class AppProvider extends ChangeNotifier {
   double recurringCommittedUntil(DateTime until,
       {DateTime? from, String? categoryId}) {
     final start = from ?? DateTime.now();
-    final end = DateTime(until.year, until.month, until.day, 23, 59, 59, 999);
+    final fromDay = DateTime(start.year, start.month, start.day);
+    final endDay = DateTime(until.year, until.month, until.day);
+    final to = endDay.add(const Duration(days: 1));
+    // A budget for one category counts the bills filed anywhere in its family,
+    // the same way its spending side counts the whole family. Matching the
+    // category exactly missed every bill filed on a subcategory.
+    final family = categoryId == null ? null : categoryFamilyIds(categoryId);
     double sum = 0.0;
     for (final r in recurring) {
       if (r.paymentType != 'expense') continue;
       if (r.isInstallmentEnded) continue;
-      // A budget for one category must not be charged for another's bills.
-      if (categoryId != null && r.categoryId != categoryId) continue;
-      final due = r.nextDate;
-      if (due.isBefore(DateTime(start.year, start.month, start.day))) continue;
-      if (due.isAfter(end)) continue;
+      // A paused series is not going to be charged, so it is not committed.
+      if (isRecurringPaused(r.id)) continue;
+      if (family != null && !family.contains(r.categoryId)) continue;
       final cur = accountById(r.accountId)?.currency ?? settings.currency;
-      sum += convertToMain(r.amount, cur);
+      // Every occurrence inside the window: a weekly bill is three or four
+      // bills before the period ends, not one.
+      final occurrences = recurringOccurrences(r, fromDay, to);
+      sum += convertToMain(r.amount, cur) * occurrences.length;
     }
     return sum;
   }
@@ -4879,46 +5199,32 @@ class AppProvider extends ChangeNotifier {
       ..sort((a, b) => b.date.compareTo(a.date));
   }
 
-  /// Total expense for [day] converted to main currency, correctly handling split transactions.
+  /// Total expense for [day], read through the same resolver and the same rules
+  /// the month uses ([txCurrency] through [FinancialAggregations.periodTotals]),
+  /// so the day cells always add up to the month pill above them. A row paid
+  /// through a card in another currency used to convert at its balance
+  /// account's rate here and at the card's rate there.
   double dayExpense(DateTime day) {
-    final dayTxs = transactions.where((t) =>
-        t.type == 'expense' &&
-        !isExcludedFromReporting(t) &&
-        t.date.year == day.year &&
-        t.date.month == day.month &&
-        t.date.day == day.day);
-
-    return dayTxs.fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
-      return sum + convertToMain(t.amount, txCur);
-    }) +
-        loanInterestItems()
-            .where((i) =>
-                i.date.year == day.year &&
-                i.date.month == day.month &&
-                i.date.day == day.day)
-            .fold(0.0, (s2, i) => s2 + convertToMain(i.amount, i.currency));
+    final start = DateTime(day.year, day.month, day.day);
+    return FinancialAggregations.periodTotals(
+      transactions,
+      start: start,
+      end: start.add(const Duration(days: 1)),
+      resolveCurrency: txCurrency,
+      convert: convertToMain,
+    ).expense;
   }
 
-  /// Total income for [day] converted to main currency.
+  /// Total income for [day], read through the month's own resolver.
   double dayIncome(DateTime day) {
-    final dayTxs = transactions.where((t) =>
-        t.type == 'income' &&
-        !isExcludedFromReporting(t) &&
-        t.date.year == day.year &&
-        t.date.month == day.month &&
-        t.date.day == day.day);
-
-    return dayTxs.fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
-      return sum + convertToMain(t.amount, txCur);
-    });
+    final start = DateTime(day.year, day.month, day.day);
+    return FinancialAggregations.periodTotals(
+      transactions,
+      start: start,
+      end: start.add(const Duration(days: 1)),
+      resolveCurrency: txCurrency,
+      convert: convertToMain,
+    ).income;
   }
 
   /// Ids of the recurring series the user paused. Kept in the preferences
@@ -4943,32 +5249,77 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Recurring payments due on [day]. Paused series are not due.
+  /// Recurring payments due on [day]. Paused series are not due, and the
+  /// schedule is walked the way [forwardDue] walks it rather than compared with
+  /// the stored next date: a monthly bill falls on the same day of every month,
+  /// not only on the one date it was last saved with, so matching nextDate left
+  /// it invisible in every month after next.
   List<RecurringPayment> recurringDueOnDay(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
     return recurring
         .where((r) => !isRecurringPaused(r.id))
-        .where((r) =>
-            r.nextDate.year == day.year &&
-            r.nextDate.month == day.month &&
-            r.nextDate.day == day.day)
+        .where((r) => recurringOccurrences(r, start, end).isNotEmpty)
         .toList();
   }
 
-  /// Active loans with a payment due on [day].
+  /// The day [loan]'s instalment falls on in [month]. The reminder day is a day
+  /// of the month, so a loan due on the 31st is due on the 31st in a 31-day
+  /// month and on the month's last day in a shorter one. [Loan.nextDueDate]
+  /// clamps to the 28th, which put the thirty-day card a few days before the
+  /// day cell for the same loan.
+  DateTime loanInstalmentDay(Loan loan, DateTime month) {
+    final lastDay = DateTime(month.year, month.month + 1, 0).day;
+    final day = loan.reminderDay.clamp(1, lastDay);
+    return DateTime(month.year, month.month, day);
+  }
+
+  /// True when the instalment that falls in [month] is already recorded - paid,
+  /// or skipped, which is his own answer that the month carries nothing.
+  bool loanMonthSettled(Loan loan, DateTime month) {
+    final start = DateTime(month.year, month.month, 1);
+    final end = DateTime(month.year, month.month + 1, 1);
+    return loanPayments.any((p) =>
+        p.loanId == loan.id &&
+        !p.date.isBefore(start) &&
+        p.date.isBefore(end));
+  }
+
+  /// What the instalment falling in [month] actually costs, read from the
+  /// loan's own schedule: [Loan.paymentForMonth] honours interest paid up front
+  /// or deferred, where the even monthly split would not. The index is the same
+  /// one the loan page asks for - the number of instalments already recorded.
+  double loanInstalmentAmount(Loan loan, DateTime month) {
+    final monthStart = DateTime(month.year, month.month, 1);
+    final recorded = loanPayments
+        .where((p) => p.loanId == loan.id && p.date.isBefore(monthStart))
+        .length;
+    final index = recorded.clamp(0, loan.durationMonths - 1);
+    return loan.paymentForMonth(index);
+  }
+
+  /// Active loans with a payment due on [day]. A month whose instalment is
+  /// already recorded is not a bill, so a paid month stops asking.
   List<Loan> loansDueOnDay(DateTime day) {
-    return loans.where((l) =>
-        !l.isSettled &&
-        !day.isBefore(DateTime(l.startDate.year, l.startDate.month, l.startDate.day)) &&
-        !day.isAfter(DateTime(l.endDate.year, l.endDate.month, l.endDate.day)) &&
-        l.reminderDay == day.day).toList();
+    final d = DateTime(day.year, day.month, day.day);
+    return loans.where((l) {
+      if (l.isSettled) return false;
+      final startDay =
+          DateTime(l.startDate.year, l.startDate.month, l.startDate.day);
+      final endDay = DateTime(l.endDate.year, l.endDate.month, l.endDate.day);
+      if (d.isBefore(startDay) || d.isAfter(endDay)) return false;
+      if (!loanInstalmentDay(l, d).isAtSameMomentAs(d)) return false;
+      if (loanMonthSettled(l, d)) return false;
+      return true;
+    }).toList();
   }
 
   /// What the next [days] days already owe him or ask of him: plans and
   /// subscriptions, loan instalments, and money he owes people. Display only -
   /// it adds up schedules the rest of the app already keeps, and changes
   /// nothing about when anything counts.
-  ({double recurring, double loans, double lended, double total}) forwardDue(
-      int days) {
+  ({double recurring, double loans, double cards, double lended, double total})
+      forwardDue(int days) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final end = today.add(Duration(days: days));
@@ -4979,6 +5330,7 @@ class AppProvider extends ChangeNotifier {
       // Walked from the next date rather than read from upcomingPaymentDates:
       // an ongoing subscription has no end date, and that list is empty for
       // it, so a subscription that bills every month would count as nothing.
+      final cur = accountById(r.accountId)?.currency ?? settings.currency;
       var d = r.nextDate;
       var guard = 0;
       while (guard++ < 60 && !d.isAfter(end)) {
@@ -4987,7 +5339,7 @@ class AppProvider extends ChangeNotifier {
             dd.isAfter(
                 DateTime(r.endDate!.year, r.endDate!.month, r.endDate!.day));
         if (ended) break;
-        if (!dd.isBefore(today)) recurringTotal += r.amount;
+        if (!dd.isBefore(today)) recurringTotal += convertToMain(r.amount, cur);
         d = r.advanceDateFrom(d);
       }
     }
@@ -4995,12 +5347,42 @@ class AppProvider extends ChangeNotifier {
     var loansTotal = 0.0;
     for (final l in loans) {
       if (l.isSettled) continue;
-      var d = l.nextDueDate;
-      // Every instalment that falls inside the window, not only the next one.
-      while (!d.isAfter(end)) {
-        if (!d.isBefore(today)) loansTotal += l.monthlyPayment;
-        d = DateTime(d.year, d.month + 1, d.day);
+      final startMonth = DateTime(l.startDate.year, l.startDate.month);
+      final endMonth = DateTime(l.endDate.year, l.endDate.month);
+      var month = DateTime(today.year, today.month);
+      if (month.isBefore(startMonth)) month = startMonth;
+      var guard = 0;
+      // Every instalment that falls inside the window, not only the next one,
+      // and nothing past the loan's own end date. The amount is the one the
+      // loan page asks for, not the even monthly split.
+      final loanEnd =
+          DateTime(l.endDate.year, l.endDate.month, l.endDate.day);
+      while (guard++ < 240) {
+        if (month.isAfter(endMonth)) break;
+        final due = loanInstalmentDay(l, month);
+        if (due.isAfter(end) || due.isAfter(loanEnd)) break;
+        if (!due.isBefore(today) && !loanMonthSettled(l, month)) {
+          loansTotal += convertToMain(loanInstalmentAmount(l, month), l.currency);
+        }
+        month = DateTime(month.year, month.month + 1);
       }
+    }
+
+    // The cards' own statements, which the Outlook screen counts in the same
+    // thirty days and this total used to leave out.
+    var cardsTotal = 0.0;
+    for (final a in accounts) {
+      if (!a.isCredit) continue;
+      final statement = getCreditCardStatement(a);
+      final due = statement.dueDate;
+      if (due == null) continue;
+      final d = DateTime(due.year, due.month, due.day);
+      if (d.isBefore(today) || d.isAfter(end)) continue;
+      final amount = statement.statementBalance > 0
+          ? statement.statementBalance
+          : statement.minPaymentAmount;
+      if (amount <= 0) continue;
+      cardsTotal += convertToMain(amount, a.currency);
     }
 
     var lendedTotal = 0.0;
@@ -5018,8 +5400,9 @@ class AppProvider extends ChangeNotifier {
     return (
       recurring: recurringTotal,
       loans: loansTotal,
+      cards: cardsTotal,
       lended: lendedTotal,
-      total: recurringTotal + loansTotal + lendedTotal,
+      total: recurringTotal + loansTotal + cardsTotal + lendedTotal,
     );
   }
 
@@ -5086,9 +5469,16 @@ class AppProvider extends ChangeNotifier {
   /// Cash he can actually spend: the liquid accounts he has not flagged as
   /// set aside. A forecast that opens with reserved money predicts a month he
   /// does not have.
+  ///
+  /// An account below zero is money owed, not money held: it takes its debt
+  /// off this figure instead of being left out of it. Only adding the positive
+  /// balances meant an overdraft cost him nothing here, so every figure read
+  /// off this one - Available, what is safe to spend, the forecast's opening
+  /// balance and every month after it - behaved as though the debt was not
+  /// there.
   double get availableCashNow => accounts
       .where((a) =>
-          a.balance > 0 &&
+          a.balance != 0 &&
           !a.isGold &&
           !a.isDebit &&
           !a.isCredit &&
@@ -5623,11 +6013,19 @@ class AppProvider extends ChangeNotifier {
       history[monthKey(m)] = monthTotalExpense(m);
     }
 
+    // A paused series is not going to be charged, and the calendar and the
+    // forward total already skip it. Passing it here left safe to spend and
+    // the monthly cards planning for a bill he had switched off.
+    final activeRecurring = [
+      for (final r in recurring)
+        if (!isRecurringPaused(r.id)) r,
+    ];
+
     return ForecastInputs(
       today: now,
       months: months,
       openingBalance: availableCashNow,
-      recurring: recurring,
+      recurring: activeRecurring,
       loans: loans,
       cards: cardStatements,
       savingsGoals: savingsGoals,
@@ -5656,7 +6054,7 @@ class AppProvider extends ChangeNotifier {
       assumedNoPayout: payoutGaps(today: now),
       leftOutNoTurn: leftOutNoTurn(today: now),
       salaryLabels: [
-        for (final r in recurring)
+        for (final r in activeRecurring)
           if (r.paymentType == 'income' && r.freqUnit == 'months') r.name,
       ],
     );
@@ -5788,12 +6186,14 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> addSavingsGoal(SavingsGoal g) async {
     await DBHelper.insertSavingsGoal(g);
+    await logActivity('added', 'goal', g.id, g.name);
     savingsGoals = await DBHelper.getSavingsGoals();
     notifyListeners();
   }
 
   Future<void> updateSavingsGoal(SavingsGoal g) async {
     await DBHelper.updateSavingsGoal(g);
+    await logActivity('edited', 'goal', g.id, g.name);
     savingsGoals = await DBHelper.getSavingsGoals();
     notifyListeners();
   }
@@ -5999,6 +6399,7 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await DBHelper.insertLoan(l);
       if (l.transferAccountId != null) {
+      await logActivity('added', 'loan', l.id, l.name);
         await _updateAccountBalance(l.transferAccountId!,
             _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
@@ -6027,6 +6428,7 @@ class AppProvider extends ChangeNotifier {
 
       await DBHelper.updateLoan(l);
       loans = await DBHelper.getLoans();
+      await logActivity('edited', 'loan', l.id, l.name);
       notifyListeners();
       recordNetWorthSnapshot();
       if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
@@ -6052,6 +6454,8 @@ class AppProvider extends ChangeNotifier {
       }
       await DBHelper.deleteLoan(id);
       loans = await DBHelper.getLoans();
+      await logActivity('deleted', 'loan', id,
+          loans.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       loanPayments = await DBHelper.getAllLoanPayments();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -6558,6 +6962,7 @@ class AppProvider extends ChangeNotifier {
       await addTransaction(tx);
 
       await DBHelper.insertCertificate(c);
+      await logActivity('added', 'certificate', c.id, c.name);
       certificates = [c, ...certificates];
       notifyListeners();
       recordNetWorthSnapshot();
@@ -6630,6 +7035,8 @@ class AppProvider extends ChangeNotifier {
       }
 
       await DBHelper.deleteCertificate(id);
+      await logActivity('deleted', 'certificate', id,
+          certificates.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       certificates = certificates.where((item) => item.id != id).toList();
       notifyListeners();
       updateHomeWidgets();
@@ -6974,6 +7381,9 @@ class AppProvider extends ChangeNotifier {
       }
 
       // Parse & validate settings before wiping the database (B9)
+      await DBHelper.clearActivity();
+      activity = [];
+      await logActivity('backup_restored', 'backup', null, 'Backup');
       AppSettings? parsedSettings;
       if (data['settings'] is Map) {
         parsedSettings = AppSettings.fromJson(
@@ -7199,6 +7609,12 @@ class AppProvider extends ChangeNotifier {
         rowCount: result.transactions,
         fileName: fileName,
       ));
+      // One row for the import, not one per record: the file is the thing he
+      // did, and the count is what he would want to read back.
+      await logActivity(
+          'imported', 'import', batchId,
+          fileName.isEmpty ? 'Cashew' : fileName,
+          detail: Numerals.count(result.transactions));
       await load();
       lastExternalImportCount = result.transactions;
       return result;
@@ -8096,6 +8512,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> emptyTrash() async {
     await DBHelper.clearTrash();
+    await logActivity('trash_emptied', 'trash', null, '');
     trash = [];
     notifyListeners();
   }
@@ -8253,6 +8670,15 @@ class AppProvider extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+    // The object is back. Its id lives inside the payload and is not the trash
+    // entry's id, so the row carries the label and the kind and opens the
+    // list the thing belongs to rather than the thing itself.
+    final logKind = switch (e.kind) {
+      'transaction_group' => 'transfer',
+      'lended_person' => 'person',
+      _ => e.kind,
+    };
+    await logActivity('restored', logKind, null, e.label);
     await _trashDrop(id);
     return true;
   }

@@ -1023,6 +1023,51 @@ class TrashEntry {
       );
 }
 
+/// One row of the 24-hour activity log: what happened, to which kind of
+/// record, its id, and the label it carried at the time. [action] is one of
+/// added, edited, deleted, restored, imported, backup_restored, trash_emptied;
+/// [kind] names the record family. The label is a picture of the object as it
+/// was, so the row still says something after the object is gone.
+class ActivityEntry {
+  final String id;
+  final DateTime at;
+  final String action;
+  final String kind;
+  final String? objectId;
+  final String label;
+  final String detail;
+
+  ActivityEntry({
+    required this.id,
+    required this.at,
+    required this.action,
+    required this.kind,
+    this.objectId,
+    required this.label,
+    this.detail = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'at': at.toIso8601String(),
+        'action': action,
+        'kind': kind,
+        'object_id': objectId,
+        'label': label,
+        'detail': detail,
+      };
+
+  static ActivityEntry fromMap(Map<String, dynamic> m) => ActivityEntry(
+        id: (m['id'] as String?) ?? '',
+        at: DateTime.tryParse((m['at'] as String?) ?? '') ?? DateTime.now(),
+        action: (m['action'] as String?) ?? '',
+        kind: (m['kind'] as String?) ?? '',
+        objectId: m['object_id'] as String?,
+        label: (m['label'] as String?) ?? '',
+        detail: (m['detail'] as String?) ?? '',
+      );
+}
+
 class LendedPerson {
   final String id;
   String name;
@@ -1909,7 +1954,13 @@ class TransactionPreset {
   String? toAccountId;
   double? toAmount;
 
+  /// 'fixed' logs [amount] on tap; 'ask' opens the entry screen so the amount
+  /// is typed each time.
+  String amountMode;
+  DateTime? lastUsedAt;
+
   bool get isTransfer => type == 'transfer';
+  bool get asksAmount => amountMode == 'ask';
 
   TransactionPreset({
     required this.id,
@@ -1926,6 +1977,8 @@ class TransactionPreset {
     DateTime? createdAt,
     this.toAccountId,
     this.toAmount,
+    this.amountMode = 'fixed',
+    this.lastUsedAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
@@ -1943,6 +1996,8 @@ class TransactionPreset {
         'created_at': createdAt.toIso8601String(),
         'to_account_id': toAccountId,
         'to_amount': toAmount,
+        'amount_mode': amountMode,
+        'last_used_at': lastUsedAt?.toIso8601String(),
       };
 
   static TransactionPreset fromMap(Map<String, dynamic> m) => TransactionPreset(
@@ -1964,6 +2019,10 @@ class TransactionPreset {
             ? m['to_account_id'] as String
             : null,
         toAmount: (m['to_amount'] as num?)?.toDouble(),
+        amountMode: (m['amount_mode'] as String?) == 'ask' ? 'ask' : 'fixed',
+        lastUsedAt: m['last_used_at'] != null
+            ? DateTime.tryParse(m['last_used_at'] as String)
+            : null,
       );
 
   TransactionPreset copyWith({
@@ -1981,6 +2040,8 @@ class TransactionPreset {
     bool clearToAccountId = false,
     double? toAmount,
     bool clearToAmount = false,
+    String? amountMode,
+    DateTime? lastUsedAt,
   }) =>
       TransactionPreset(
         id: id,
@@ -1998,6 +2059,8 @@ class TransactionPreset {
         toAccountId:
             clearToAccountId ? null : (toAccountId ?? this.toAccountId),
         toAmount: clearToAmount ? null : (toAmount ?? this.toAmount),
+        amountMode: amountMode ?? this.amountMode,
+        lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       );
 }
 

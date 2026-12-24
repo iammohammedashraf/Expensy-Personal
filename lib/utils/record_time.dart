@@ -10,8 +10,12 @@ bool hasRecordedTime(DateTime d) =>
     d.hour != 0 || d.minute != 0 || d.second != 0 || d.millisecond != 0;
 
 /// "9:41 PM" for a record with a time, null for one without.
-String? recordedTimeLabel(DateTime d) => hasRecordedTime(d)
-    ? Numerals.digits(AppDate('h:mm a').format(d))
+///
+/// [locale] is the interface language: without it the day-period marker comes
+/// out in English ("AM") on an Arabic screen, which is the one part of a time
+/// the digits rule does not cover.
+String? recordedTimeLabel(DateTime d, {String? locale}) => hasRecordedTime(d)
+    ? Numerals.digits(AppDate('h:mm a', locale).format(d))
     : null;
 
 /// "1 Dec 2026 · 9:41 PM", or just the date when there is no time.

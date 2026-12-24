@@ -11,6 +11,8 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../widgets/category_picker_sheets.dart';
+import '../widgets/entry_card.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -24,8 +26,9 @@ import '../utils/numerals.dart';
 class BudgetScreen extends StatefulWidget {
   const BudgetScreen({super.key});
 
-  // Helper method `_openSheet`: handles user action or computes derived UI state.
-  static void _openSheet(BuildContext context, {Budget? existing}) {
+  /// Opens the add/edit sheet. Public so a caller outside this screen - and
+  /// the render harness - can reach the same form the add button opens.
+  static void openSheet(BuildContext context, {Budget? existing}) {
     showGlassSheet(
       context,
       builder: (_) => _BudgetSheet(existing: existing),
@@ -54,7 +57,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final nonOverlap = app.nonOverlappingBudgets;
     // Header totals are monthly equivalents: a weekly budget contributes its
     // allowance x 52/12 and its month-to-date spending, so the combined
-    // totals and progress never mix periods.
+    // totals and progress never mix periods. The two labels under the bar name
+    // that period, because a header whose bar is a month and whose rows are a
+    // week has to say which one it is rather than leave it to be read as the
+    // rows added up.
     final now = DateTime.now();
     final monthStart = DateTime(now.year, now.month, 1);
     final monthEnd = DateTime(now.year, now.month + 1, 1);
@@ -266,13 +272,22 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '${l10n.budget_spent}: ${formatAmount(totalSpent, cur)}',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                          // Each label names its period now, which makes it
+                          // longer: they share the width and wrap rather than
+                          // running off the card.
+                          Flexible(
+                            child: Text(
+                              '${l10n.budget_spentThisMonth}: ${formatAmount(totalSpent, cur)}',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                            ),
                           ),
-                          Text(
-                            '${l10n.budget_budgeted}: ${formatAmount(totalBudgeted, cur)}',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '${l10n.budget_budgetedPerMonth}: ${formatAmount(totalBudgeted, cur)}',
+                              textAlign: TextAlign.end,
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                            ),
                           ),
                         ],
                       ),
@@ -311,7 +326,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             label: l10n.budget_addBudget,
             icon: Icons.pie_chart_rounded,
             color: tabRose,
-            onTap: () => BudgetScreen._openSheet(context),
+            onTap: () => BudgetScreen.openSheet(context),
           ),
         ],
       ),
@@ -362,7 +377,7 @@ class _BudgetCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => BudgetScreen._openSheet(context, existing: budget),
+          onTap: () => BudgetScreen.openSheet(context, existing: budget),
           onLongPress: () async {
             final catLabel = cat != null
                 ? app.localizedCategoryName(cat, l10n)
@@ -732,264 +747,202 @@ class _BudgetSheetState extends State<_BudgetSheet> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _pickCategory() async {
+    final app = context.read<AppProvider>();
+    final cur = app.settings.currency;
+    final picked = await showCategoryGridSheet(
+      context,
+      type: 'expense',
+      selectedId: _categoryId,
+      splitFormat: (v) => formatAmount(v, cur),
+    );
+    if (picked == null || !mounted || picked.id == null) return;
+    setState(() => _categoryId = picked.id);
+  }
+
+  /// What this budget will look like once it is saved: what is already spent
+  /// against it, the allowance it gets, and the bar between them.
+  Widget _preview(
+      AppProvider app, AppLocalizations l10n, String cur, double baseAmt) {
+    final testBudget = Budget(
+      id: isEdit ? widget.existing!.id : '',
+      categoryId: _categoryId!,
+      amount: baseAmt,
+      period: _period,
+      createdAt: isEdit ? widget.existing!.createdAt : DateTime.now(),
+      allowRollover: _allowRollover,
+    );
+    final spent = app.budgetSpent(testBudget);
+    final allowance = app.budgetEffectiveAllowance(testBudget);
+    final rollover = app.budgetRollover(testBudget);
+    final pct = allowance > 0 ? (spent / allowance).clamp(0.0, 1.0) : 1.0;
+    final catObj = app.categoryById(_categoryId!);
+    final catName =
+        catObj != null ? app.localizedCategoryName(catObj, l10n) : '';
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      key: const Key('budgetPreview'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Ember.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(l10n.budget_previewFor(catName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        const TextStyle(color: Ember.muted, fontSize: 11.5)),
+              ),
+              if (_allowRollover)
+                Text(
+                  '${l10n.budget_rolloverBadge}: ${(rollover >= 0 ? '+' : '') + formatAmount(rollover, cur)}',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: rollover >= 0 ? Ember.income : Ember.danger,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(l10n.budget_spentAmount(formatAmount(spent, cur)),
+                  style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700)),
+              Text(
+                _allowRollover
+                    ? '${l10n.budget_ofAmount(formatAmount(allowance, cur))} (${formatAmount(baseAmt, cur)})'
+                    : l10n.budget_ofAmount(formatAmount(baseAmt, cur)),
+                style: const TextStyle(color: Ember.muted, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 5,
+              backgroundColor: cs.primary.withValues(alpha: 0.12),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                pct >= 1.0
+                    ? cs.error
+                    : pct >= 0.75
+                        ? kWarningColor
+                        : cs.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final app     = context.watch<AppProvider>();
-    final cs      = Theme.of(context).colorScheme;
-    final sym     = currencyInfo(app.settings.currency).symbol;
-    final expCats = app.userCategories.where((c) => c.type == 'expense').toList();
+    final app = context.watch<AppProvider>();
+    final localeName = Localizations.localeOf(context).languageCode;
+    final cur = app.settings.currency;
+    final catObj = _categoryId == null ? null : app.categoryById(_categoryId!);
+    final catName =
+        catObj == null ? '' : app.localizedCategoryName(catObj, l10n);
+    final expCats =
+        app.userCategories.where((c) => c.type == 'expense').toList();
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final showPad = _showKeypad && !kbOpen;
+    final typed = ExpressionEvaluator.evaluate(_amtCtrl.text) ?? 0;
+    final amountBad = _submitted && typed <= 0;
 
-    // Render SheetShell layout container.
-    return SheetShell(
-      showHandle: true,
+    return EntryCard(
       title: isEdit ? l10n.budget_editBudget : l10n.budget_setBudget,
-      // The form is longer than a phone once the keypad and the categories are
-      // on it, so the button that saves it stays pinned under the scroll
-      // instead of sitting at the end of it.
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: FilledButton.icon(
-          key: const Key('budgetSubmit'),
-          onPressed: () {
-            AppHaptics.tap(context, HapticStrength.light);
-            _submit();
-          },
-          icon: Icon(isEdit ? Icons.save_outlined : Icons.add),
-          label:
-              Text(isEdit ? l10n.budget_saveChanges : l10n.budget_setBudget),
-          style: sheetActionStyle(),
-        ),
+      hero: EntryAmountHero(
+        controller: _amtCtrl,
+        currencyLabel: emberCurrencyLabel(cur, localeName),
+        eyebrow:
+            _period == 'weekly' ? l10n.budget_weekly : l10n.budget_monthly,
+        accent: Ember.accent,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        errorText: amountBad ? l10n.error_required : null,
       ),
-      children: [
-
-            // Amount
-            TextField(
-              controller: _amtCtrl,
-              readOnly: true,
-              showCursor: true,
-              onTap: () {
-                FocusScope.of(context).unfocus();
-                setState(() => _showKeypad = true);
-              },
-              decoration: InputDecoration(
-                labelText: l10n.budget_budgetAmount,
-                prefixText: '$sym ',
-                suffixIcon: _showKeypad
-                    ? IconButton(
-                        icon: const Icon(Icons.keyboard_hide_outlined),
-                        onPressed: () => setState(() => _showKeypad = false),
-                      )
-                    : null,
-                errorText: _submitted &&
-                        (ExpressionEvaluator.evaluate(_amtCtrl.text) ?? 0) <= 0
-                    ? l10n.error_required
-                    : null,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            if (_showKeypad && MediaQuery.of(context).viewInsets.bottom < 100) ...[
-              const SizedBox(height: 8),
-              AppNumericKeypad(
-                compact: true,
-                controller: _amtCtrl,
-                onChanged: (_) => setState(() {}),
-              ),
-            ],
-            const SizedBox(height: 16),
-
-            // Period selector
-            Text(l10n.budget_period,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(letterSpacing: 1)),
-            const SizedBox(height: 8),
-            TypeToggleChips(
-              selectedValue: _period,
-              firstValue: 'monthly',
-              firstLabel: l10n.budget_monthly,
-              firstColor: cs.primary,
-              firstLightTint: cs.primaryContainer.withValues(alpha: 0.4),
-              secondValue: 'weekly',
-              secondLabel: l10n.budget_weekly,
-              secondColor: cs.secondary,
-              secondLightTint: cs.secondaryContainer.withValues(alpha: 0.4),
-              onChanged: (v) => setState(() => _period = v),
-            ),
-            const SizedBox(height: 16),
-
-            // Category
-            if (expCats.isNotEmpty) ...[
-              Text(l10n.budget_category,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(letterSpacing: 1)),
-              const SizedBox(height: 8),
-              CategoryChipPicker(
-                categories: expCats,
-                selectedId: _categoryId,
-                onSelected: (id) => setState(() => _categoryId = id),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Rollover (Envelope) toggle
-            Material(
-              color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: _allowRollover
-                      ? cs.primary.withValues(alpha: 0.4)
-                      : cs.outlineVariant.withValues(alpha: 0.3),
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: SwitchListTile(
-                value: _allowRollover,
-                onChanged: (val) {
-                  AppHaptics.tap(context, HapticStrength.selection);
-                  setState(() => _allowRollover = val);
-                },
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                secondary: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: _allowRollover
-                        ? cs.primary.withValues(alpha: 0.15)
-                        : cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.autorenew_rounded,
-                    color: _allowRollover ? cs.primary : cs.onSurfaceVariant,
-                    size: 20,
-                  ),
-                ),
-                title: Text(
-                  l10n.budget_rollover,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.budget_rolloverDesc,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Preview
-            if (_categoryId != null &&
-                (ExpressionEvaluator.evaluate(_amtCtrl.text) ?? 0) > 0) ...[
-              Builder(builder: (ctx) {
-                final baseAmt = ExpressionEvaluator.evaluate(_amtCtrl.text)!;
-                final testBudget = Budget(
-                  id: isEdit ? widget.existing!.id : '',
-                  categoryId: _categoryId!,
-                  amount: baseAmt,
-                  period: _period,
-                  createdAt: isEdit ? widget.existing!.createdAt : DateTime.now(),
-                  allowRollover: _allowRollover,
-                );
-                final spent = app.budgetSpent(testBudget);
-                final allowance = app.budgetEffectiveAllowance(testBudget);
-                final rollover = app.budgetRollover(testBudget);
-                final pct = allowance > 0 ? (spent / allowance).clamp(0.0, 1.0) : 1.0;
-                final catObj = app.categoryById(_categoryId!);
-                final catName = catObj != null
-                    ? app.localizedCategoryName(catObj, l10n)
-                    : '';
-                final cur = app.settings.currency;
-
-                // Render Container layout container.
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(l10n.budget_previewFor(catName),
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: cs.onSurface.withValues(alpha: 0.6))),
-                          if (_allowRollover)
-                            Text(
-                              '${l10n.budget_rolloverBadge}: ${(rollover >= 0 ? '+' : '') + formatAmount(rollover, cur)}',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: rollover >= 0
-                                    ? kSuccessColor
-                                    : cs.error,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.budget_spentAmount(formatAmount(spent, cur)),
-                            style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w700),
-                          ),
-                          Text(
-                            _allowRollover
-                                ? '${l10n.budget_ofAmount(formatAmount(allowance, cur))} (${formatAmount(baseAmt, cur)})'
-                                : l10n.budget_ofAmount(formatAmount(baseAmt, cur)),
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: cs.onSurface.withValues(alpha: 0.5)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: pct,
-                          minHeight: 5,
-                          backgroundColor:
-                              cs.primary.withValues(alpha: 0.12),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            pct >= 1.0
-                                ? cs.error
-                                : pct >= 0.75
-                                    ? kWarningColor
-                                    : cs.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              const SizedBox(height: 16),
-            ],
+      rows: [
+        EntryChoiceRow(
+          icon: Icons.sell_outlined,
+          label: l10n.budget_category,
+          value: catName,
+          placeholder: l10n.add_transaction_selectCategory,
+          onTap: expCats.isEmpty ? null : _pickCategory,
+        ),
+        EmberRow(
+          icon: Icons.autorenew_rounded,
+          label: l10n.budget_rollover,
+          accent: Ember.accent,
+          trailing: Switch(
+            key: const Key('budgetRollover'),
+            value: _allowRollover,
+            activeThumbColor: Ember.accent,
+            onChanged: (val) {
+              AppHaptics.tap(context, HapticStrength.selection);
+              setState(() => _allowRollover = val);
+            },
+          ),
+          onTap: () {
+            AppHaptics.tap(context, HapticStrength.selection);
+            setState(() => _allowRollover = !_allowRollover);
+          },
+        ),
       ],
+      extras: [
+        EntryPills(
+          label: l10n.budget_period,
+          options: [
+            EntryPillOption(
+              label: l10n.budget_monthly,
+              selected: _period == 'monthly',
+              onTap: () => setState(() => _period = 'monthly'),
+            ),
+            EntryPillOption(
+              label: l10n.budget_weekly,
+              selected: _period == 'weekly',
+              onTap: () => setState(() => _period = 'weekly'),
+            ),
+          ],
+        ),
+        if (_categoryId != null && typed > 0) ...[
+          const SizedBox(height: 12),
+          _preview(app, l10n, cur, typed),
+        ],
+      ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
+              compact: true,
+              controller: _amtCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: isEdit ? l10n.budget_saveChanges : l10n.budget_setBudget,
+      saveKey: const Key('budgetSubmit'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
-
-

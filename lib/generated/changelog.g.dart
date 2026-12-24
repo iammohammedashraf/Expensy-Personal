@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.4.2.144';
-const String kChangelogBuild = '144';
-const String kChangelogWork = 'in-bounds';
-const String kChangelogVersionName = 'In Bounds';
+const String kChangelogVersion = '1.22.5.0.145';
+const String kChangelogBuild = '145';
+const String kChangelogWork = 'one-build';
+const String kChangelogVersionName = 'One Build';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-build': ChangelogWork('one-build', 'One Build', 'بيلد واحد', '1.22.5.0.145'),
   'in-bounds': ChangelogWork('in-bounds', 'In Bounds', 'في الحدود', '1.22.4.2.144'),
   'on-the-device': ChangelogWork('on-the-device', 'On the Device', 'على الجهاز', '1.22.4.1.143'),
   'in-the-shade': ChangelogWork('in-the-shade', 'In the Shade', 'في الشريط', '1.22.4.0.142'),
@@ -93,6 +94,24 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.5.0.145', '2026-12-24', 'one-build', 'one-build', <ChangelogLine>[
+    ChangelogLine('Added', 'The lock', 'A four-digit PIN over the app, a delay before it comes back and a way to change it. Off until he turns it on, and never written into a backup, so a restore comes back open', 'القفل', 'أربع أرقام على التطبيق، ومهلة قبل ما يرجع، وطريقة تغيّرها. مقفول لحد ما هو يفتحه، ومش بيتكتب في النسخة الاحتياطية، فالاسترجاع بيرجع التطبيق مفتوح', null),
+    ChangelogLine('Added', 'Reminders on their own page', 'The five families and a lead time, wired to the switches the schedulers already read', 'التنبيهات في صفحتها', 'الخمس عائلات ومهلة قبلها، متوصّلة بالمفاتيح اللي الجدولة بتقراها', null),
+    ChangelogLine('Added', 'Display and Data', 'Text size, the period the app opens on, the trash window and a line that says when the last backup ran', 'العرض والبيانات', 'حجم الخط، والفترة اللي التطبيق بيفتح عليها، ومدة السلة، وسطر بيقول آخر نسخة احتياطية اتعملت إمتى', null),
+    ChangelogLine('Added', 'A day of what changed', 'The activity log keeps 24 hours of edits, transfers, imports and restores, in Settings beside the changelog', 'يوم كامل من اللي اتغير', 'سجل النشاط بيحفظ ٢٤ ساعة من التعديلات والتحويلات والاستيراد والاسترجاع، في الإعدادات جنب سجل التغييرات', null),
+    ChangelogLine('Added', 'The digits follow him', 'Arabic-Indic figures in Arabic, Western 123 everywhere if he prefers it, and the choice reaches a count inside a sentence and not only a figure', 'الأرقام بتمشي وراه', 'أرقام عربية في العربي، و123 غربية في كل حتة لو هو فضّل كده، والاختيار بيوصل لعدد جوّه جملة مش لرقم لوحده', null),
+    ChangelogLine('Added', 'Templates', 'A transaction he makes often, saved once: a fixed one logs on tap, an asking one opens the entry screen with everything but the amount. A manager screen with a starter set, the strip on Home, and Save as template on any entry', 'النماذج الجاهزة', 'معاملة بيعملها كتير، تتسجل مرة: الثابتة بتتسجل بضغطة، واللي بتسأل بتفتح شاشة الإدخال بكل حاجة إلا المبلغ. وصفحة إدارة بمجموعة بداية، والشريط على الرئيسية، و«حفظ كنموذج» على أي إدخال', null),
+    ChangelogLine('Added', 'One card for every form', 'Asset, budget, wishlist, goal, certificate, person, loan, category, account, card, template and circle entries all draw on the same card, with the figure as the hero and the keypad under it', 'كارت واحد لكل فورم', 'الأصل والميزانية والوِيش ليست والهدف والشهادة والشخص والقرض والتصنيف والحساب والكارت والنموذج والجمعية، كلهم بيترسموا على نفس الكارت، والرقم هو البطل والكيبورد تحته', null),
+    ChangelogLine('Added', 'The version number opens its sheet', 'and copies on a long press', 'رقم الإصدار بيفتح شيتّه', 'وبيتنسخ بالضغط الطويل', null),
+    ChangelogLine('Changed', 'An overdraft is a debt', 'An account below zero comes off Available instead of being left out of it, and the Worth sheet lists overdrawn accounts apart from cards', 'السحب على المكشوف دين', 'الحساب اللي تحت الصفر بيتخصم من المتاح بدل ما يتشال منه، وشيت القيمة بيفصل الحسابات اللي تحت الصفر عن الكروت', null),
+    ChangelogLine('Changed', 'Rollover carries the period\'s own allowance', 'instead of recomputing it from the base amount', 'الترحيل بيشيل سماح الفترة نفسها', 'بدل ما يحسبها من المبلغ الأساسي', null),
+    ChangelogLine('Changed', 'A paused series no longer counts', 'in what is committed for Outlook and pacing', 'السلسلة الموقوفة مش بتتحسب', 'في الملتزم لـ«قادم» وللإيقاع', null),
+    ChangelogLine('Changed', 'Two rows with one category name are one category', 'and a category that came in without an Arabic name gets the one the app knows', 'صفّين بنفس اسم التصنيف بقوا تصنيف واحد', 'والتصنيف اللي جاي من غير اسم عربي بياخد الاسم اللي التطبيق عارفه', null),
+    ChangelogLine('Changed', 'The faded decimals keep to the hero figures', '', 'الكسور الباهتة بقت على أرقام البطل بس', '', null),
+    ChangelogLine('Fixed', 'The set-aside line adds up', 'The months it prints are the months it divides by, the current month\'s due comes out of the pot first, and the Arabic plural and the clipped month header are fixed', 'سطر التخصيص بيجمع صح', 'الشهور اللي بيطبعها هي الشهور اللي بيقسم عليها، ومستحق الشهر ده بيطلع من الوعاء الأول، وجمع العربي ورأس الشهر المقطوع اتصلحوا', null),
+    ChangelogLine('Fixed', 'The hand-edit log says it is a log', 'so it is not read as the period\'s Balance changes figure', 'سجل التعديل اليدوي بيقول إنه سجل', 'فمش بيتقري كرقم «تغييرات الرصيد» بتاع الفترة', null),
+    ChangelogLine('Fixed', 'The account page\'s chip and its figure name one set', 'and only the balance counts', 'شيب الحساب ورقمه بقوا مجموعة واحدة', 'والرصيد بس اللي بيتحسب', null),
+  ]),
   ChangelogEntry('1.22.4.2.144', '2026-12-24', 'in-bounds', 'in-bounds', <ChangelogLine>[
     ChangelogLine('Fixed', 'The device check cannot hold the job open', 'The driver gets eight minutes and the wait after the tap gets five, so a driver that never returns fails the check instead of eating the hour; the previous run was cancelled at the job\'s sixty-minute limit', 'فحص الجهاز مش بيمسك الجوب مفتوح', 'السواق ليه تمن دقايق والانتظار بعد الضغطة ليه خمسة، فسواق مش راجع بيفشّل الفحص بدل ما ياخد الساعة؛ الرن اللي قبله اتلغى عند حد الستين دقيقة', null),
     ChangelogLine('Fixed', 'A failed device check says where it stopped', 'The driver\'s last sixty lines are printed into the job\'s own output, so the next failure names the step rather than only the verdict', 'فحص الجهاز اللي بيفشل بيقول وقف فين', 'آخر ستين سطر من السواق بيتطبعوا في مخرجات الجوب، فالمرة الجاية بتسمّي الخطوة مش بس الحكم', null),

@@ -1,5 +1,8 @@
 import 'package:intl/intl.dart';
 
+/// Which numeral set the app writes, as the display setting names it.
+enum NumeralStyle { auto, latin }
+
 /// The one place a number becomes text.
 ///
 /// Every figure the app shows goes through here, and the numeral set is
@@ -13,18 +16,36 @@ import 'package:intl/intl.dart';
 /// back character by character, stays Latin in every language, because those
 /// are read and re-typed rather than counted.
 ///
-/// The language is the default, not the last word: a display setting that
-/// unifies every figure to Western 123 whatever the interface language is was
-/// ruled on Dec 22, 2026 and is queued, not built. When it lands it feeds this
-/// class as a second input, so this stays the one layer that picks the set.
-/// Until then the language alone decides. See docs/DECISIONS.md D-002.
+/// The language is the default, not the last word. A display setting unifies
+/// every figure to Western 123 whatever the interface language is (ruled on
+/// Dec 22, 2026, D-002). It feeds this class as a second input, so this stays
+/// the one layer that picks the set: [setStyle] sits above [setLanguageCode],
+/// and nothing else in the app decides which digits a figure is written in.
 class Numerals {
   Numerals._();
 
   static bool _arabicIndic = false;
 
+  /// The display setting: [NumeralStyle.auto] lets the language decide,
+  /// [NumeralStyle.latin] writes 123 everywhere whatever the language is.
+  static NumeralStyle _style = NumeralStyle.auto;
+
+  /// Whether the language the app is drawing in is Arabic.
+  static bool _languageArabic = false;
+
+  /// A value a test or a fixture pinned through [setArabicIndic]. The next
+  /// [setLanguageCode] clears it, exactly as it always did.
+  static bool? _forced;
+
   /// Whether the app is writing Arabic-Indic numerals right now.
   static bool get arabicIndic => _arabicIndic;
+
+  /// The setting in force, for a screen that has to draw which one is picked.
+  static NumeralStyle get style => _style;
+
+  static void _recompute() {
+    _arabicIndic = _forced ?? (_style == NumeralStyle.auto && _languageArabic);
+  }
 
   static const List<String> _eastern = [
     '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
@@ -52,14 +73,30 @@ class Numerals {
   static double optical(double size) => _arabicIndic ? size * 1.34 : size;
 
   /// The numeral set follows the language the app is drawing in. Arabic gets
-  /// Arabic-Indic digits; anything else keeps Latin digits.
+  /// Arabic-Indic digits; anything else keeps Latin digits. Under the display
+  /// setting the language still decides what "auto" means; it does not decide
+  /// the digits on its own.
   static void setLanguageCode(String? code) {
     final c = (code ?? '').toLowerCase();
-    _arabicIndic = c == 'ar' || c.startsWith('ar-') || c.startsWith('ar_');
+    _languageArabic = c == 'ar' || c.startsWith('ar-') || c.startsWith('ar_');
+    _forced = null;
+    _recompute();
+  }
+
+  /// The display setting: 'latin' unifies every figure to 123; anything else
+  /// (including 'auto' and null) leaves the language in charge.
+  static void setStyle(String? style) {
+    _style = (style ?? '').trim().toLowerCase() == 'latin'
+        ? NumeralStyle.latin
+        : NumeralStyle.auto;
+    _recompute();
   }
 
   /// Latin digits only, for a test or a fixture that needs the other set.
-  static void setArabicIndic(bool value) => _arabicIndic = value;
+  static void setArabicIndic(bool value) {
+    _forced = value;
+    _arabicIndic = value;
+  }
 
   /// The digits in an already-built string, in the app's numeral set. Every
   /// other character, including letters and separators, is left alone.

@@ -96,7 +96,6 @@ class GoalsScreen extends StatelessWidget {
                   size: Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28,
                   color: cs.onSurface,
                   weight: FontWeight.w800,
-                  variant: EmberMoneyVariant.hero,
                 ),
                 const SizedBox(height: 2),
                 Text(

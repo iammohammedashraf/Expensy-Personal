@@ -12,6 +12,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../widgets/entry_card.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -52,16 +53,20 @@ class WishlistScreen extends StatelessWidget {
       floatingActionButton: FintechFab(
         tooltip: l10n.wishlist_addItem,
         color: const Color(0xFF7D5260),
-        onPressed: () => _openSheet(context),
+        onPressed: () => openSheet(context),
       ),
     );
   }
 
-  // Helper method `_openSheet`: handles user action or computes derived UI state.
-  static void _openSheet(BuildContext ctx, {WishlistItem? existing}) async {
-    final result = await showModalBottomSheet<(String, VoidCallback)?>(
-      context: ctx,
-      isScrollControlled: true,
+  /// Opens the add/edit sheet. Public so the harness can reach the same form
+  /// the add button opens.
+  ///
+  /// It opens on the glass surface like every other entry form: this was the
+  /// last form still coming up as a plain Material sheet, with the page sharp
+  /// behind it instead of blurred.
+  static void openSheet(BuildContext ctx, {WishlistItem? existing}) async {
+    final result = await showGlassSheet<(String, VoidCallback)>(
+      ctx,
       builder: (_) => _WishSheet(existing: existing),
     );
     if (result != null && ctx.mounted) {
@@ -231,7 +236,7 @@ class _WishCard extends StatelessWidget {
                       constraints:
                           const BoxConstraints(minWidth: 32, minHeight: 32),
                       onPressed: () =>
-                          WishlistScreen._openSheet(context, existing: item),
+                          WishlistScreen.openSheet(context, existing: item),
                     ),
                     IconButton(
                       icon: Icon(Icons.delete_outline_rounded,
@@ -691,156 +696,95 @@ class _WishSheetState extends State<_WishSheet> {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final sym = currencyInfo(app.settings.currency).symbol;
-    // Render SheetShell layout container.
-    return SheetShell(
-      showHandle: true,
-      children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                        isEdit
-                            ? l10n.wishlist_editItem
-                            : l10n.wishlist_addWishlistItem,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800)),
-                    if (isEdit)
-                      IconButton(
-                        icon: Icon(Icons.delete_outline_rounded,
-                            color: Theme.of(context).colorScheme.error),
-                        onPressed: () async {
-                          AppHaptics.tap(context, HapticStrength.medium);
-                          final item = widget.existing!;
-                          if (!await showDeleteConfirm(context, item.name)) {
-                            return;
-                          }
-                          if (!context.mounted) return;
-                          final navigator = Navigator.of(context);
-                          final undo = await context
-                              .read<AppProvider>()
-                              .deleteWishlistWithUndo(item.id);
-                          navigator.pop((item.name, undo));
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _nameCtrl,
-                  textInputAction: TextInputAction.next,
-                  onTap: () {
-                    if (_showKeypad) setState(() => _showKeypad = false);
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.wishlist_itemName,
-                    prefixIcon: const Icon(Icons.star_outline_rounded),
-                    errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                        ? l10n.error_required
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _priceCtrl,
-                  readOnly: true,
-                  showCursor: true,
-                  onTap: () {
-                    FocusScope.of(context).unfocus();
-                    setState(() => _showKeypad = true);
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.wishlist_targetPrice,
-                    prefixText: '$sym ',
-                    suffixIcon: _showKeypad
-                        ? IconButton(
-                            icon: const Icon(Icons.keyboard_hide_outlined),
-                            onPressed: () =>
-                                setState(() => _showKeypad = false),
-                          )
-                        : null,
-                    errorText: _submitted &&
-                            (ExpressionEvaluator.evaluate(_priceCtrl.text) ?? 0) <= 0
-                        ? l10n.error_required
-                        : null,
-                  ),
-                ),
-                if (_showKeypad &&
-                    MediaQuery.of(context).viewInsets.bottom < 100) ...[
-                  const SizedBox(height: 8),
-                  AppNumericKeypad(
-                    compact: true,
-                    controller: _priceCtrl,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ],
-                const SizedBox(height: 14),
-                Text(l10n.wishlist_priority,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(letterSpacing: 1)),
-                const SizedBox(height: 8),
-                Row(children: [
-                  for (final p in [
-                    ('low', l10n.wishlist_priorityLow, kSuccessColorValue),
-                    ('medium', l10n.wishlist_priorityMedium, kWarningColorValue),
-                    ('high', l10n.wishlist_priorityHigh, kDangerColorValue)
-                  ])
-                    Expanded(
-                        child: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _priority = p.$1),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 100),
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          decoration: BoxDecoration(
-                              color: _priority == p.$1
-                                  ? Color(p.$3)
-                                  : Color(p.$3).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10)),
-                          child: Center(
-                              child: Text(p.$2,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _priority == p.$1
-                                          ? Colors.white
-                                          : Color(p.$3)))),
-                        ),
-                      ),
-                    )),
-                ]),
-                const SizedBox(height: 12),
-                TextField(
-                    controller: _notesCtrl,
-                    maxLines: 2,
-                    textInputAction: TextInputAction.done,
-                    onTap: () {
-                      if (_showKeypad) setState(() => _showKeypad = false);
-                    },
-                    onSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                        labelText: l10n.wishlist_notesOptional,
-                        prefixIcon: const Icon(Icons.sticky_note_2_outlined))),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    _submit();
-                  },
-                  style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28))),
-                  child: Text(isEdit
-                      ? l10n.wishlist_saveChanges
-                      : l10n.wishlist_addItem),
-                ),
+    final localeName = Localizations.localeOf(context).languageCode;
+    final cur = app.settings.currency;
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final showPad = _showKeypad && !kbOpen;
+    final typed = ExpressionEvaluator.evaluate(_priceCtrl.text) ?? 0;
+    final priceBad = _submitted && typed <= 0;
+
+    return EntryCard(
+      title: isEdit ? l10n.wishlist_editItem : l10n.wishlist_addWishlistItem,
+      titleAction: isEdit
+          ? IconButton(
+              key: const Key('wishDelete'),
+              icon: const Icon(Icons.delete_outline_rounded,
+                  color: Ember.danger),
+              onPressed: () async {
+                AppHaptics.tap(context, HapticStrength.medium);
+                final item = widget.existing!;
+                if (!await showDeleteConfirm(context, item.name)) {
+                  return;
+                }
+                if (!context.mounted) return;
+                final navigator = Navigator.of(context);
+                final undo =
+                    await context.read<AppProvider>().deleteWishlistWithUndo(item.id);
+                navigator.pop((item.name, undo));
+              },
+            )
+          : null,
+      hero: EntryAmountHero(
+        controller: _priceCtrl,
+        currencyLabel: emberCurrencyLabel(cur, localeName),
+        eyebrow: l10n.wishlist_targetPrice,
+        accent: Ember.accent,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        errorText: priceBad ? l10n.error_required : null,
+      ),
+      rows: [
+        EntryTextRow(
+          icon: Icons.star_outline_rounded,
+          label: l10n.wishlist_itemName,
+          controller: _nameCtrl,
+          hint: l10n.wishlist_itemName,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.sticky_note_2_outlined,
+          label: l10n.wishlist_notesOptional,
+          controller: _notesCtrl,
+          hint: l10n.wishlist_notesOptional,
+          maxLines: 2,
+          onChanged: (_) => setState(() {}),
+        ),
       ],
+      extras: [
+        EntryPills(
+          label: l10n.wishlist_priority,
+          options: [
+            for (final p in [
+              ('low', l10n.wishlist_priorityLow, Ember.income),
+              ('medium', l10n.wishlist_priorityMedium, Ember.warn),
+              ('high', l10n.wishlist_priorityHigh, Ember.danger),
+            ])
+              EntryPillOption(
+                label: p.$2,
+                selected: _priority == p.$1,
+                color: p.$3,
+                onTap: () => setState(() => _priority = p.$1),
+              ),
+          ],
+        ),
+      ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
+              compact: true,
+              controller: _priceCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: isEdit ? l10n.wishlist_saveChanges : l10n.wishlist_addItem,
+      saveKey: const Key('wishSave'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }

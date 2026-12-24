@@ -638,7 +638,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const Spacer(),
               Text(
-                l10n.outlook_next45,
+                l10n.outlook_next45(Numerals.count(45)),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: cs.onSurface.withValues(alpha: 0.55),
@@ -662,7 +662,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                l10n.outlook_nothingUpcoming,
+                l10n.outlook_nothingUpcoming(Numerals.count(45)),
                 style: TextStyle(
                   fontSize: 12,
                   color: cs.onSurface.withValues(alpha: 0.6),
