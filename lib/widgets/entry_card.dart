@@ -25,7 +25,7 @@ import '../theme/ember.dart';
 import 'shared_widgets.dart';
 
 /// The frame. Every entry form draws its contents through this widget.
-class EntryCard extends StatelessWidget {
+class EntryCard extends StatefulWidget {
   /// The form's name, at the top of the card.
   final String title;
 
@@ -77,13 +77,35 @@ class EntryCard extends StatelessWidget {
   });
 
   @override
+  State<EntryCard> createState() => _EntryCardState();
+}
+
+class _EntryCardState extends State<EntryCard> {
+  /// How tall the pinned strip turned out to be. The scroll gets that much
+  /// padding under its last row, so no form can end with a control sitting
+  /// under the action - the wishlist's priority pills did, and the fix belongs
+  /// in the card rather than in each of the eighteen forms still to come.
+  double _pinnedInset = 0;
+  final GlobalKey _pinnedKey = GlobalKey();
+
+  void _measurePinned() {
+    final box = _pinnedKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final h = box.size.height;
+    if ((h - _pinnedInset).abs() > 0.5 && mounted) {
+      setState(() => _pinnedInset = h);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measurePinned());
     final action = EmberSaveButton(
-      key: saveKey,
-      label: saveLabel,
-      onPressed: onSave,
-      color: saveColor,
-      labelColor: saveLabelColor,
+      key: widget.saveKey,
+      label: widget.saveLabel,
+      onPressed: widget.onSave,
+      color: widget.saveColor,
+      labelColor: widget.saveLabelColor,
       radius: 22,
     );
     // The keypad and the action live under the scroll, not inside it: a keypad
@@ -91,11 +113,11 @@ class EntryCard extends StatelessWidget {
     // on this card he would see first. The entry screen has always pinned both
     // this way, and the card does the same.
     final pinned = <Widget>[];
-    if (keypad != null) {
-      pinned.add(keypad!);
+    if (widget.keypad != null) {
+      pinned.add(widget.keypad!);
       pinned.add(const SizedBox(height: 10));
     }
-    final pinAction = pinnedSave || keypad != null;
+    final pinAction = widget.pinnedSave || widget.keypad != null;
     if (pinAction) pinned.add(action);
 
     return SheetShell(
@@ -106,13 +128,17 @@ class EntryCard extends StatelessWidget {
       maxHeightFactor: 0.94,
       pinnedBottom: pinned.isEmpty
           ? null
-          : Column(mainAxisSize: MainAxisSize.min, children: pinned),
+          : Column(
+              key: _pinnedKey,
+              mainAxisSize: MainAxisSize.min,
+              children: pinned,
+            ),
       children: [
         Row(
           children: [
             Expanded(
               child: Text(
-                title,
+                widget.title,
                 style: const TextStyle(
                   color: Ember.text,
                   fontSize: 20,
@@ -120,21 +146,24 @@ class EntryCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (titleAction != null) titleAction!,
+            if (widget.titleAction != null) widget.titleAction!,
           ],
         ),
-        if (hero != null) ...[
+        if (widget.hero != null) ...[
           const SizedBox(height: 14),
-          hero!,
+          widget.hero!,
         ],
-        if (rows.isNotEmpty) ...[
+        if (widget.rows.isNotEmpty) ...[
           const SizedBox(height: 14),
-          EmberGroup(children: rows),
+          EmberGroup(children: widget.rows),
         ],
-        if (extras.isNotEmpty) ...[
+        if (widget.extras.isNotEmpty) ...[
           const SizedBox(height: 14),
-          ...extras,
+          ...widget.extras,
         ],
+        // The strip under the scroll, so the last control can always be
+        // brought clear of the action.
+        if (pinAction) SizedBox(height: _pinnedInset + 8),
         if (!pinAction) ...[
           const SizedBox(height: 18),
           action,
