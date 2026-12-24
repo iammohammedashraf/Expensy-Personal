@@ -18,6 +18,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/assets_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/categories_screen.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -332,6 +333,27 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the loan form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-loan-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The category card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const CategoriesScreen(), locale));
+      await settle(tester);
+
+      CategoriesScreen.openSheet(tester.element(find.byType(CategoriesScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the category form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-category-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });

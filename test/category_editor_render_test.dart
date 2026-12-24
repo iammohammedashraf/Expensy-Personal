@@ -98,9 +98,18 @@ void main() {
     await tester.pumpWidget(_app(app, sheet: true));
     await settle(tester);
 
-    await tester.enterText(find.byType(TextField).first, 'Internet');
+    // The card's fields are rows that open the one-line sheet, so the text is
+    // typed where the caret is: in that sheet.
+    await tester.tap(find.byKey(const Key('categoryName')));
     await settle(tester);
-    await tester.enterText(find.byKey(const Key('categoryNameAr')), 'إنترنت');
+    await tester.enterText(find.byType(TextField).last, 'Internet');
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const Key('categoryNameAr')));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).last, 'إنترنت');
+    await tester.tap(find.text('OK'));
     await settle(tester);
     await captureFrame(tester, 'category-editor-1-two-names');
   });
