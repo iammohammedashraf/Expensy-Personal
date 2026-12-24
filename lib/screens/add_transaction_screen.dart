@@ -1377,7 +1377,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final fee = parseAmountText(text) ?? 0;
     final on = text.isNotEmpty && fee > 0;
     final label = on
-        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, app.settings.currency)}'
+        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, emberCurrencyLabel(
+            _currency.isEmpty ? app.settings.currency : _currency,
+            Localizations.localeOf(context).languageCode))}'
         : '+ ${l10n.entry_row_extraFee}';
     return Align(
       alignment: AlignmentDirectional.centerStart,

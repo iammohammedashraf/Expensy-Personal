@@ -239,8 +239,13 @@ class EntryFeeChip extends StatelessWidget {
     final text = amountText.trim();
     final fee = parseAmountText(text) ?? 0;
     final on = text.isNotEmpty && fee > 0;
+    // The unit is named here rather than left to each caller: a caller that
+    // hands over the code ("EGP") would print it on an Arabic screen that says
+    // «جنيه مصري» everywhere else, and one of them did.
+    final unit = emberCurrencyLabel(
+        currency, Localizations.localeOf(context).languageCode);
     final label = on
-        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, currency)}'
+        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, unit)}'
         : '+ ${l10n.entry_row_extraFee}';
     return Align(
       alignment: AlignmentDirectional.centerStart,
