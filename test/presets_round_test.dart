@@ -35,7 +35,7 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: testTheme(),
+          theme: testTheme(amoled: true),
           home: home,
         ),
       ),
@@ -184,10 +184,26 @@ void main() {
       ));
       await settle(tester);
 
-      final l10n = AppLocalizations.of(tester.element(find.byType(PresetsCarousel)))!;
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(PresetsCarousel)))!;
+      await captureFrame(tester, 'presets-strip-$lang');
+
+      // See all is the seventh item of a horizontal list, so it is off the
+      // phone until the strip is scrolled: the test scrolls to it instead of
+      // asking the finder to see a chip that was never built.
+      final strip = find.byKey(const Key('presetStrip'));
+      expect(strip, findsOneWidget, reason: 'the strip has no list to scroll');
+      await tester.drag(strip, const Offset(-600, 0));
+      await settle(tester);
+      // An Arabic strip lays its chips right to left, so the same drag can be
+      // the wrong way there; one drag back is cheaper than a guess.
+      if (find.text(l10n.presets_seeAll).evaluate().isEmpty) {
+        await tester.drag(strip, const Offset(600, 0));
+        await settle(tester);
+      }
       expect(find.text(l10n.presets_seeAll), findsOneWidget,
           reason: 'a seventh template must be reachable from the strip');
-      await captureFrame(tester, 'presets-strip-$lang');
+      await captureFrame(tester, 'presets-strip-end-$lang');
     });
 
     testWidgets('the templates manager ($lang)', (tester) async {
@@ -260,7 +276,7 @@ void main() {
     });
   }
 
-  testWidgets('an asking template opens the entry screen ready for the amount',
+  testWidgets('an asking template opens the entry screen with its fields',
       (tester) async {
     await loadTestFonts();
     await initializeDateFormatting('en');
@@ -268,31 +284,36 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.devicePixelRatio = 3.0;
     tester.view.physicalSize = const Size(1170, 2532);
+
     final app = await _seed();
-    final cat = _firstExpenseCategory(app);
-    final asking = TransactionPreset(
-      id: 'p_ask',
-      title: 'Coffee',
-      type: 'expense',
-      amount: 0,
-      accountId: 'acc_cib',
-      categoryId: cat,
-      colorValue: 0xFFB08968,
-      amountMode: 'ask',
-    );
-    await app.addPreset(asking);
+    await _seven(app);
+    final asking = app.presets.firstWhere((p) => p.asksAmount);
 
     await tester.pumpWidget(_wrap(
       app,
       'en',
-      const AddTransactionScreen(
-        initialType: 'expense',
-        initialAccountId: 'acc_cib',
-        initialTitle: 'Coffee',
+      Scaffold(
+        backgroundColor: const Color(0xFF070506),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: const [PresetsCarousel()],
+          ),
+        ),
       ),
     ));
     await settle(tester);
-    expect(find.text('Coffee'), findsWidgets,
-        reason: 'the title a template carries must arrive on the entry screen');
+    await tester.tap(find.text(asking.title));
+    await settle(tester);
+
+    // What an asking template opens, and what it carries into it. The entry
+    // card has no description row by design, so the title is proved at this
+    // seam rather than looked for in the form.
+    final screen =
+        tester.widget<AddTransactionScreen>(find.byType(AddTransactionScreen));
+    expect(screen.initialTitle, asking.title);
+    expect(screen.initialAccountId, asking.accountId);
+    expect(screen.initialCategoryId, asking.categoryId);
+    expect(screen.initialType, 'expense');
   });
 }

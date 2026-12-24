@@ -133,6 +133,7 @@ class PresetsCarousel extends StatelessWidget {
             child: SizedBox(
             height: 62,
             child: ListView.builder(
+              key: const Key('presetStrip'),
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.zero,
               itemCount: shown.length + (hasMore ? 1 : 0),
