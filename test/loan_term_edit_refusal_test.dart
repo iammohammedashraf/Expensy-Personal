@@ -125,6 +125,38 @@ void main() {
     expect(app.loans.firstWhere((l) => l.id == 'ln1').name, 'Renamed');
   });
 
+  test('a row with no settled month is named by its own date', () async {
+    final app = await base();
+    await app.addLoan(carLoan(), alreadyPaid: 0);
+    await app.load();
+
+    // What a restore of a pre-v50 backup leaves behind: fromMap reads the
+    // missing column as null, and the migration does not run again on a
+    // current database. The row still answers by its own date, so the guard
+    // has to read the month from the date it answers by.
+    await DBHelper.insertLoanPayment(LoanPayment(
+      id: 'legacy_may',
+      loanId: 'ln1',
+      date: DateTime(2025, 5, 10),
+      amount: 100,
+      currency: 'EGP',
+      accountId: null,
+    ));
+    await app.load();
+    expect(app.loanPayments.where((p) => p.id == 'legacy_may').single.settledMonth,
+        isNull);
+
+    // January to April now: May, which the row answers for by its date, would
+    // fall outside the schedule.
+    final result =
+        await app.updateLoan(stored(app).copyWith(endDate: DateTime(2025, 5)));
+
+    expect(result.applied, isFalse,
+        reason: 'a row with no settled month is still a month he answered');
+    expect(keys(result.strandedMonths), ['2025-05'],
+        reason: 'named from the date the row answers by');
+  });
+
   test('a shorter term that strands nothing still saves', () async {
     final app = await base();
     await app.addLoan(carLoan(), alreadyPaid: 3); // 2025-01 to 2025-03

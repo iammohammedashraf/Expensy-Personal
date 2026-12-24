@@ -6835,10 +6835,12 @@ class AppProvider extends ChangeNotifier {
   /// a state the edit did not create. So a month is named only when it is
   /// settled, outside the new schedule, and inside the old one.
   ///
-  /// A row with no settled month is not named. Those rows predate the column,
-  /// answer by their own date, and the migration filled the column for every
-  /// row that had a date, so a null here is a row that was never placed on a
-  /// schedule to begin with.
+  /// A row with no settled month is read by its own date instead. That is the
+  /// month it answers for already - [loanRowsForMonth] matches it that way -
+  /// and the null has two sources: a row written before the column existed,
+  /// and a restore of a backup taken before it, since a missing key reads as
+  /// null and the migration does not run again on a current database. Reading
+  /// the date closes both, so no path strands a month without naming it.
   List<DateTime> loanTermEditStrandedMonths(Loan updated) {
     final old = loans.where((l) => l.id == updated.id).firstOrNull;
     if (old == null) return const [];
@@ -6853,8 +6855,9 @@ class AppProvider extends ChangeNotifier {
     final stranded = <String, DateTime>{};
     for (final p in loanPayments) {
       if (p.loanId != updated.id) continue;
-      final at = p.settledMonth;
-      if (at == null || kept.contains(at)) continue;
+      final at = p.settledMonth ??
+          scheduleMonthKey(DateTime(p.date.year, p.date.month));
+      if (kept.contains(at)) continue;
       if (!before.contains(at)) continue;
       final month = monthFromKey(at);
       if (month == null) continue;
