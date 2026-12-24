@@ -253,6 +253,17 @@ class EntryAmountHero extends StatelessWidget {
     // print it twice, on this card and on two others before it, so the figure
     // is stripped of the label and of a trailing code here, once, and no card
     // can repeat the bug.
+    //
+    // This strip is a clean-up, not the guard that stops a formatted amount
+    // from printing its currency twice: `moneyAmount` wraps its whole run in
+    // U+2066 at the front and U+2069 at the end, so a formatted string ends
+    // with the isolate terminator and an endsWith on the label or the code
+    // never matches it. The order inside that run differs by script: Latin is
+    // figure then unit, and Arabic-Indic puts the unit first so the unit is
+    // not dragged between the sign and the digits. Whichever order, the string
+    // still ends on U+2069. Seed this hero from the bare figure, never from
+    // `formatAmount` or `moneyAmount`, or the badge doubles the unit and this
+    // strip will not catch it.
     var figure = controller.text.trim();
     for (final suffix in [currencyLabel, 'EGP', 'USD', 'EUR', 'SAR', 'AED']) {
       if (suffix.isEmpty) continue;
