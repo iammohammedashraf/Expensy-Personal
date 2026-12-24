@@ -64,6 +64,51 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 tail -40 "$OUT/flutter_drive.log" > "$OUT/drive_tail.txt"; annot drive_tail "$OUT/drive_tail.txt"
 grep -m1 -B3 -A8 -E "SqliteException|Exception:|Error:|Failed assertion|Expected:" "$OUT/flutter_drive.log" | cut -c1-220 > "$OUT/drive_first_error.txt"; annot drive_first_error "$OUT/drive_first_error.txt"
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
+note "== The notification, on the device"
+# The permission a person would grant in the dialog. The dialog itself is not
+# driven here: this proves the post, the shade and the tap, and the harness
+# says so in its report rather than pretending the dialog was exercised.
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 \
+  && note "POST_NOTIFICATIONS granted for the check" \
+  || note "CHECK: POST_NOTIFICATIONS was already granted or could not be granted"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+: > "$OUT/notice_drive.log"
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/notification_device_test.dart \
+  -d emulator-5554 --no-pub > "$OUT/notice_drive.log" 2>&1 &
+DRIVE_PID=$!
+POSTED=0
+for _ in $(seq 1 90); do
+  if grep -q "QIRSH_NOTICE_POSTED" "$OUT/notice_drive.log"; then POSTED=1; break; fi
+  if ! kill -0 "$DRIVE_PID" 2>/dev/null; then break; fi
+  sleep 2
+done
+if [ "$POSTED" = "1" ]; then
+  note "PASS: the notifier posted the notice"
+  adb shell dumpsys notification --noredact > "$OUT/notice_dumpsys.txt" 2>/dev/null || true
+  if grep -q "Qirsh update" "$OUT/notice_dumpsys.txt"; then
+    note "PASS: the shade carries the notice"
+    grep -m1 "Qirsh update" "$OUT/notice_dumpsys.txt" | cut -c1-200 | tee -a "$RESULT"
+  else
+    note "FAIL: the shade does not carry the notice text"
+  fi
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+  sleep 3
+  shot notice_shade
+  adb shell input tap 360 300 >/dev/null 2>&1 || true
+  sleep 5
+  shot notice_after_tap
+else
+  note "FAIL: the notifier did not post (see notice_drive.log)"
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+fi
+wait "$DRIVE_PID" 2>/dev/null || true
+if grep -q "QIRSH_NOTICE_TAPPED" "$OUT/notice_drive.log"; then
+  note "PASS: the tap opened the card"
+else
+  note "FAIL: the tap did not open the card"
+fi
+tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_drive_tail "$OUT/notice_drive_tail.txt"
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
 if grep -q "^FAIL" "$RESULT"; then exit 1; fi

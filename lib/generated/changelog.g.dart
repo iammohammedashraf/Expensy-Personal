@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.4.0.142';
-const String kChangelogBuild = '142';
-const String kChangelogWork = 'in-the-shade';
-const String kChangelogVersionName = 'In the Shade';
+const String kChangelogVersion = '1.22.4.1.143';
+const String kChangelogBuild = '143';
+const String kChangelogWork = 'on-the-device';
+const String kChangelogVersionName = 'On the Device';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'on-the-device': ChangelogWork('on-the-device', 'On the Device', 'على الجهاز', '1.22.4.1.143'),
   'in-the-shade': ChangelogWork('in-the-shade', 'In the Shade', 'في الشريط', '1.22.4.0.142'),
   'one-frame': ChangelogWork('one-frame', 'One Frame', 'فريم واحد', '1.22.3.2.141'),
   'one-card': ChangelogWork('one-card', 'One Card', 'كارت واحد', '1.22.3.1.140'),
@@ -91,6 +92,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.4.1.143', '2026-12-24', 'on-the-device', 'on-the-device', <ChangelogLine>[
+    ChangelogLine('Added', 'The notice is proven on a device, not assumed', 'The emulator job now posts the notice through the app\'s own notifier, reads the shade back and requires the notice\'s text to be in it, taps it, and fails unless the card the tap asks for is on the screen. All three paths are named in the test', 'الإشعار بقى متثبت على جهاز، مش مفترض', 'جوب الإيميوليتور بقى بيبعت الإشعار من نفس الـnotifier بتاع التطبيق، ويقرا الشريط تاني ويتأكد إن نص الإشعار جوّاه، ويدوس عليه، ويفشل لو الكارت اللي الضغطة بتطلبه مش على الشاشة. التلات مسارات كلها مسمّاة في التست', null),
+    ChangelogLine('Added', 'The shade frame is drawn inside a Material', 'the way the app draws it, so the picture no longer carries Flutter\'s missing-Material underline', 'فريم الشريط بقى بيترسم جوّه Material', 'زي ما التطبيق بيرسمه، فالصورة مش بقت شايلة الخط الأصفر بتاع «مفيش Material»', null),
+    ChangelogLine('Fixed', 'The notice opens the update card, and the record said otherwise', 'The published note for the build that added it said the tap opens the What\'s new card; it opens the update card, with the release\'s notes and the button that downloads and installs', 'الإشعار بيفتح كارت التحديث، والسجل كان بيقول غير كده', 'الملاحظة المنشورة للبيلد اللي ضافه قالت إن الضغطة بتفتح كارت «ما الجديد»؛ هي بتفتح كارت التحديث، اللي فيه ملاحظات الإصدار والزرار اللي بينزّل ويسطّب', null),
+  ]),
   ChangelogEntry('1.22.4.0.142', '2026-12-24', 'in-the-shade', 'in-the-shade', <ChangelogLine>[
     ChangelogLine('Added', 'A newer build says so in the shade', 'When a check finds a newer build, Qirsh posts one notification with the build\'s number and the name of what it carries, in the language the app is reading, at default importance and with no sound or vibration. Tapping it opens the What\'s new card', 'البيلد الأحدث بيقول في الشريط', 'لما الفحص يلاقي بيلد أحدث، قرش بيبعت إشعار واحد برقم البيلد واسم اللي جايبه، بلغة التطبيق، بأهمية عادية ومن غير صوت ولا اهتزاز. والدوس عليه بيفتح كارت «ما الجديد»', null),
     ChangelogLine('Added', 'The permission is asked where it means something', 'The first check asks for notifications in context, once; a refusal is remembered and the build waits for the answer instead of being dropped', 'الإذن بيتطلب في مكانه', 'أول فحص بيطلب إذن الإشعارات في السياق، مرة واحدة؛ والرفض بيتفتكر والبيلد بيستنى الرد بدل ما يضيع', null),

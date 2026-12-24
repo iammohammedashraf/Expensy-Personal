@@ -37,7 +37,12 @@ Widget _pill(String label, {required bool arabic}) => Container(
     );
 
 Widget _frame({required bool arabic, required Widget body}) {
-  return Directionality(
+  // The shade is drawn inside a Material in the app; without one here every
+  // line picks up Flutter's yellow "no Material ancestor" underline, which is
+  // the harness missing a widget, not something the shade shows.
+  return Material(
+    color: const Color(0xFF0A0A0B),
+    child: Directionality(
     textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
     child: Container(
       color: const Color(0xFF0A0A0B),
@@ -85,6 +90,7 @@ Widget _frame({required bool arabic, required Widget body}) {
           const SizedBox(height: 28),
         ],
       ),
+    ),
     ),
   );
 }

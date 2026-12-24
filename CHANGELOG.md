@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+on-the-device:
+  en: On the Device
+  ar: على الجهاز
+  opened: 1.22.4.1.143
 in-the-shade:
   en: In the Shade
   ar: في الشريط
@@ -207,6 +211,15 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.1.143] - 2026-12-24 · on-the-device
+
+### Added
+- **The notice is proven on a device, not assumed.** The emulator job now posts the notice through the app's own notifier, reads the shade back and requires the notice's text to be in it, taps it, and fails unless the card the tap asks for is on the screen. All three paths are named in the test.
+- **The shade frame is drawn inside a Material**, the way the app draws it, so the picture no longer carries Flutter's missing-Material underline.
+
+### Fixed
+- **The notice opens the update card, and the record said otherwise.** The published note for the build that added it said the tap opens the What's new card; it opens the update card, with the release's notes and the button that downloads and installs.
 
 ## [1.22.4.0.142] - 2026-12-24 · in-the-shade
 
@@ -939,6 +952,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+on-the-device:
+  en: On the Device
+  ar: على الجهاز
+  opened: 1.22.4.1.143
 in-the-shade:
   en: In the Shade
   ar: في الشريط
@@ -1143,6 +1160,15 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.1.143] - 2026-12-24 · on-the-device
+
+### مضاف
+- **الإشعار بقى متثبت على جهاز، مش مفترض.** جوب الإيميوليتور بقى بيبعت الإشعار من نفس الـnotifier بتاع التطبيق، ويقرا الشريط تاني ويتأكد إن نص الإشعار جوّاه، ويدوس عليه، ويفشل لو الكارت اللي الضغطة بتطلبه مش على الشاشة. التلات مسارات كلها مسمّاة في التست.
+- **فريم الشريط بقى بيترسم جوّه Material** زي ما التطبيق بيرسمه، فالصورة مش بقت شايلة الخط الأصفر بتاع «مفيش Material».
+
+### مصلح
+- **الإشعار بيفتح كارت التحديث، والسجل كان بيقول غير كده.** الملاحظة المنشورة للبيلد اللي ضافه قالت إن الضغطة بتفتح كارت «ما الجديد»؛ هي بتفتح كارت التحديث، اللي فيه ملاحظات الإصدار والزرار اللي بينزّل ويسطّب.
 
 ## [1.22.4.0.142] - 2026-12-24 · in-the-shade
 
