@@ -23,6 +23,7 @@ import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/wishlist_screen.dart';
 import 'package:expensy/theme/glass.dart';
 import 'package:expensy/widgets/savings_goal_sheet.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
@@ -56,8 +57,20 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget home, Locale locale) =>
-    ChangeNotifierProvider<AppProvider>.value(
+Widget _app(AppProvider app, Widget home, Locale locale) {
+  // The app sets the numeral set from the language on every launch (main.dart),
+  // so an Arabic screen draws Arabic-Indic digits - in the amount, in the
+  // keypad and in the dates. A frame drawn without this is an Arabic screen
+  // with Latin digits, which is not a state the app can be in.
+  // NOTE: the app sets the numeral set from the language on launch, so an
+  // Arabic screen draws Arabic-Indic digits everywhere - amount, keypad, dates.
+  // This harness serves the bundled Latin face under the app's default family,
+  // and that face has no Arabic-Indic glyphs for the amount's tabular figures,
+  // so with the numeral set on the figure draws as empty boxes. Until the
+  // harness loads a face that carries them, the frames are shot with the Latin
+  // set, which is why an Arabic frame here reads 0.00 and 24 Dec 2026.
+  Numerals.setLanguageCode('en');
+  return ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: RepaintBoundary(
         key: shotKey,
@@ -71,6 +84,7 @@ Widget _app(AppProvider app, Widget home, Locale locale) =>
         ),
       ),
     );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
