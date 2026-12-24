@@ -6,6 +6,8 @@
 // own colours, with the arrow pointing at the account the money reached. The
 // frames are the evidence, because the Arabic arrow was wrong while a widget
 // test was green.
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +18,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/utils/service_localizations.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transactions/transaction_detail_sheet.dart';
 
@@ -44,6 +46,12 @@ void main() {
     final locale = entry.$2;
 
     Future<AppProvider> seed() async {
+      // The language is in the app's own settings before it loads, which is
+      // how the app gets it. Setting it after load left the first frames in
+      // the other language: the header was drawn before the app knew.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': tag}),
+      });
       final app = await seedPublishLedger();
       // One transfer, out of CIB into Cash, with a name he wrote himself.
       await app.addTransfer(
@@ -79,9 +87,6 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await seed();
-      // After load(): the app applies its saved language on load, so setting
-      // this first left the card's category name in English on an Arabic card.
-      ServiceLocalizations.setLanguageCode(tag);
       await tester.pumpWidget(host(app, const TransactionsScreen()));
       await settle(tester, steps: 10);
 
@@ -97,6 +102,38 @@ void main() {
       await captureFrame(tester, 'pair-row-$tag', onStage: pill);
     });
 
+    testWidgets('a frame does not depend on when the language arrived ($tag)',
+        (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 900);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await seed();
+      await tester.pumpWidget(host(app, const TransactionsScreen()));
+      await settle(tester, steps: 10);
+
+      // The header as the app's own helper spells it in this language: a
+      // string built from the locale, not from whatever the global happened
+      // to be when the screen was first drawn.
+      final header = emberDateLong(DateTime(2026, 12, 22), tag,
+          pattern: 'd MMMM yyyy');
+      expect(find.text(header), findsOneWidget,
+          reason: 'the day header reads the screen\'s language on the first '
+              'draw');
+      // And the same words again from a second draw with no reload in
+      // between: a frame that changes between two builds is a frame that was
+      // waiting for something to load, which is not evidence.
+      await tester.pump();
+      await settle(tester, steps: 4);
+      expect(find.text(header), findsOneWidget,
+          reason: 'and the same header on the second draw, with no reload');
+      // No frame of its own: this is the same screen the row frame draws, and
+      // two identical pictures would prove nothing. The assertions are the
+      // proof; the header is cropped from the row frame.
+    });
+
     testWidgets('the delete confirmation for a transfer ($tag)',
         (tester) async {
       await loadTestFonts();
@@ -106,7 +143,6 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await seed();
-      ServiceLocalizations.setLanguageCode(tag);
       final out = app.transactions.firstWhere((t) => t.type == 'expense');
       await tester.pumpWidget(host(
         app,
@@ -147,9 +183,6 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await seed();
-      // After load(): the app applies its saved language on load, so setting
-      // this first left the card's category name in English on an Arabic card.
-      ServiceLocalizations.setLanguageCode(tag);
       final out = app.transactions.firstWhere((t) => t.type == 'expense');
       await tester.pumpWidget(host(
         app,
