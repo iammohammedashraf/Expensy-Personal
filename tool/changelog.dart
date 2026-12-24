@@ -86,7 +86,11 @@ class Entry {
 
   String get releaseVersion => version.split('.').take(4).join('.');
   String get build => version.split('.').last;
-  String get tag => 'v$releaseVersion';
+  /// The tag names the build, not only the release: the workflow reads the
+  /// version name and the version code from it, and a four-part tag cannot
+  /// carry the build number. The release number is still the first four
+  /// groups; the tag is just the one place that says which build it is.
+  String get tag => 'v$version';
 }
 
 class Record {

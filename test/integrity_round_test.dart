@@ -275,6 +275,29 @@ void main() {
       expect(RegExp(r'flutter analyze[^\n]*\|\|\s*true').hasMatch(wf), isFalse);
     });
 
+    String stepNamed(String name) {
+      final start = wf.indexOf('- name: $name');
+      expect(start, isNonNegative, reason: 'no step named "$name"');
+      final next = wf.indexOf('\n      - ', start + 1);
+      return next == -1 ? wf.substring(start) : wf.substring(start, next);
+    }
+
+    test('only a tag publishes a release', () {
+      final publish = stepNamed("Publish this build as its version's release");
+      expect(publish.contains("if: startsWith(github.ref, 'refs/tags/')"), isTrue,
+          reason: 'a push to main must build without publishing');
+      expect(wf.contains('ref: main'), isFalse,
+          reason: 'a tag run must build the tagged commit, not main');
+    });
+
+    test('a published asset is never written over', () {
+      final publish = stepNamed("Publish this build as its version's release");
+      expect(publish.contains('--clobber'), isFalse,
+          reason: 'a release that already carries its asset is not replaced');
+      expect(publish.contains('a new build takes a new number'), isTrue,
+          reason: 'the stop must say what to do next');
+    });
+
     test('a release is never signed with a throwaway key', () {
       expect(wf.contains('keytool -genkeypair'), isFalse);
       expect(wf.contains('SIGNING_KEYSTORE_BASE64'), isTrue);
