@@ -195,6 +195,26 @@ class CardDetailScreen extends StatelessWidget {
                         _DuePill(statement: statement, l10n: l10n),
                     ],
                   ),
+                  // Where the figure came from, beside the figure: the
+                  // bank's own message, his typing, or the app's arithmetic.
+                  // A number he did not type and the app did not work out
+                  // must never look like one it did.
+                  Text(
+                    switch (statement.statementSource) {
+                      StatementSource.bank => l10n.bank_statementSourceBank,
+                      StatementSource.typed => l10n.bank_statementSourceTyped,
+                      StatementSource.calculated =>
+                        l10n.bank_statementSourceCalculated,
+                    },
+                    key: const Key('statementSource'),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: statement.statementSource == StatementSource.bank
+                          ? Ember.text.withValues(alpha: 0.75)
+                          : Ember.faint,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -224,6 +244,9 @@ class CardDetailScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       // The room left on the card, next to what is owed,
                       // because the two are the same question from both ends.
+                      // (The source of the statement figure is drawn under
+                      // the label above, so the number never travels without
+                      // the word saying where it came from.)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisSize: MainAxisSize.min,

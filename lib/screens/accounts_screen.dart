@@ -2808,6 +2808,23 @@ class _RealWorldCard extends StatelessWidget {
                             size: 16,
                             weight: FontWeight.w800,
                           ),
+                          Text(
+                            switch (statement.statementSource) {
+                              StatementSource.bank =>
+                                l10n.bank_statementSourceBank,
+                              StatementSource.typed =>
+                                l10n.bank_statementSourceTyped,
+                              StatementSource.calculated =>
+                                l10n.bank_statementSourceCalculated,
+                            },
+                            key: Key('statementSource_${acc.id}'),
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurfaceVariant
+                                  .withValues(alpha: 0.75),
+                            ),
+                          ),
                           if (statement.unbilledBalance > 0) ...[
                             const SizedBox(height: 2),
                             Text(
