@@ -126,7 +126,11 @@ class PresetsCarousel extends StatelessWidget {
             ),
           )
         else
-          SizedBox(
+          // The strip is a card on the Ember ground like every other block on
+          // Home, rather than the last Material row left on the page.
+          EmberCard(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: SizedBox(
             height: 62,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -193,6 +197,7 @@ class PresetsCarousel extends StatelessWidget {
                 );
               },
             ),
+          ),
           ),
       ],
     );
