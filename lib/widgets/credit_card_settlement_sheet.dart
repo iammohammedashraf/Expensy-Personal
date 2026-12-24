@@ -210,9 +210,11 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
         ),
       (l10n.creditCard_customAmount, _PaymentType.custom),
     ];
+    // The row breaks before the figure rather than after the separator: a
+    // wrapped "Statement Balance ·" with the amount under it reads as a typo.
     final chosen = options
         .where((o) => o.$2 == _selectedPaymentType)
-        .map((o) => o.$1)
+        .map((o) => o.$1.replaceFirst(' · ', '\n'))
         .firstOrNull;
 
     return EntryCard(

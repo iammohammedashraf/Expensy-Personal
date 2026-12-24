@@ -14,7 +14,8 @@ import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/ember_motion.dart';
-import 'shared_widgets.dart' show CategoryChipPicker;
+import 'entry_card.dart';
+import 'app_numeric_keypad.dart';
 import '../utils/numerals.dart';
 
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
@@ -417,6 +418,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   bool _alignToStatement = false;
   bool _submitted = false;
   bool _feeFixed = false; // false = percent, true = fixed amount added once
+  bool _showKeypad = false;
 
   @override
   void dispose() {
@@ -541,230 +543,192 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
     final app = context.watch<AppProvider>();
     final currency =
         widget.card.currency.isEmpty ? app.settings.currency : widget.card.currency;
+    final currencyLabel = emberCurrencyLabel(currency, localeName);
     final cats =
         app.userCategories.where((c) => c.type == 'expense').toList();
+    final cat = cats.where((c) => c.id == _categoryId).firstOrNull;
+    final cardColor = Color(widget.card.colorValue);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        4,
-        20,
-        20 + MediaQuery.of(context).viewInsets.bottom,
+    String money(double v) =>
+        formatAmount(v, currency).replaceAll(currency, currencyLabel);
+
+    return EntryCard(
+      title: l10n.card_instalmentNew,
+      hero: EntryAmountHero(
+        controller: _totalCtrl,
+        currencyLabel: currencyLabel,
+        eyebrow: l10n.card_instalmentTotal,
+        meta: _monthly > 0
+            ? l10n.card_instalmentPerMonth(money(_monthly))
+            : null,
+        accent: cardColor,
+        dotColor: cardColor,
+        onTapAmount: () => setState(() => _showKeypad = true),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.card_instalmentNew,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      underHero: [
+        // The fee is either a percentage or a fixed amount added once, the
+        // same pair the segmented button offered.
+        EntryPills(
+          label: null,
+          accent: cardColor,
+          options: [
+            EntryPillOption(
+              label: '%',
+              selected: !_feeFixed,
+              color: cardColor,
+              onTap: () => setState(() => _feeFixed = false),
             ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _nameCtrl,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: l10n.card_instalmentDesc,
-                border: const OutlineInputBorder(),
-                errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                    ? l10n.common_required
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _totalCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: const [ThousandsFormatter()],
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: l10n.card_instalmentTotal,
-                      suffixText: currency,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _monthsCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: l10n.card_instalmentMonths,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _everyCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: l10n.card_instalmentEveryN,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _interestCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: const [ThousandsFormatter()],
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: l10n.card_instalmentInterestPct,
-                      suffixText: _feeFixed ? currency : '%',
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<bool>(
-              key: const ValueKey('feeModeToggle'),
-              segments: [
-                const ButtonSegment(value: false, label: Text('%')),
-                ButtonSegment(value: true, label: Text(currency)),
-              ],
-              selected: {_feeFixed},
-              onSelectionChanged: (v) => setState(() => _feeFixed = v.first),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _downCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [ThousandsFormatter()],
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l10n.card_instalmentDownPayment,
-                suffixText: currency,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_outlined),
-              title: Text(
-                l10n.card_instalmentFirst(
-                  AppDate('d MMM yyyy').format(_effectiveFirst),
-                ),
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _first,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2140),
-                );
-                if (picked != null) setState(() => _first = picked);
-              },
-            )),
-            if (widget.card.statementDay != null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                secondary: const Icon(Icons.receipt_long_outlined),
-                title: Text(
-                  l10n.card_instalmentStatementCycle,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                subtitle: Text(
-                  l10n.card_instalmentStatementCycleSub(
-                      Numerals.count(widget.card.statementDay!)),
-                  style: const TextStyle(fontSize: 12),
-                ),
-                value: _alignToStatement,
-                onChanged: (v) => setState(() => _alignToStatement = v),
-              ),
-            Text(l10n.card_instalmentCategory,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            CategoryChipPicker(
-              categories: cats,
-              selectedId: _categoryId,
-              onSelected: (id) => setState(() => _categoryId = id),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.notifications_outlined),
-              title: Text(l10n.recurring_reminder,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14)),
-              subtitle: Text(
-                _reminderEnabled
-                    ? l10n.recurring_reminderEnabledSub
-                    : l10n.recurring_reminderDisabledSub,
-                style: const TextStyle(fontSize: 12),
-              ),
-              value: _reminderEnabled,
-              onChanged: (v) => setState(() => _reminderEnabled = v),
-            ),
-            const SizedBox(height: 4),
-            if (_monthly > 0)
-              Text(
-                l10n.card_instalmentPerMonth(formatAmount(_monthly, currency)),
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            if (_monthly > 0 && (_interestPct > 0 || _down > 0))
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  l10n.card_instalmentTotalCost(
-                      formatAmount(_down + _financed, currency)),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: cs.onSurface.withValues(alpha: 0.65),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.card_instalmentHint,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.35,
-                color: cs.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _save,
-                child: Text(l10n.card_instalmentSave),
-              ),
+            EntryPillOption(
+              label: currencyLabel,
+              selected: _feeFixed,
+              color: cardColor,
+              onTap: () => setState(() => _feeFixed = true),
             ),
           ],
         ),
-      ),
+      ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('instalmentName'),
+          icon: Icons.shopping_bag_outlined,
+          label: l10n.card_instalmentDesc,
+          controller: _nameCtrl,
+          hint: l10n.card_instalmentDesc,
+          accent: cardColor,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('instalmentMonths'),
+          icon: Icons.calendar_view_month_rounded,
+          label: l10n.card_instalmentMonths,
+          controller: _monthsCtrl,
+          hint: '6',
+          accent: cardColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('instalmentEvery'),
+          icon: Icons.repeat_rounded,
+          label: l10n.card_instalmentEveryN,
+          controller: _everyCtrl,
+          hint: '1',
+          accent: cardColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('instalmentInterest'),
+          icon: Icons.percent_rounded,
+          label: _feeFixed
+              ? l10n.card_instalmentInterestPct
+              : l10n.card_instalmentInterestPct,
+          controller: _interestCtrl,
+          hint: _feeFixed ? currencyLabel : '%',
+          accent: cardColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('instalmentDown'),
+          icon: Icons.savings_outlined,
+          label: l10n.card_instalmentDownPayment,
+          controller: _downCtrl,
+          hint: currencyLabel,
+          accent: cardColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          rowKey: const Key('instalmentFirst'),
+          icon: Icons.event_outlined,
+          // The date belongs in the value, not in the label too.
+          label: l10n.card_instalmentFirst('').trim(),
+          value: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+          placeholder: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+          accent: cardColor,
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _first,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2140),
+            );
+            if (picked != null) setState(() => _first = picked);
+          },
+        ),
+        if (widget.card.statementDay != null)
+          EmberRow(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.card_instalmentStatementCycle,
+            labelMaxLines: 2,
+            accent: cardColor,
+            trailing: Switch(
+              value: _alignToStatement,
+              activeThumbColor: cardColor,
+              onChanged: (v) => setState(() => _alignToStatement = v),
+            ),
+            onTap: () => setState(() => _alignToStatement = !_alignToStatement),
+          ),
+        EntryChoiceRow(
+          rowKey: const Key('instalmentCategory'),
+          icon: Icons.category_outlined,
+          label: l10n.card_instalmentCategory,
+          value: cat?.name,
+          placeholder: l10n.card_instalmentCategory,
+          accent: cardColor,
+          onTap: () async {
+            final picked = await showEmberOptionSheet<String>(
+              context,
+              title: l10n.card_instalmentCategory,
+              selected: _categoryId,
+              options: [for (final c in cats) (c.name, c.id)],
+            );
+            if (picked != null) setState(() => _categoryId = picked);
+          },
+        ),
+        EmberRow(
+          icon: Icons.notifications_outlined,
+          label: l10n.recurring_reminder,
+          accent: cardColor,
+          trailing: Switch(
+            value: _reminderEnabled,
+            activeThumbColor: cardColor,
+            onChanged: (v) => setState(() => _reminderEnabled = v),
+          ),
+          onTap: () => setState(() => _reminderEnabled = !_reminderEnabled),
+        ),
+      ],
+      extras: [
+        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+          Text(
+            l10n.card_instalmentTotalCost(money(_down + _financed)),
+            style: const TextStyle(fontSize: 12, color: Ember.muted),
+          ),
+        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+          const SizedBox(height: 6),
+        Text(
+          l10n.card_instalmentHint,
+          style: const TextStyle(
+            fontSize: 11.5,
+            height: 1.35,
+            color: Ember.faint,
+          ),
+        ),
+      ],
+      keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
+          ? AppNumericKeypad(
+              compact: true,
+              controller: _totalCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: l10n.card_instalmentSave,
+      saveKey: const Key('instalmentSave'),
+      saveColor: cardColor,
+      saveLabelColor: Colors.white,
+      onSave: _save,
     );
   }
 }

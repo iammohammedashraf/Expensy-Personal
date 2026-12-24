@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
@@ -52,6 +54,26 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
+
+  Future<void> typeRow(WidgetTester tester, String key, String value) async {
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('emberTextField')), value);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeTotal(WidgetTester tester, String digits) async {
+    await tester.tap(find.byType(EntryAmountHero));
+    await tester.pumpAndSettle();
+    final pad = find.byType(AppNumericKeypad);
+    for (final d in digits.split('')) {
+      await tester.tap(
+          find.descendant(of: pad, matching: find.text(d)).first);
+      await tester.pumpAndSettle();
+    }
+  }
+
   testWidgets(
       'sheet saves the shown first-payment date verbatim (no month shift, not overdue)',
       (tester) async {
@@ -78,19 +100,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Fill name, total, months.
-    await tester.enterText(
-        find.widgetWithText(TextField, 'What did you buy?'), 'Watch');
-    await tester.enterText(
-        find.widgetWithText(TextField, 'Total amount'), '6000');
-    await tester.enterText(find.widgetWithText(TextField, 'Months'), '6');
+    // Fill name, total, months: the card's rows open their own sheet, and the
+    // total is typed on the card's keypad.
+    await typeRow(tester, 'instalmentName', 'Watch');
+    await typeTotal(tester, '6000');
+    await typeRow(tester, 'instalmentMonths', '6');
     await tester.pump();
 
     // The shown first-payment date is what must be saved.
     final now = DateTime.now();
     final shown = DateTime(now.year, now.month, now.day);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Create plan'));
+    await tester.tap(find.byKey(const Key('instalmentSave')));
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump();

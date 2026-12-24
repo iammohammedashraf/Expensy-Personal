@@ -29,6 +29,7 @@ import 'package:expensy/screens/gam3ya_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:expensy/widgets/credit_card_settlement_sheet.dart';
+import 'package:expensy/widgets/card_instalments_section.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -486,6 +487,41 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the gam3ya form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-gam3ya-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The instalment purchase card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      final card = Account(
+        id: 'card_instal',
+        name: 'Platinum Card',
+        type: 'credit',
+        balance: -3000,
+        currency: 'EGP',
+        colorValue: 0xFF1E88E5,
+        cardNumberLast4: '4321',
+        statementDay: 25,
+      );
+      await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
+      await settle(tester);
+
+      await tester.pumpWidget(_app(
+        app,
+        Scaffold(body: InstalmentPurchaseSheet(card: card)),
+        locale,
+      ));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the instalment plan is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-instalment-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
