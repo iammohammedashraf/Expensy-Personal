@@ -7807,4 +7807,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String bank_cleared(String count) {
     return 'Removed $count message(s).';
   }
+
+  @override
+  String get bank_unitMonthOne => 'month';
+
+  @override
+  String get bank_unitMonthFew => 'months';
+
+  @override
+  String get bank_unitMonthMany => 'months';
+
+  @override
+  String get bank_unitHourOne => 'hour';
+
+  @override
+  String get bank_unitHourFew => 'hours';
+
+  @override
+  String get bank_unitHourMany => 'hours';
+
+  @override
+  String get bank_unitMinuteOne => 'minute';
+
+  @override
+  String get bank_unitMinuteFew => 'minutes';
+
+  @override
+  String get bank_unitMinuteMany => 'minutes';
+
+  @override
+  String get bank_unitMessageOne => 'message';
+
+  @override
+  String get bank_unitMessageFew => 'messages';
+
+  @override
+  String get bank_unitMessageMany => 'messages';
+
+  @override
+  String get bank_reviewPendingPrefix => 'Waiting for your decision:';
+
+  @override
+  String get bank_unitMonthTwo => 'months';
+
+  @override
+  String get bank_unitHourTwo => 'hours';
+
+  @override
+  String get bank_unitMinuteTwo => 'minutes';
+
+  @override
+  String get bank_unitMessageTwo => 'messages';
 }

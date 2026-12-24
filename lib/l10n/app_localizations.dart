@@ -13093,6 +13093,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed {count} message(s).'**
   String bank_cleared(String count);
+
+  /// No description provided for @bank_unitMonthOne.
+  ///
+  /// In en, this message translates to:
+  /// **'month'**
+  String get bank_unitMonthOne;
+
+  /// No description provided for @bank_unitMonthFew.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthFew;
+
+  /// No description provided for @bank_unitMonthMany.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthMany;
+
+  /// No description provided for @bank_unitHourOne.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get bank_unitHourOne;
+
+  /// No description provided for @bank_unitHourFew.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourFew;
+
+  /// No description provided for @bank_unitHourMany.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourMany;
+
+  /// No description provided for @bank_unitMinuteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'minute'**
+  String get bank_unitMinuteOne;
+
+  /// No description provided for @bank_unitMinuteFew.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteFew;
+
+  /// No description provided for @bank_unitMinuteMany.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteMany;
+
+  /// No description provided for @bank_unitMessageOne.
+  ///
+  /// In en, this message translates to:
+  /// **'message'**
+  String get bank_unitMessageOne;
+
+  /// No description provided for @bank_unitMessageFew.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageFew;
+
+  /// No description provided for @bank_unitMessageMany.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageMany;
+
+  /// No description provided for @bank_reviewPendingPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your decision:'**
+  String get bank_reviewPendingPrefix;
+
+  /// No description provided for @bank_unitMonthTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthTwo;
+
+  /// No description provided for @bank_unitHourTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourTwo;
+
+  /// No description provided for @bank_unitMinuteTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteTwo;
+
+  /// No description provided for @bank_unitMessageTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageTwo;
 }
 
 class _AppLocalizationsDelegate

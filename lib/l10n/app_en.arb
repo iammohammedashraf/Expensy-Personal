@@ -4774,5 +4774,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bank_unitMonthOne": "month",
+  "bank_unitMonthFew": "months",
+  "bank_unitMonthMany": "months",
+  "bank_unitHourOne": "hour",
+  "bank_unitHourFew": "hours",
+  "bank_unitHourMany": "hours",
+  "bank_unitMinuteOne": "minute",
+  "bank_unitMinuteFew": "minutes",
+  "bank_unitMinuteMany": "minutes",
+  "bank_unitMessageOne": "message",
+  "bank_unitMessageFew": "messages",
+  "bank_unitMessageMany": "messages",
+  "bank_reviewPendingPrefix": "Waiting for your decision:",
+  "bank_unitMonthTwo": "months",
+  "bank_unitHourTwo": "hours",
+  "bank_unitMinuteTwo": "minutes",
+  "bank_unitMessageTwo": "messages"
 }

@@ -7613,7 +7613,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_reviewRule =>
-      'القبول يكتب القيد الذي تصفه الرسالة. والرفض لا يكتب شيئًا، ويُبقي الرسالة خارج القراءة التالية.';
+      'القبول يكتب المعاملة التي تصفها الرسالة. والرفض لا يكتب شيئًا، ويُبقي الرسالة خارج القراءة التالية.';
 
   @override
   String get bank_reviewEmpty =>
@@ -7662,7 +7662,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_notUnderstood =>
-      'لم يُفهم من هذه الرسالة ما يكفي لكتابة قيد. ويمكن قبولها أو رفضها رغم ذلك.';
+      'لم يُفهم من هذه الرسالة ما يكفي لكتابة معاملة. ويمكن قبولها أو رفضها رغم ذلك.';
 
   @override
   String get bank_kindCharge => 'خصم على البطاقة';
@@ -7680,7 +7680,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bank_decidedRejected => 'رُفضت. ولم يُكتب شيء.';
 
   @override
-  String get bank_decidedEntry => 'قُبلت. وأُضيف القيد إلى البطاقة.';
+  String get bank_decidedEntry => 'قُبلت. وأُضيفت المعاملة إلى البطاقة.';
 
   @override
   String get bank_decidedAlready =>
@@ -7694,7 +7694,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'البطاقة التي تذكرها الرسالة غير موجودة في التطبيق. ولم يُكتب شيء.';
 
   @override
-  String get bank_decidedNothing => 'قُبلت. وهذه الرسالة لا تضيف قيدًا.';
+  String get bank_decidedNothing => 'قُبلت. وهذه الرسالة لا تضيف معاملة.';
 
   @override
   String get bank_statementSourceBank => 'من البنك';
@@ -7732,7 +7732,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُكتب شيء: هذه الرسالة تُقرأ كتحويل، فيجب اختيار الحسابين أولًا.';
 
   @override
-  String get bank_editTitle => 'تعديل القيد';
+  String get bank_editTitle => 'تعديل المعاملة';
 
   @override
   String get bank_editAmount => 'المبلغ';
@@ -7774,7 +7774,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_editNoteAccepted =>
-      'الحفظ يعيد كتابة القيد الذي كتبته هذه الرسالة. والقيد القديم يذهب إلى المهملات، فيمكن استرجاعه.';
+      'الحفظ يعيد كتابة المعاملة التي كتبتها هذه الرسالة. والمعاملة القديمة تذهب إلى المهملات، فيمكن استرجاعها.';
 
   @override
   String get bank_labSwitch => 'قارئ رسائل البنك';
@@ -7843,14 +7843,65 @@ class AppLocalizationsAr extends AppLocalizations {
       'رسالة كشف مقبولة تضبط مبلغ الكشف وتاريخه على البطاقة.';
 
   @override
-  String get bank_clearTitle => 'حذف الرسائل المبتوت فيها';
+  String get bank_clearTitle => 'حذف الرسائل التي حسمتها';
 
   @override
   String get bank_clearSub =>
-      'يحذف الرسائل المقبولة أو المرفوضة. أما القيود التي كتبتها فتبقى.';
+      'يحذف الرسائل التي حسمتها، المقبولة أو المرفوضة. أما المعاملات التي كتبتها فتبقى.';
 
   @override
   String bank_cleared(String count) {
     return 'حُذفت $count رسالة.';
   }
+
+  @override
+  String get bank_unitMonthOne => 'شهر';
+
+  @override
+  String get bank_unitMonthFew => 'أشهر';
+
+  @override
+  String get bank_unitMonthMany => 'شهرًا';
+
+  @override
+  String get bank_unitHourOne => 'ساعة';
+
+  @override
+  String get bank_unitHourFew => 'ساعات';
+
+  @override
+  String get bank_unitHourMany => 'ساعة';
+
+  @override
+  String get bank_unitMinuteOne => 'دقيقة';
+
+  @override
+  String get bank_unitMinuteFew => 'دقائق';
+
+  @override
+  String get bank_unitMinuteMany => 'دقيقة';
+
+  @override
+  String get bank_unitMessageOne => 'رسالة';
+
+  @override
+  String get bank_unitMessageFew => 'رسائل';
+
+  @override
+  String get bank_unitMessageMany => 'رسالة';
+
+  @override
+  String get bank_reviewPendingPrefix => 'في انتظار قرارك:';
+
+  @override
+  String get bank_unitMonthTwo => 'شهران';
+
+  @override
+  String get bank_unitHourTwo => 'ساعتان';
+
+  @override
+  String get bank_unitMinuteTwo => 'دقيقتان';
+
+  @override
+  String get bank_unitMessageTwo => 'رسالتان';
 }

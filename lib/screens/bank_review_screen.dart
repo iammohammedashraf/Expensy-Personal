@@ -19,6 +19,7 @@ import '../providers/app_provider.dart';
 import '../services/bank_message_parser.dart';
 import 'bank_entry_edit_screen.dart';
 import '../utils/haptics.dart';
+import '../utils/bank_units.dart';
 import '../utils/numerals.dart';
 
 class BankReviewScreen extends StatefulWidget {
@@ -140,7 +141,8 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
             Expanded(
               child: Text(
                 pending > 0
-                    ? l10n.bank_reviewPending(pending)
+                    ? '${l10n.bank_reviewPendingPrefix} '
+                        '${bankUnitLabel(l10n, count: pending, unit: BankUnit.messages, arabic: Localizations.localeOf(context).languageCode == 'ar')}'
                     : l10n.bank_reviewNonePending,
                 style: const TextStyle(
                     fontSize: 13, fontWeight: FontWeight.w700),
@@ -220,9 +222,33 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
             ),
           ]),
           const SizedBox(height: 8),
-          Text(
-            '${p.from.name} → ${p.to.name}',
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          // The line follows the interface, not its own content. Both names
+          // are Latin, so a line left to the bidi algorithm stays
+          // left-to-right on an Arabic screen and the transfer appears to run
+          // backwards; drawn as three pieces in the locale's direction, the
+          // source sits on the right in Arabic and the arrow points left.
+          Row(
+            children: [
+              Flexible(
+                child: Text(p.from.name,
+                    textDirection: _ownDirection(p.from.name),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700)),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: cs.primary,
+                    textDirection: Directionality.of(context)),
+              ),
+              Flexible(
+                child: Text(p.to.name,
+                    textDirection: _ownDirection(p.to.name),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700)),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
@@ -511,6 +537,14 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
       ),
     );
   }
+
+  /// A name is laid out in the direction of its own letters, so a Latin
+  /// account name on an Arabic screen keeps its trailing "+" where it belongs
+  /// while the line around it still runs right-to-left.
+  TextDirection _ownDirection(String name) =>
+      RegExp(r'[\u0600-\u06FF]').hasMatch(name)
+          ? TextDirection.rtl
+          : TextDirection.ltr;
 
   IconData _kindIcon(BankParse? p, bool isTransfer) {
     if (isTransfer) return Icons.swap_horiz_rounded;

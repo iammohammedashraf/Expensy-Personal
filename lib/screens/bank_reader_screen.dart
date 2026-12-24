@@ -15,7 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../services/bank_sms.dart';
 import '../utils/haptics.dart';
-import '../utils/numerals.dart';
+import '../utils/bank_units.dart';
 import 'bank_review_screen.dart';
 
 class BankReaderScreen extends StatefulWidget {
@@ -313,7 +313,12 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
                     for (final m in const [30, 60, 120, 180, 360, 720, 1440])
                       ChoiceChip(
                         key: Key('bank_gap_$m'),
-                        label: Text(_gapLabel(l10n, m)),
+                        label: Text(bankUnitLabel(l10n,
+                            count: m < 60 ? m : m ~/ 60,
+                            unit: m < 60 ? BankUnit.minutes : BankUnit.hours,
+                            arabic: Localizations.localeOf(context)
+                                    .languageCode ==
+                                'ar')),
                         selected: app.settings.bankTransferGapMinutes == m,
                         onSelected: (_) => app.updateSetting(
                             'bankTransferGapMinutes', m),
@@ -345,7 +350,12 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
                     for (final m in const [1, 3, 6, 12])
                       ChoiceChip(
                         key: Key('bank_scan_months_$m'),
-                        label: Text(l10n.bank_months(Numerals.count(m))),
+                        label: Text(bankUnitLabel(l10n,
+                            count: m,
+                            unit: BankUnit.months,
+                            arabic: Localizations.localeOf(context)
+                                    .languageCode ==
+                                'ar')),
                         selected: app.settings.bankScanMonths == m,
                         onSelected: (_) =>
                             app.updateSetting('bankScanMonths', m),
@@ -387,7 +397,13 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
                     final n = await app.clearDecidedBankMessages();
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.bank_cleared(Numerals.count(n)))));
+                        SnackBar(
+                            content: Text(bankUnitLabel(l10n,
+                                count: n,
+                                unit: BankUnit.messages,
+                                arabic: Localizations.localeOf(context)
+                                        .languageCode ==
+                                    'ar'))));
                   },
                 )),
               ],
@@ -412,12 +428,6 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
       ),
     );
   }
-}
-
-String _gapLabel(AppLocalizations l10n, int minutes) {
-  if (minutes < 60) return l10n.bank_minutes(Numerals.count(minutes));
-  final hours = minutes ~/ 60;
-  return l10n.bank_hours(Numerals.count(hours));
 }
 
 class _Card extends StatelessWidget {
