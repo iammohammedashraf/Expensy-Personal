@@ -1347,7 +1347,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                 : Ember.saveExpense),
                         labelColor: _isTransferMode
                             ? const Color(0xFFF6F5FF)
-                            : Ember.saveText,
+                            : Ember.text,
                         onPressed: () {
                           AppHaptics.tap(context, HapticStrength.light);
                           _submit();
