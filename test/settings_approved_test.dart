@@ -1,6 +1,8 @@
 // The settings the merge round was approved to add, checked by using them: a
 // row that stores a value nobody reads is not a setting, so each one here is
 // followed from the tap to the place the app reads it.
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,7 +95,12 @@ void main() {
       appName: 'Qirsh',
       packageName: 'com.egyqirsh',
       version: kAppVersion,
-      buildNumber: '144',
+      buildNumber: File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((l) => l.startsWith('version:'))
+          .split('+')
+          .last
+          .trim(),
       buildSignature: '',
     );
   });

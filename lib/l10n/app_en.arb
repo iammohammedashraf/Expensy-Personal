@@ -113,7 +113,7 @@
   "settings_about": "About",
   "settings_version": "Version",
   "settings_privacy": "Privacy",
-"settings_privacySubtitle": "All data stored locally — {percent}% offline",
+  "settings_privacySubtitle": "All data stored locally — {percent}% offline",
   "@settings_privacySubtitle": {
     "placeholders": {
       "percent": {
@@ -464,7 +464,7 @@
   "onboarding_restoreFailed": "Restore failed: the file may be corrupted or not a Qirsh backup.",
   "onboarding_continue": "Continue",
   "onboarding_getStarted": "Get Started",
-"onboarding_yourPersonalTracker": "Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?",
+  "onboarding_yourPersonalTracker": "Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?",
   "@onboarding_yourPersonalTracker": {
     "placeholders": {
       "percent": {
@@ -1018,7 +1018,7 @@
   "onboarding_color": "Color",
   "recurring_recurring": "Recurring",
   "recurring_income": "INCOME",
-"recurring_2D": "−{days}d",
+  "recurring_2D": "−{days}d",
   "@recurring_2D": {
     "placeholders": {
       "days": {
@@ -1283,7 +1283,7 @@
   "onboarding_creditLimit": "Credit Limit",
   "onboarding_amountUsed": "Amount Used",
   "accounts_cardHolderOptional": "Card Holder Name (Optional)",
-"accounts_last4Digits": "Last {digits}",
+  "accounts_last4Digits": "Last {digits}",
   "@accounts_last4Digits": {
     "placeholders": {
       "digits": {
@@ -1295,7 +1295,7 @@
   "accounts_creditLimitOptional": "Credit Limit",
   "accounts_minPaymentOptional": "Min. Payment",
   "accounts_statementDayOptional": "Statement Day",
-"accounts_statementDayExample": "e.g. {day}",
+  "accounts_statementDayExample": "e.g. {day}",
   "@accounts_statementDayExample": {
     "placeholders": {
       "day": {
@@ -1304,7 +1304,7 @@
     }
   },
   "accounts_dueDayOptional": "Due Day",
-"accounts_dueDayExample": "e.g. {day}",
+  "accounts_dueDayExample": "e.g. {day}",
   "@accounts_dueDayExample": {
     "placeholders": {
       "day": {
@@ -1321,7 +1321,7 @@
   "accounts_notifyWhenDue": "Get notified when payment is due",
   "accounts_remind2DaysBeforeDesc": "Get an advance heads-up 2 days before due date",
   "accounts_targetSaved": "Target / Saved",
-"transactions_selectedCount": "{count, plural, =1{{countText} selected} other{{countText} selected}}",
+  "transactions_selectedCount": "{count, plural, =1{{countText} selected} other{{countText} selected}}",
   "@transactions_selectedCount": {
     "placeholders": {
       "count": {
@@ -1408,7 +1408,7 @@
     }
   },
   "split_atLeastTwoCategories": "At least 2 categories required for split.",
-"split_categoryAndAmountRequired": "Each split item must have a category and amount > {zero}.",
+  "split_categoryAndAmountRequired": "Each split item must have a category and amount > {zero}.",
   "@split_categoryAndAmountRequired": {
     "placeholders": {
       "zero": {
@@ -1495,7 +1495,7 @@
   "onboarding_featureBillTitle": "Bill & Due Date Reminders",
   "onboarding_featureBillDesc": "Get alerted before credit card statement dates and loan installments are due.",
   "onboarding_featureBudgetTitle": "Budget Tracking Alerts",
-"onboarding_featureBudgetDesc": "Receive alerts when you reach {low}% or {high}% of your category spending limit.",
+  "onboarding_featureBudgetDesc": "Receive alerts when you reach {low}% or {high}% of your category spending limit.",
   "@onboarding_featureBudgetDesc": {
     "placeholders": {
       "low": {
@@ -1798,7 +1798,7 @@
   "accounts_prepaidCard": "Prepaid Card",
   "accounts_pinToWidget": "Pin to Widget",
   "accounts_unpinFromWidget": "Unpin from Widget",
-"accounts_maxPinnedWarning": "You cannot pin more than {count} accounts",
+  "accounts_maxPinnedWarning": "You cannot pin more than {count} accounts",
   "@accounts_maxPinnedWarning": {
     "placeholders": {
       "count": {
@@ -1965,7 +1965,7 @@
   "certificates_periodicYieldLabel": "Periodic Yield",
   "certificates_maturedAndSettled": "Certificate Matured & Settled",
   "certificates_payoutOverride": "Payout (override)",
-"certificates_dayRange": "Day ({from}-{to})",
+  "certificates_dayRange": "Day ({from}-{to})",
   "@certificates_dayRange": {
     "placeholders": {
       "from": {
@@ -2108,7 +2108,7 @@
       }
     }
   },
-"netWorth_zeroLiabilities": "Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
+  "netWorth_zeroLiabilities": "Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
   "@netWorth_zeroLiabilities": {
     "placeholders": {
       "zero": {
@@ -2135,7 +2135,7 @@
   "onboarding_addDebitCardDesc": "Link a debit card to your new bank account for effortless expense tracking.",
   "onboarding_cardName": "Card Name",
   "onboarding_cardholderName": "Cardholder Name",
-"onboarding_last4Digits": "Last {digits} Digits",
+  "onboarding_last4Digits": "Last {digits} Digits",
   "@onboarding_last4Digits": {
     "placeholders": {
       "digits": {
@@ -2255,7 +2255,7 @@
       }
     }
   },
-"backup_nightlySchedule": "Nightly at ~{time} AM to a chosen folder",
+  "backup_nightlySchedule": "Nightly at ~{time} AM to a chosen folder",
   "@backup_nightlySchedule": {
     "placeholders": {
       "time": {
@@ -2287,7 +2287,7 @@
   },
   "backup_backingUp": "Backing up...",
   "backup_backUpNow": "Back Up Now",
-"backup_androidIdleNote": "Runs at ~{time} AM. Android may delay it while the phone is idle.",
+  "backup_androidIdleNote": "Runs at ~{time} AM. Android may delay it while the phone is idle.",
   "@backup_androidIdleNote": {
     "placeholders": {
       "time": {
@@ -2714,7 +2714,7 @@
     }
   },
   "outlook_upcoming": "Upcoming",
-"outlook_next45": "Next {days} days",
+  "outlook_next45": "Next {days} days",
   "@outlook_next45": {
     "placeholders": {
       "days": {
@@ -2722,7 +2722,7 @@
       }
     }
   },
-"outlook_nothingUpcoming": "Nothing scheduled in the next {days} days.",
+  "outlook_nothingUpcoming": "Nothing scheduled in the next {days} days.",
   "@outlook_nothingUpcoming": {
     "placeholders": {
       "days": {
@@ -3778,6 +3778,9 @@
     "description": "Settings row"
   },
   "settings_changelogSub": "Every version, newest first ({count})",
+  "@settings_changelogSub": {
+    "description": "Settings row"
+  },
   "settings_activityLog": "Activity log",
   "@settings_activityLog": {
     "description": "Settings row opening the 24-hour activity log"
@@ -3848,9 +3851,6 @@
   "activity_gone": "That item is no longer there",
   "@activity_gone": {
     "description": "Tapping an activity row whose object no longer exists"
-  },
-  "@settings_changelogSub": {
-    "description": "Settings row"
   },
   "recurring_restOfMonth": "Rest of {month}",
   "recurring_perYear": "{amount} / year",
@@ -4214,7 +4214,7 @@
   "position_shortfall": "{amount} short before the plan ends",
   "position_netWorth": "Net worth",
   "position_reserve": "Reserve",
-"position_due30": "{amount} due in {days} days",
+  "position_due30": "{amount} due in {days} days",
   "position_due30Sub": "{count, plural, =1{1 commitment} other{{countText} commitments}}",
   "position_partBills": "Bills",
   "position_partInstalments": "Instalments",
@@ -4556,6 +4556,9 @@
     "description": "Kind heading on the card"
   },
   "whatsNew_kindRemoved": "Removed",
+  "@whatsNew_kindRemoved": {
+    "description": "Kind heading on the card"
+  },
   "lock_title": "Qirsh is locked",
   "lock_subtitle": "Enter the four digits",
   "lock_wrong": "Wrong PIN",
@@ -4573,15 +4576,26 @@
   "settings_periodThisMonth": "This month",
   "settings_periodLast30": "Last 30 days",
   "settings_periodAll": "All time",
-  "@whatsNew_kindRemoved": {
-    "description": "Kind heading on the card"
-  },
   "presets_title": "Templates",
   "presets_count": "{count} templates",
+  "@presets_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "presets_filterAll": "All",
   "presets_duplicate": "Duplicate",
   "presets_deleteTitle": "Delete this template?",
   "presets_deleteBody": "\"{title}\" will be removed. You can undo this straight after.",
+  "@presets_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "presets_emptyWhat": "A template saves a transaction you make often, so it is one tap instead of a form.",
   "presets_seeAll": "See all",
   "common_delete": "Delete",
@@ -4592,19 +4606,5 @@
   "presets_amountFixed": "Fixed amount",
   "presets_amountAsk": "Ask each time",
   "presets_note": "Note (optional)",
-  "@presets_count": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "@presets_deleteBody": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "presets_saveAsTemplate": "Save as template"
 }

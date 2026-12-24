@@ -6804,22 +6804,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String card_instalmentsSetAsideMonths(String amount, String months) {
-    return 'خصّص $amount كل شهر على مدى $months أشهر';
+    return 'خصص $amount كل شهر على مدى $months أشهر';
   }
 
   @override
   String card_instalmentsSetAsideOneMonth(String amount) {
-    return 'خصّص $amount قبل الشهر القادم';
+    return 'خصص $amount قبل الشهر القادم';
   }
 
   @override
   String card_instalmentsSetAsideTwoMonths(String amount) {
-    return 'خصّص $amount كل شهر على مدى شهرين';
+    return 'خصص $amount كل شهر على مدى شهرين';
   }
 
   @override
   String card_instalmentsSetAsideManyMonths(String amount, String months) {
-    return 'خصّص $amount كل شهر على مدى $months شهرًا';
+    return 'خصص $amount كل شهر على مدى $months شهرًا';
   }
 
   @override

@@ -1,6 +1,8 @@
 // The gate, not just the pad: the app stays mounted under the lock, the lock
 // covers it when it is raised, and unlocking brings the app back rather than
 // rebuilding it from nothing.
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +33,12 @@ void main() {
       appName: 'Qirsh',
       packageName: 'com.egyqirsh',
       version: kAppVersion,
-      buildNumber: '144',
+      buildNumber: File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((l) => l.startsWith('version:'))
+          .split('+')
+          .last
+          .trim(),
       buildSignature: '',
     );
   });

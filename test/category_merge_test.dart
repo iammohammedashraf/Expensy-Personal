@@ -153,6 +153,11 @@ void main() {
       'icon_code_point': 0,
       'order_index': 91,
     });
+    await before.customStatement('DROP TABLE IF EXISTS activity_log');
+    await before.customStatement(
+        'ALTER TABLE transaction_presets DROP COLUMN amount_mode');
+    await before.customStatement(
+        'ALTER TABLE transaction_presets DROP COLUMN last_used_at');
     await before.customStatement('PRAGMA user_version = 47');
     await before.close();
 
@@ -166,5 +171,63 @@ void main() {
     expect(rows.single.data['name_ar'], 'الصحة');
     await after.close();
     dir.deleteSync(recursive: true);
+  });
+
+  /// A database file that looks like an older install: the current DDL, with
+  /// what later migrations added taken back out, and the version it claims.
+  Future<File> _databaseAt(int version, String id, String name) async {
+    final dir = Directory.systemTemp.createTempSync('qirsh_scope');
+    final file = File(p.join(dir.path, 'qirsh.sqlite'));
+    final before = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(before);
+    await before.ensureSystemCategories();
+    await before.customStatement('DROP TABLE IF EXISTS activity_log');
+    await before.customStatement(
+        'ALTER TABLE transaction_presets DROP COLUMN amount_mode');
+    await before.customStatement(
+        'ALTER TABLE transaction_presets DROP COLUMN last_used_at');
+
+    await before.insertMap('categories', {
+      'id': id,
+      'name': name,
+      'name_ar': '',
+      'type': 'expense',
+      'color_value': 0xFF0D2B45,
+      'icon_code_point': 0,
+      'order_index': 91,
+    });
+    if (version < 42) {
+      await before.customStatement(
+          'ALTER TABLE categories DROP COLUMN name_ar');
+    }
+    await before.customStatement('PRAGMA user_version = $version');
+    await before.close();
+    return file;
+  }
+
+  test('a database at 47 has the name the app knows put on the row', () async {
+    final file = await _databaseAt(47, 'imported_kids', 'Kids');
+    final after = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(after);
+    await after.customSelect('SELECT 1').get();
+    final row = await after.customSelect(
+        "SELECT name_ar FROM categories WHERE id = 'imported_kids'").getSingle();
+    expect(row.data['name_ar'], 'الأطفال');
+    await after.close();
+  });
+
+  test('a database from 41 keeps its empty names: nothing is translated',
+      () async {
+    // Before 42 the column did not exist, so every row arrives without an
+    // Arabic name and the English name is what an Arabic screen shows. Naming
+    // those rows would put a translation on a category that never had one.
+    final file = await _databaseAt(41, 'old_internet', 'Internet');
+    final after = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(after);
+    await after.customSelect('SELECT 1').get();
+    final row = await after.customSelect(
+        "SELECT name_ar FROM categories WHERE id = 'old_internet'").getSingle();
+    expect(row.data['name_ar'], '');
+    await after.close();
   });
 }

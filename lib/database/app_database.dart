@@ -303,17 +303,32 @@ class AppDatabase extends _$AppDatabase {
             // seed, once from a row an import or an older backup wrote with
             // the same English name under an id of its own. They are one
             // category, so they are merged into one - the row the most
-            // entries point at - and a row that came in without an Arabic
-            // name is given the one the app knows for that name.
+            // entries point at.
             await repairDuplicateCategories();
-            await fillCategoryArabicNames();
+            // A row that came in without an Arabic name is given the one the
+            // app knows for that name - but only on a database that already
+            // had the column. One coming from before 42 never carried Arabic
+            // names at all: there the column arrives empty on purpose and the
+            // English name is shown, so naming those rows would put a
+            // translation on a category that never had one.
+            if (from >= 42) await fillCategoryArabicNames();
             await m.createTable(activityLog);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
             // A template remembers how it was used: whether it fixes the amount
-            // or asks for it, and when it was last tapped.
-            await m.addColumn(transactionPresets, transactionPresets.amountMode);
-            await m.addColumn(transactionPresets, transactionPresets.lastUsedAt);
+            // or asks for it, and when it was last tapped. Guarded, because a
+            // fixture or a half-built database can carry the table already, or
+            // not at all, and an upgrade must not fail over that.
+            if (await _hasTable('transaction_presets')) {
+              if (!await _hasColumn('transaction_presets', 'amount_mode')) {
+                await m.addColumn(
+                    transactionPresets, transactionPresets.amountMode);
+              }
+              if (!await _hasColumn('transaction_presets', 'last_used_at')) {
+                await m.addColumn(
+                    transactionPresets, transactionPresets.lastUsedAt);
+              }
+            }
           }
         },
         beforeOpen: (details) async {
@@ -1840,6 +1855,15 @@ class AppDatabase extends _$AppDatabase {
     'import_batches',
   ];
 
+  /// True when [table] exists at all.
+  Future<bool> _hasTable(String table) async {
+    final rows = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable<String>(table)],
+    ).get();
+    return rows.isNotEmpty;
+  }
+
   /// True when [table] exists and carries [column]. Used by repairs that must
   /// not fail an upgrade on a database that was never fully built.
   Future<bool> _hasColumn(String table, String column) async {
@@ -2303,7 +2327,7 @@ class AppDatabase extends _$AppDatabase {
       // twice; restoring it must not put the duplicates back.
       if (backupVersion < 48) {
         await repairDuplicateCategories();
-        await fillCategoryArabicNames();
+        if (backupVersion >= 42) await fillCategoryArabicNames();
       }
     });
   }
