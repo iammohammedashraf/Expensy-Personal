@@ -104,8 +104,8 @@ class BudgetWidgetProvider : HomeWidgetProvider() {
                                 val sText = if (spentText.isNotEmpty()) spentText else String.format(java.util.Locale.US, "%.0f", spent)
                                 val aText = if (amountText.isNotEmpty()) amountText else String.format(java.util.Locale.US, "%.0f", amount)
                                 "$sText / $aText $currency"
-                            }
-                        
+                            })
+
                         val progressInt = (progress * 100).toInt().coerceIn(0, 100)
                         setProgressBar(progressId, 100, progressInt, false)
                         
