@@ -26,7 +26,9 @@ if [ -n "${OLD:-}" ]; then
   adb install -r "$OLD" >> "$RESULT" 2>&1 && note "previous APK installed" || note "FAIL: previous APK did not install"
   adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 20; shot upgrade_1_old_build
-  if adb shell pidof "$PKG" >/dev/null 2>&1; then note "old build running after first launch: yes"; else note "old build running after first launch: NO"; fi
+  # The old build has to be the app this one replaces: if it does not start,
+  # the device is empty and nothing here is an upgrade.
+  if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: old build running after first launch"; else note "FAIL: old build did not start, so there is nothing to upgrade from"; fi
   adb logcat -d | grep -E "FATAL EXCEPTION|flutter" | tail -15 > "$OUT/old_log_tail.txt"; annot old_log_tail "$OUT/old_log_tail.txt"
   adb root >/dev/null 2>&1; sleep 3
   adb shell "ls -R /data/data/$PKG 2>&1 | head -30" > "$OUT/data_dir.txt"; annot data_dir "$OUT/data_dir.txt"
@@ -45,7 +47,13 @@ if [ -n "${OLD:-}" ]; then
   if [ -n "${DB:-}" ]; then
     AFTER=$(adb shell "sqlite3 '$DB' \"SELECT name||':'||balance FROM accounts WHERE id='emu_a1';\"" | tr -d '\r')
     note "seeded row after upgrade: ${AFTER:-none}"
-    [ "$BEFORE" = "$AFTER" ] && [ -n "$AFTER" ] && note "PASS: data survived the upgrade" || note "CHECK: seeded row not confirmed after upgrade"
+    if [ -z "$BEFORE" ]; then
+      note "CHECK: no row was seeded, so data survival is not proven"
+    elif [ "$BEFORE" = "$AFTER" ]; then
+      note "PASS: data survived the upgrade"
+    else
+      note "FAIL: the seeded row changed across the upgrade: '$BEFORE' -> '${AFTER:-gone}'"
+    fi
     adb shell "sqlite3 '$DB' 'PRAGMA user_version;'" | tr -d '\r' | sed 's/^/schema version after upgrade: /' | tee -a "$RESULT"
   fi
   if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: app is running after upgrade"; else note "FAIL: app is not running after upgrade"; fi
@@ -65,12 +73,31 @@ tail -40 "$OUT/flutter_drive.log" > "$OUT/drive_tail.txt"; annot drive_tail "$OU
 grep -m1 -B3 -A8 -E "SqliteException|Exception:|Error:|Failed assertion|Expected:" "$OUT/flutter_drive.log" | cut -c1-220 > "$OUT/drive_first_error.txt"; annot drive_first_error "$OUT/drive_first_error.txt"
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
 note "== The notification, on the device"
-# The permission a person would grant in the dialog. The dialog itself is not
-# driven here: this proves the post, the shade and the tap, and the harness
-# says so in its report rather than pretending the dialog was exercised.
+# Tap the centre of the first node whose dump line contains the given text, and
+# return non-zero when there is none. uiautomator writes one long XML line, so
+# the dump is split back into nodes before it is searched.
+tap_node() { # $1 = text or resource id to look for, $2 = name for the dump
+  local dump="/sdcard/$2.xml" xml="$OUT/$2.xml" b
+  adb shell uiautomator dump "$dump" >/dev/null 2>&1 || return 1
+  adb shell cat "$dump" 2>/dev/null > "$xml" || return 1
+  b=$(sed 's/<node/\n<node/g' "$xml" 2>/dev/null | grep -m1 "$1" \
+        | sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p')
+  [ -n "$b" ] || return 1
+  set -- $b
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) >/dev/null 2>&1
+}
+# The permission a person would grant in the dialog. Granted here so an app
+# that starts already allowed posts without a dialog, and read back so that a
+# failure names the state instead of only saying it did not post. When the
+# grant does not reach the app (a fresh install resets it), the loop below
+# answers the dialog the way a person would: the app asks once, at launch, and
+# a dialog nobody answers is the hang that cost the first two runs.
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 \
   && note "POST_NOTIFICATIONS granted for the check" \
-  || note "CHECK: POST_NOTIFICATIONS was already granted or could not be granted"
+  || note "CHECK: POST_NOTIFICATIONS could not be granted"
+adb shell appops set "$PKG" POST_NOTIFICATION allow >/dev/null 2>&1 || true
+adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 'POST_NOTIFICATIONS' \
+  | sed 's/^ *//' | sed 's/^/notification permission at start: /' | tee -a "$RESULT" || true
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
 : > "$OUT/notice_drive.log"
 # Bounded: a driver that never returns must not hold the job open. The whole
@@ -80,11 +107,21 @@ timeout 480 flutter drive --driver=test_driver/integration_test.dart \
   -d emulator-5554 --no-pub > "$OUT/notice_drive.log" 2>&1 &
 DRIVE_PID=$!
 POSTED=0
-for _ in $(seq 1 90); do
+ANSWERED=0
+for i in $(seq 1 90); do
   if grep -q "QIRSH_NOTICE_POSTED" "$OUT/notice_drive.log"; then POSTED=1; break; fi
   if ! kill -0 "$DRIVE_PID" 2>/dev/null; then break; fi
+  # The app's one system ask, answered the way a person answers it. Only while
+  # the driver is still starting: after that a dump would only cost time.
+  if [ "$ANSWERED" = "0" ] && [ "$i" -le 30 ] && tap_node 'permission_allow_button' notice_ui; then
+    ANSWERED=1
+    note "answered the notification permission dialog the way a person would"
+    sleep 2
+    continue
+  fi
   sleep 2
 done
+[ "$ANSWERED" = "1" ] || note "CHECK: no permission dialog appeared (the grant was enough, or the app did not ask)"
 if [ "$POSTED" = "1" ]; then
   note "PASS: the notifier posted the notice"
   adb shell dumpsys notification --noredact > "$OUT/notice_dumpsys.txt" 2>/dev/null || true
@@ -97,7 +134,12 @@ if [ "$POSTED" = "1" ]; then
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
   sleep 3
   shot notice_shade
-  adb shell input tap 360 300 >/dev/null 2>&1 || true
+  if tap_node 'Qirsh update' shade_ui; then
+    note "tapped the notice in the shade"
+  else
+    note "CHECK: the notice was not in the shade's hierarchy; tapping where it is drawn"
+    adb shell input tap 360 300 >/dev/null 2>&1 || true
+  fi
   sleep 5
   shot notice_after_tap
 else
