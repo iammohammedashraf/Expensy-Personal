@@ -564,18 +564,28 @@
   },
   "budget_lastWeek": "Last Week",
   "pacing_dailyBudget": "Daily budget",
-  "pacing_safeToSpend": "Safe to spend: {amount}/day ({days} left)",
+  "pacing_safeToSpend": "Safe to spend: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})",
   "@pacing_safeToSpend": {
     "placeholders": {
       "amount": {},
-      "days": {}
+      "days": {
+        "type": "int"
+      },
+      "daysText": {
+        "type": "String"
+      }
     }
   },
-  "pacing_leftInBudget": "Left in this budget: {amount}/day ({days} left)",
+  "pacing_leftInBudget": "Left in this budget: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})",
   "@pacing_leftInBudget": {
     "placeholders": {
       "amount": {},
-      "days": {}
+      "days": {
+        "type": "int"
+      },
+      "daysText": {
+        "type": "String"
+      }
     }
   },
   "pacing_caution": "Pacing fast — limit to {amount}/day",
@@ -1733,6 +1743,7 @@
       }
     }
   },
+  "split_total": "Total",
   "transactions_splitBadge": "Split",
   "transactions_splitParts": "{count, plural, =1{1 part} other{{countText} parts}}",
   "@transactions_splitParts": {

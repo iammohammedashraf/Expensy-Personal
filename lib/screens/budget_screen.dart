@@ -615,6 +615,7 @@ class _BudgetPacingRow extends StatelessWidget {
         // says its own name instead of borrowing "safe to spend".
         statusMessage = l10n.pacing_leftInBudget(
           formatAmount(pacing.safeDailyAllowance, cur),
+          pacing.daysRemaining,
           Numerals.count(pacing.daysRemaining),
         );
         break;

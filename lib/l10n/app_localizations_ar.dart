@@ -984,13 +984,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pacing_dailyBudget => 'ميزانية اليوم';
 
   @override
-  String pacing_safeToSpend(Object amount, Object days) {
-    return 'الصرف الآمن: $amount/يوم (متبقي $days أيام)';
+  String pacing_safeToSpend(Object amount, int days, String daysText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متبقي $daysText يوم',
+      many: 'متبقي $daysText يوماً',
+      few: 'متبقي $daysText أيام',
+      two: 'متبقي يومان',
+      one: 'متبقي يوم',
+    );
+    return 'الصرف الآمن: $amount/يوم ($_temp0)';
   }
 
   @override
-  String pacing_leftInBudget(Object amount, Object days) {
-    return 'متبقي في الباقة: $amount/يوم (متبقي $days أيام)';
+  String pacing_leftInBudget(Object amount, int days, String daysText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متبقي $daysText يوم',
+      many: 'متبقي $daysText يوماً',
+      few: 'متبقي $daysText أيام',
+      two: 'متبقي يومان',
+      one: 'متبقي يوم',
+    );
+    return 'متبقي في الباقة: $amount/يوم ($_temp0)';
   }
 
   @override
@@ -3551,6 +3569,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get split_total => 'الإجمالي';
+
+  @override
   String get transactions_splitBadge => 'مقسّم';
 
   @override
@@ -3561,7 +3582,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: '$countText جزء',
       many: '$countText جزءاً',
       few: '$countText أجزاء',
-      two: 'جزءين',
+      two: 'جزءان',
       one: 'جزء واحد',
     );
     return '$_temp0';
