@@ -1423,11 +1423,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final sameName = transfer
         ? (app.accountById(_fromId ?? '')?.name ?? '')
         : (app.accountById(_accountId ?? '')?.name ?? '');
+    // A transfer's fee leaves the from account, so in that mode the currency
+    // the list narrows to and the account the guard resolves are the from
+    // side's, not the entry's.
+    final feeSideAccountId = transfer ? _fromId : _accountId;
+    final feeSideCurrency = transfer
+        ? (app.accountById(app.balanceAccountIdFor(_fromId ?? ''))?.currency ??
+            app.settings.currency)
+        : (_currency.isEmpty ? app.settings.currency : _currency);
     final feeDefault = feeAccountDefault(
       accounts: accounts,
-      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
-      sameAccountCurrency:
-          app.accountById(app.balanceAccountIdFor(_accountId ?? ''))?.currency,
+      currencyCode: feeSideCurrency,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(feeSideAccountId ?? ''))
+          ?.currency,
     );
     final out = await showEntryFeeSheet(
       context,
@@ -1437,7 +1446,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           : currentTarget,
       otherId: currentOther ?? feeDefault.otherId,
       currency: app.settings.currency,
-      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
+      currencyCode: feeSideCurrency,
       sameAccountName: sameName,
       accounts: accounts,
     );

@@ -4010,7 +4010,6 @@ class AppProvider extends ChangeNotifier {
     // methods.
     _assertFeeCurrency(parent, feeAccountId);
     final feeBalId = balanceAccountIdFor(feeAccountId);
-    final feeAcc = accountById(feeBalId);
     return AppTransaction(
       id: newId(),
       type: 'expense',
