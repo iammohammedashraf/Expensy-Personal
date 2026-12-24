@@ -16,6 +16,7 @@ import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
+import '../widgets/section_header_inset.dart';
 import '../widgets/motion.dart';
 import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
@@ -707,13 +708,15 @@ class _BandHeading extends StatelessWidget {
     // as a label pulls an Arabic word apart, so it is for the capitals only.
     final isArabic =
         Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    return Text(
-      title,
-      style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: isArabic ? 0 : 0.8,
-          color: Ember.accent),
+    return SectionHeaderInset(
+      child: Text(
+        title,
+        style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: isArabic ? 0 : 0.8,
+            color: Ember.accent),
+      ),
     );
   }
 }
