@@ -105,24 +105,35 @@ class _FlashOnTargetState extends State<FlashOnTarget>
       builder: (context, child) {
         final s = _strength(_c.value);
         if (s <= 0.001) return child!;
-        return Stack(children: [
-          child!,
+        return Stack(clipBehavior: Clip.none, children: [
+          // The halo sits behind the card, so its blur is seen around the
+          // edges and never washes the figure the card is there to show.
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(widget.radius),
-                  color: Ember.glow.withValues(alpha: 0.16 * s),
-                  border: Border.all(
-                      color: Ember.accentSoft.withValues(alpha: 0.85 * s),
-                      width: 1.6),
                   boxShadow: [
                     BoxShadow(
-                      color: Ember.glow.withValues(alpha: 0.55 * s),
+                      color: Ember.glow.withValues(alpha: 0.32 * s),
                       blurRadius: 22 * s,
-                      spreadRadius: 2 * s,
+                      spreadRadius: 0,
                     ),
                   ],
+                ),
+              ),
+            ),
+          ),
+          child!,
+          // The edge on top, so the item reads as outlined rather than filled.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(widget.radius),
+                  border: Border.all(
+                      color: Ember.accentSoft.withValues(alpha: 0.8 * s),
+                      width: 1.6),
                 ),
               ),
             ),
