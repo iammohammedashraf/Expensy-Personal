@@ -112,4 +112,48 @@ void main() {
     expect(fees.first.feeGroupId, AppProvider.xfeeGroupIdFor(principal.id),
         reason: 'the charge still belongs to the deposit it was taken with');
   });
+
+  test('a charge added on an edit with nothing else changed is written',
+      () async {
+    final app = await seedPublishLedger();
+    final cert = Certificate(
+      id: 'cert_3',
+      name: '9 month',
+      amount: 5000,
+      currency: 'EGP',
+      startDate: DateTime(2026, 12, 24),
+      endDate: DateTime(2027, 9, 24),
+      interestRate: 18,
+      collectionType: 'monthly',
+      collectionDay: 1,
+      customPayoutAmount: 0,
+      accountId: 'acc_cib',
+      reminderEnabled: false,
+      reminderTime: '09:00',
+      reminderEarlyEnabled: false,
+      notes: '',
+      createdAt: DateTime(2026, 12, 24),
+    );
+    await app.addCertificate(cert);
+    final stored = app.certificates.firstWhere((c) => c.id == cert.id);
+
+    // The fee-only path: the amount and the account are untouched, so a
+    // rewrite that keys off those alone skips the deposit and drops the charge
+    // he just typed, with nothing on screen to say so.
+    await app.updateCertificate(stored,
+        feeAmount: 40, feeAccountId: 'acc_cib');
+
+    final principal = app.transactions.firstWhere(
+        (t) => t.description.startsWith('Certificate Principal:'));
+    final fees = app.transactions
+        .where((t) => t.categoryId == 'sys_transfer_fee')
+        .toList();
+
+    expect(principal.amount, 5000, reason: 'the deposit is unchanged');
+    expect(fees, hasLength(1),
+        reason: 'the charge added on the edit is recorded, not dropped');
+    expect(fees.first.amount, 40);
+    expect(fees.first.accountId, 'acc_cib');
+    expect(fees.first.feeGroupId, AppProvider.xfeeGroupIdFor(principal.id));
+  });
 }

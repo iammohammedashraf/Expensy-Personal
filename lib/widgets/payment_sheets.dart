@@ -370,7 +370,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46)),
+                      // The same height as the action beside it: 46 next to 56
+                      // left Cancel five points short at top and bottom.
+                      minimumSize: const Size.fromHeight(56)),
                   onPressed: () => Navigator.pop(context),
                   child: Text(l10n.recurring_cancel),
                 ),

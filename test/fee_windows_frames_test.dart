@@ -234,5 +234,43 @@ void main() {
       await captureFrame(tester, 'fee-instalment-$tag',
           onStage: find.byKey(const Key('instalmentFee')));
     });
+
+    testWidgets('the fee on a skipped row turned paid ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = await seed();
+      await tester.pumpWidget(host(
+        app,
+        (ctx) => Center(
+          child: TextButton(
+            onPressed: () => showRecurringHistoryEditSheet(
+              ctx,
+              RecurringHistoryEntry(
+                id: 'h1',
+                recurringId: 'rec_net',
+                action: 'skipped',
+                date: DateTime(2026, 12, 24),
+                amount: 500,
+                currency: 'EGP',
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await settle(tester, steps: 20);
+      // The fee is offered only where the row will post a transaction: a
+      // skipped row turned paid is that case.
+      await tester.tap(find.text(tag == 'ar' ? 'دفع' : 'Pay').first);
+      await settle(tester, steps: 12);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -320));
+      await settle(tester, steps: 10);
+      await captureFrame(tester, 'fee-history-$tag',
+          onStage: find.byKey(const Key('historyFee')));
+    });
   }
 }

@@ -90,11 +90,24 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
     if (_selectedPaymentType != _PaymentType.custom) {
       // The figure only: the hero prints the currency as its badge, and
       // writing the code into the text as well read "5,000.00 EGP EGP".
-      _fixedCtrl.text = formatAmount(
-              _resolvePaymentAmount(statement), widget.cardAccount.currency)
-          .replaceAll(widget.cardAccount.currency, '')
-          .trim();
+      _fixedCtrl.text = _figureOnly(_resolvePaymentAmount(statement));
     }
+  }
+
+  /// The amount without its currency, for a hero that prints the currency as
+  /// its badge.
+  ///
+  /// The strip is checked rather than assumed: if the formatter ever renders a
+  /// symbol instead of the code, a plain replace would do nothing and the
+  /// sheet would print the currency twice again with no test to catch it. A
+  /// result that no longer parses falls back to the plain figure.
+  String _figureOnly(double amount) {
+    final currency = widget.cardAccount.currency;
+    final text = formatAmount(amount, currency);
+    final stripped = text.replaceAll(currency, '').trim();
+    return parseAmountText(stripped) == null
+        ? amount.toStringAsFixed(2)
+        : stripped;
   }
 
   @override
@@ -268,10 +281,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                 _showKeypad = true;
               } else {
                 _showKeypad = false;
-                _fixedCtrl.text = formatAmount(_resolvePaymentAmount(statement),
-                        widget.cardAccount.currency)
-                    .replaceAll(widget.cardAccount.currency, '')
-                    .trim();
+                _fixedCtrl.text = _figureOnly(_resolvePaymentAmount(statement));
               }
             });
           },

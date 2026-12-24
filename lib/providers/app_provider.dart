@@ -7581,19 +7581,31 @@ class AppProvider extends ChangeNotifier {
       {double? feeAmount, String? feeAccountId}) async {
     await _serializeMutation(() async {
       final oldCert = certificates.firstWhereOrNull((item) => item.id == c.id);
+      final principalTx = transactions.firstWhereOrNull((t) =>
+          (t.certificateId == c.id || t.note.contains('[cert:${c.id}]')) &&
+          (t.description.startsWith('Certificate Principal:') ||
+              t.note.contains('Deposit for certificate:')));
+      // Rewriting the deposit deletes its fee row unless the fee is handed back
+      // with the rewrite. The charge is read here rather than trusted to a
+      // caller: this method is both the caller and the writer, and a fee it
+      // dropped itself would be gone from every screen at once.
+      final existingFee = principalTx == null
+          ? null
+          : transactions.firstWhereOrNull(
+              (t) => t.feeGroupId == xfeeGroupIdFor(principalTx.id));
+      final feeChanged = (feeAmount ?? existingFee?.amount ?? 0) !=
+              (existingFee?.amount ?? 0) ||
+          (feeAccountId != null &&
+              existingFee != null &&
+              feeAccountId != existingFee.accountId);
       if (oldCert != null &&
-          (oldCert.amount != c.amount || oldCert.accountId != c.accountId)) {
-        final principalTx = transactions.firstWhereOrNull((t) =>
-            (t.certificateId == c.id || t.note.contains('[cert:${c.id}]')) &&
-            (t.description.startsWith('Certificate Principal:') ||
-                t.note.contains('Deposit for certificate:')));
+          (oldCert.amount != c.amount ||
+              oldCert.accountId != c.accountId ||
+              // A fee-only edit changes neither of those, and without this the
+              // rewrite is skipped and the charge he just typed is dropped
+              // with nothing on screen to say so.
+              feeChanged)) {
         if (principalTx != null) {
-          // Rewriting the deposit deletes its fee row unless the fee is handed
-          // back with the rewrite. The charge is read here rather than trusted
-          // to a caller: this method is both the caller and the writer, and a
-          // fee it dropped itself would be gone from every screen at once.
-          final existingFee = transactions.firstWhereOrNull((t) =>
-              t.feeGroupId == xfeeGroupIdFor(principalTx.id));
           final updatedTx = principalTx.copyWith(
             amount: c.amount,
             accountId: c.accountId,
