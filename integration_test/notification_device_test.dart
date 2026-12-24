@@ -55,6 +55,23 @@ void main() {
     });
     debugPrint('QIRSH_STEP test: notifier.initialize returned');
 
+    // The app asks the system for POST_NOTIFICATIONS from its own launch
+    // check, and that dialog is answered from outside this process: the
+    // harness grants the permission or taps Allow. Asking a second time from
+    // here would sit behind the first request and never come back, so wait for
+    // the answer instead of racing it. This is the hang that cost two runs.
+    var allowed = await notifier.announcer.hasPermission();
+    final permissionDeadline = DateTime.now().add(const Duration(minutes: 2));
+    while (!allowed && DateTime.now().isBefore(permissionDeadline)) {
+      await tester.pump(const Duration(milliseconds: 500));
+      allowed = await notifier.announcer.hasPermission();
+    }
+    debugPrint('QIRSH_STEP test: notifications allowed=$allowed');
+    expect(allowed, isTrue,
+        reason: 'the device reports notifications disabled: the harness grants '
+            'POST_NOTIFICATIONS and answers the system dialog, so a false here '
+            'means the grant did not reach the app');
+
     debugPrint('QIRSH_STEP test: handing the answer to notifier.run');
     final result = await notifier.run(
       answer: UpdateCheck(
@@ -78,7 +95,11 @@ void main() {
     // says so instead of posting, and the harness reads that here.
     expect(result.needsPermission, isFalse,
         reason: 'the harness grants POST_NOTIFICATIONS before this runs');
-    expect(result.posted, isTrue, reason: 'the notice was posted');
+    expect(result.posted, isTrue,
+        reason: 'the notice was posted (posted=${result.posted}, '
+            'needsPermission=${result.needsPermission}, '
+            'alreadyAnnounced=${result.alreadyAnnounced}, '
+            'version=${result.version})');
     // The harness reads the shade after this line and fails the job when the
     // text is not in it.
     debugPrint('QIRSH_NOTICE_POSTED $kSyntheticVersion');
