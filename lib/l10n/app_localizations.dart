@@ -12115,6 +12115,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get whatsNew_kindRemoved;
+
+  /// No description provided for @lock_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Qirsh is locked'**
+  String get lock_title;
+
+  /// No description provided for @lock_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the four digits'**
+  String get lock_subtitle;
+
+  /// No description provided for @lock_wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get lock_wrong;
+
+  /// No description provided for @lock_setTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN'**
+  String get lock_setTitle;
+
+  /// No description provided for @lock_setSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Four digits, asked for every time the app opens'**
+  String get lock_setSubtitle;
+
+  /// No description provided for @lock_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the PIN'**
+  String get lock_confirmTitle;
+
+  /// No description provided for @lock_confirmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the same four digits again'**
+  String get lock_confirmSubtitle;
+
+  /// No description provided for @lock_mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two do not match'**
+  String get lock_mismatch;
+
+  /// No description provided for @settings_appLockChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the PIN'**
+  String get settings_appLockChange;
+
+  /// No description provided for @settings_appLockRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.'**
+  String get settings_appLockRecovery;
+
+  /// No description provided for @settings_textSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get settings_textSizeSmall;
+
+  /// No description provided for @settings_textSizeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settings_textSizeNormal;
+
+  /// No description provided for @settings_textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get settings_textSizeLarge;
+
+  /// No description provided for @settings_periodAsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'As you left it'**
+  String get settings_periodAsLeft;
+
+  /// No description provided for @settings_periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get settings_periodThisMonth;
+
+  /// No description provided for @settings_periodLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get settings_periodLast30;
+
+  /// No description provided for @settings_periodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get settings_periodAll;
 }
 
 class _AppLocalizationsDelegate
