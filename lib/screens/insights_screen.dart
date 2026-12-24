@@ -64,7 +64,7 @@ class InsightsData {
   final double thisExp;
   final double lastExp;
   final double thisInc;
-  final double pctChange;
+  final double? pctChange;
   final double dailyAverage;
   final int daysElapsed;
   final int periodDays;
@@ -212,7 +212,10 @@ InsightsData computeInsights(InsightsPayload p) {
   final thisExp = sum(periodTxs, 'expense') + interestBetween(pFrom, pEndExclusive);
   final lastExp = sum(prevTxs, 'expense') + interestBetween(prevStart, pFrom);
   final thisInc = sum(periodTxs, 'income');
-  final pctChange = lastExp > 0 ? ((thisExp - lastExp) / lastExp * 100) : (thisExp > 0 ? 100.0 : 0.0);
+  // A percentage of nothing is not a number: with an empty previous window
+  // there is no comparison to draw, so the chip says so instead of "100% up".
+  final double? pctChange =
+      lastExp > 0 ? ((thisExp - lastExp) / lastExp * 100) : null;
   final dailyAverage = thisExp / spanDays;
 
   final thisCatMap = byCategory(periodTxs, 'expense');
@@ -1207,13 +1210,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ? app.localizedCategoryName(cat, l10n)
           : l10n.statistics_other;
 
-      final double pct;
+      // Null when the previous window spent nothing in this category: a
+      // percentage of nothing is not a number, so the chip says so.
+      final double? pct;
       final Color trendColor;
       final IconData trendIcon;
       if (prev == 0 && cur > 0) {
-        pct = 100;
-        trendColor = kDangerColor;
-        trendIcon = Icons.arrow_upward_rounded;
+        pct = null;
+        trendColor = cs.onSurface.withValues(alpha: 0.4);
+        trendIcon = Icons.horizontal_rule_rounded;
       } else if (cur == 0 && prev > 0) {
         pct = -100;
         trendColor = kSuccessColor;
@@ -1246,23 +1251,33 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 weight: FontWeight.w700,
               ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            decoration: BoxDecoration(
-              color: trendColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(trendIcon, size: 10, color: trendColor),
-              const SizedBox(width: 2),
-              Text(
-                Numerals.percent(pct.abs(), decimals: 0),
-                style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: trendColor),
+          // Flexible, not a bare child: a chip that says there is nothing to
+          // compare is wider than a percentage, and an unbounded child in a
+          // Row overflows it rather than letting the chip wrap.
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: trendColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
-            ]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(trendIcon, size: 10, color: trendColor),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(
+                    pct == null
+                        ? l10n.compare_nothingToCompare
+                        : Numerals.percent(pct.abs(), decimals: 0),
+                    maxLines: 2,
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: trendColor),
+                  ),
+                ),
+              ]),
+            ),
           ),
         ]),
       );
@@ -1322,13 +1337,41 @@ class _MonthCol extends StatelessWidget {
 // ── class _TrendBadge ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _TrendBadge.
 class _TrendBadge extends StatelessWidget {
-  final double pct;
+  /// The change against the previous window, or null when that window is
+  /// empty and there is nothing to compare against.
+  final double? pct;
   const _TrendBadge({required this.pct});
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
-    final isUp = pct > 0;
-    final isFlat = pct == 0;
+    final change = pct;
+    if (change == null) {
+      final muted =
+          Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
+      return Container(
+        constraints: const BoxConstraints(maxWidth: 96),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: muted.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.horizontal_rule_rounded, size: 14, color: muted),
+          Text(
+            AppLocalizations.of(context)!.compare_nothingToCompare,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+                color: muted),
+          ),
+        ]),
+      );
+    }
+    final isUp = change > 0;
+    final isFlat = change == 0;
     final color = isFlat
         ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)
         : isUp
@@ -1352,7 +1395,7 @@ class _TrendBadge extends StatelessWidget {
           color: color,
         ),
         Text(
-          Numerals.percent(pct.abs(), decimals: 0),
+          Numerals.percent(change.abs(), decimals: 0),
           style: TextStyle(
               fontSize: 11, fontWeight: FontWeight.w800, color: color),
         ),

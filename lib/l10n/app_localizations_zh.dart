@@ -1163,6 +1163,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_noDataYet => '还没有数据';
 
   @override
+  String get compare_nothingToCompare => 'Nothing to compare';
+
+  @override
   String get insights_addSomeTransactions => '添加一些交易以查看见解';
 
   @override

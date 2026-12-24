@@ -1181,6 +1181,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get insights_noDataYet => 'এখনো কোনো তথ্য নেই';
 
   @override
+  String get compare_nothingToCompare => 'Nothing to compare';
+
+  @override
   String get insights_addSomeTransactions =>
       'বিশ্লেষণ দেখতে কিছু লেনদেন যোগ করুন';
 

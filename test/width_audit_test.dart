@@ -19,7 +19,6 @@ import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/screens/analysis_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/card_instalments_screen.dart';
-import 'package:expensy/screens/financial_calendar_screen.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/outlook_screen.dart';
@@ -208,7 +207,6 @@ void main() {
       'gam3ya': const Gam3yaScreen(),
       'instalments': const CardInstalmentsScreen(),
       'outlook': const OutlookScreen(),
-      'calendar': const FinancialCalendarScreen(),
       'settings': _settingsPage(),
       'recurring': const RecurringScreen(),
       'budgets': const BudgetScreen(),

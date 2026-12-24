@@ -1186,6 +1186,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insights_noDataYet => 'Данных пока нет';
 
   @override
+  String get compare_nothingToCompare => 'Nothing to compare';
+
+  @override
   String get insights_addSomeTransactions =>
       'Добавьте несколько транзакций, чтобы увидеть статистику';
 

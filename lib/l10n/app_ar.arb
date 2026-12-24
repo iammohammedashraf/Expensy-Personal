@@ -330,6 +330,7 @@
   "wrapped_replay": "إعادة عرض القصة",
   "insights_other": "أخرى",
   "insights_noDataYet": "لا توجد بيانات بعد",
+  "compare_nothingToCompare": "لا شيء للمقارنة",
   "insights_addSomeTransactions": "أضف بعض المعاملات لرؤية الرؤى",
   "insights_thisMonthVsLastMonth": "هذا الشهر مقابل الشهر الماضي",
   "insights_dailyAverage": "المتوسط اليومي",
