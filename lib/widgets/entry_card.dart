@@ -315,6 +315,8 @@ class EntryTextRow extends StatelessWidget {
           : text.replaceAll('\n', ' '),
       valueColor: empty ? Ember.danger : Ember.text,
       accent: accent,
+      hugValue: true,
+      labelMaxLines: 2,
       onTap: () async {
         final picked = await showEmberTextSheet(
           context,
@@ -365,6 +367,8 @@ class EntryChoiceRow extends StatelessWidget {
       value: empty ? placeholder : value,
       valueColor: empty ? Ember.faint : Ember.text,
       accent: accent,
+      hugValue: true,
+      labelMaxLines: 2,
       onTap: onTap,
       trailing: trailing,
     );

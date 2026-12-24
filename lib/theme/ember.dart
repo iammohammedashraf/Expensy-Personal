@@ -829,6 +829,17 @@ class EmberRow extends StatelessWidget {
   /// Width of the value column, shared by every row so the figures line up.
   static const double valueColumnWidth = 172;
 
+  /// A value that takes only the width its own text needs, up to 45% of the
+  /// row, instead of the fixed column. An entry card's rows use this: there the
+  /// value is a word or a date, and a fixed column cut the label to "Target
+  /// D..." to reserve room a short value never used.
+  final bool hugValue;
+
+  /// How many lines the label may take. One on a ledger row, where a label is
+  /// a word; two on an entry card, where a form's own name for a field is
+  /// longer than the row and cutting it to "Target Date ..." says nothing.
+  final int labelMaxLines;
+
   /// How many lines the value may take. One everywhere: a row is a line of
   /// facts. The transfer category's own name is longer than the column, and
   /// cutting it to "Transfers between a..." says nothing, so that one row is
@@ -847,6 +858,8 @@ class EmberRow extends StatelessWidget {
     this.accent = Ember.accent,
     this.trailing,
     this.valueMaxLines = 1,
+    this.hugValue = false,
+    this.labelMaxLines = 1,
   });
 
   @override
@@ -863,7 +876,8 @@ class EmberRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 15, 14, 15),
-        child: Row(
+        child: LayoutBuilder(builder: (context, rowBox) {
+        return Row(
           children: [
             Icon(icon, size: 20, color: Ember.muted),
             const SizedBox(width: 14),
@@ -871,7 +885,7 @@ class EmberRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: labelMaxLines,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Ember.muted,
@@ -886,7 +900,7 @@ class EmberRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: labelMaxLines,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Ember.muted,
@@ -899,24 +913,24 @@ class EmberRow extends StatelessWidget {
               const SizedBox(width: 10),
               // A fixed value column: every row's value ends on the same edge
               // and every chevron starts on the same edge, in both languages.
-              SizedBox(
-                width: valueColumnWidth,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: valueWidget ??
-                      Text(
-                        value!,
-                        maxLines: valueMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(
-                          color: valueColor ?? (selected ? accent : Ember.text),
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+              // A row that hugs its value takes only what the text needs, so
+              // the label keeps the room.
+              if (hugValue)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: rowBox.maxWidth * 0.45),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _valueText(),
+                  ),
+                )
+              else
+                SizedBox(
+                  width: valueColumnWidth,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _valueText(),
+                  ),
                 ),
-              ),
               const SizedBox(width: 4),
             ],
             trailing ??
@@ -925,11 +939,25 @@ class EmberRow extends StatelessWidget {
                         size: 20, color: Ember.faint)
                     : const SizedBox(width: 20)),
           ],
-        ),
+        );
+        }),
       ),
       ),
     );
   }
+
+  Widget _valueText() => valueWidget ??
+      Text(
+        value ?? '',
+        maxLines: valueMaxLines,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.end,
+        style: TextStyle(
+          color: valueColor ?? (selected ? accent : Ember.text),
+          fontSize: 14.5,
+          fontWeight: FontWeight.w700,
+        ),
+      );
 }
 
 /// A labelled field on the Ember ground: the label above the surface, the

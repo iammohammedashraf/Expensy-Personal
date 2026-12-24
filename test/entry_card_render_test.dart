@@ -86,6 +86,45 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
+
+  // The date row is the one control on this card whose clear button is new, so
+  // it is proven by tapping it rather than by looking at the frame: a date that
+  // cannot be cleared is worse than one that cannot be set.
+  testWidgets('The goal date sets and clears', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await _seed();
+    await tester.pumpWidget(_app(app, const GoalsScreen(), const Locale('en')));
+    await settle(tester);
+    showGlassSheet(tester.element(find.byType(GoalsScreen)),
+        builder: (_) => const SavingsGoalSheet());
+    await settle(tester);
+
+    // Nothing set: no clear button, and the row says what it wants.
+    expect(find.byKey(const Key('goalDateClear')), findsNothing);
+
+    await tester.tap(find.text('Select date'));
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+
+    expect(find.byKey(const Key('goalDateClear')), findsOneWidget,
+        reason: 'a date that is set must be clearable');
+
+    await tester.tap(find.byKey(const Key('goalDateClear')));
+    await settle(tester);
+
+    expect(find.byKey(const Key('goalDateClear')), findsNothing);
+    expect(find.text('Select date'), findsOneWidget,
+        reason: 'clearing puts the row back to asking for a date');
+    // The picker's own route animation has to finish before the tree goes, or
+    // teardown reports an animation still running.
+    await tester.pump(const Duration(milliseconds: 400));
+  });
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final tag = locale.languageCode;
 
