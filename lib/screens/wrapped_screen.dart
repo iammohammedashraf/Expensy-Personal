@@ -380,13 +380,18 @@ class _BigPictureSlide extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.wrapped_howMoneyMoved(monthName),
-            style: TextStyle(
-              fontSize: 14,
-              color: cs.onSurface.withValues(alpha: 0.7),
+          // Body copy, not a headline: it reads from the start edge, which
+          // is the right edge on an Arabic screen, instead of being centred.
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              l10n.wrapped_howMoneyMoved(monthName),
+              style: TextStyle(
+                fontSize: 14,
+                color: cs.onSurface.withValues(alpha: 0.7),
+              ),
+              textAlign: TextAlign.start,
             ),
-            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 36),
           _MetricCard(
@@ -555,14 +560,17 @@ class _TopCategorySlide extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.wrapped_topCategorySub(catName),
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.7),
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              l10n.wrapped_topCategorySub(catName),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface.withValues(alpha: 0.7),
+              ),
+              textAlign: TextAlign.start,
             ),
-            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 36),
           Container(
@@ -665,13 +673,16 @@ class _BiggestSplurgeSlide extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.wrapped_biggestSplurgeSub,
-            style: TextStyle(
-              fontSize: 14,
-              color: cs.onSurface.withValues(alpha: 0.7),
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              l10n.wrapped_biggestSplurgeSub,
+              style: TextStyle(
+                fontSize: 14,
+                color: cs.onSurface.withValues(alpha: 0.7),
+              ),
+              textAlign: TextAlign.start,
             ),
-            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 36),
           if (splurge != null)
@@ -832,15 +843,18 @@ class _HeroHabitSlide extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  l10n.wrapped_heroHabitDesc(Numerals.count(data.zeroSpendDays)),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: cs.onSurface.withValues(alpha: 0.8),
-                    height: 1.4,
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    l10n.wrapped_heroHabitDesc(Numerals.count(data.zeroSpendDays)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: cs.onSurface.withValues(alpha: 0.8),
+                      height: 1.4,
+                    ),
+                    textAlign: TextAlign.start,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),

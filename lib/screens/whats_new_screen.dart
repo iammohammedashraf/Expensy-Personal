@@ -874,10 +874,18 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
                         style: const TextStyle(
                             fontSize: 24, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 12),
-                    Text(st.body,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 15, height: 1.45, color: Colors.white70)),
+                    // The tour's body copy reads from the start edge, which
+                    // is the right edge on an Arabic screen; the title above
+                    // it stays centred.
+                    SizedBox(
+                      width: double.infinity,
+                      child: Text(st.body,
+                          textAlign: TextAlign.start,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              height: 1.45,
+                              color: Colors.white70)),
+                    ),
                     if (st.open != null) ...[
                       const SizedBox(height: 20),
                       OutlinedButton(
