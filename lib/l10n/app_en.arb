@@ -4659,7 +4659,7 @@
   "bank_scanNothingNew": "No new message from these senders.",
   "bank_reviewTitle": "Review",
   "bank_reviewShowDecided": "Show decided messages",
-  "bank_reviewPending": "{count} message(s) waiting for your decision",
+  "bank_reviewPending": "Waiting for your decision: {count}",
   "@bank_reviewPending": {
     "placeholders": {
       "count": {

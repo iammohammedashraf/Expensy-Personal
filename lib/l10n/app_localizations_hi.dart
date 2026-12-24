@@ -7529,7 +7529,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String bank_reviewPending(int count) {
-    return '$count message(s) waiting for your decision';
+    return 'Waiting for your decision: $count';
   }
 
   @override

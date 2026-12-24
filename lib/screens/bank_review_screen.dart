@@ -10,7 +10,7 @@
 // caused it. Accept writes; reject writes nothing and keeps the message as a
 // rejected row so the next scan does not bring it back.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -197,8 +197,15 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
               border: Border.all(
                   color: cs.outlineVariant.withValues(alpha: 0.3)),
             ),
+            // The message keeps its own direction: an English SMS read on an
+            // Arabic screen is still an English sentence, and laying it out
+            // right-to-left moves its full stops to the wrong end.
             child: Text(
               m.body,
+              textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(m.body)
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              textAlign: TextAlign.start,
               style: TextStyle(
                   fontSize: 11.5,
                   height: 1.45,
@@ -262,9 +269,8 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
         borderRadius: BorderRadius.circular(9),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
       ),
-      child: RichText(
-        textDirection: Directionality.of(context),
-        text: TextSpan(
+      child: Text.rich(
+        TextSpan(
           style: TextStyle(
               fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.85)),
           children: [

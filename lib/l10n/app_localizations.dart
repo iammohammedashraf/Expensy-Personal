@@ -12653,7 +12653,7 @@ abstract class AppLocalizations {
   /// No description provided for @bank_reviewPending.
   ///
   /// In en, this message translates to:
-  /// **'{count} message(s) waiting for your decision'**
+  /// **'Waiting for your decision: {count}'**
   String bank_reviewPending(int count);
 
   /// No description provided for @bank_reviewNonePending.
