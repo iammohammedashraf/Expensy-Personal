@@ -5072,7 +5072,7 @@ abstract class AppLocalizations {
   /// No description provided for @presets_presetName.
   ///
   /// In en, this message translates to:
-  /// **'Preset Name (e.g. Morning Coffee)'**
+  /// **'Template name (e.g. Morning coffee)'**
   String get presets_presetName;
 
   /// No description provided for @presets_defaultAmount.
@@ -5354,19 +5354,19 @@ abstract class AppLocalizations {
   /// No description provided for @presets_createPreset.
   ///
   /// In en, this message translates to:
-  /// **'Create Preset'**
+  /// **'Create template'**
   String get presets_createPreset;
 
   /// No description provided for @presets_editQuickPreset.
   ///
   /// In en, this message translates to:
-  /// **'Edit Quick Preset'**
+  /// **'Edit template'**
   String get presets_editQuickPreset;
 
   /// No description provided for @presets_newQuickPreset.
   ///
   /// In en, this message translates to:
-  /// **'New Quick Preset'**
+  /// **'New template'**
   String get presets_newQuickPreset;
 
   /// No description provided for @savings_addContribution.
@@ -5414,7 +5414,7 @@ abstract class AppLocalizations {
   /// No description provided for @presets_quickLog.
   ///
   /// In en, this message translates to:
-  /// **'Quick Log'**
+  /// **'Templates'**
   String get presets_quickLog;
 
   /// No description provided for @accounts_dueOnDay.
@@ -12103,6 +12103,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get whatsNew_kindRemoved;
+
+  /// No description provided for @presets_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get presets_title;
+
+  /// No description provided for @presets_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} templates'**
+  String presets_count(String count);
+
+  /// No description provided for @presets_filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get presets_filterAll;
+
+  /// No description provided for @presets_duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get presets_duplicate;
+
+  /// No description provided for @presets_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this template?'**
+  String get presets_deleteTitle;
+
+  /// No description provided for @presets_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be removed. You can undo this straight after.'**
+  String presets_deleteBody(String title);
+
+  /// No description provided for @presets_emptyWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'A template saves a transaction you make often, so it is one tap instead of a form.'**
+  String get presets_emptyWhat;
+
+  /// No description provided for @presets_seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get presets_seeAll;
+
+  /// No description provided for @common_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get common_delete;
+
+  /// No description provided for @presets_starterCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get presets_starterCoffee;
+
+  /// No description provided for @presets_starterTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get presets_starterTransport;
+
+  /// No description provided for @presets_starterGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get presets_starterGroceries;
+
+  /// No description provided for @presets_starterInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get presets_starterInternet;
+
+  /// No description provided for @presets_amountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get presets_amountFixed;
+
+  /// No description provided for @presets_amountAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask each time'**
+  String get presets_amountAsk;
+
+  /// No description provided for @presets_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get presets_note;
+
+  /// No description provided for @presets_saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get presets_saveAsTemplate;
 }
 
 class _AppLocalizationsDelegate
