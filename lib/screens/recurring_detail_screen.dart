@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/numerals.dart';
 import 'recurring_screen.dart'; // To access openRecurringSheet
+import '../widgets/card_instalments_section.dart'; // the instalment sheet
 
 // ── class RecurringDetailScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for RecurringDetailScreen.
@@ -88,6 +89,22 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
+              // An instalment plan is edited on the sheet it was entered on:
+              // the generic recurring sheet knows nothing about its three
+              // lines, its price or its down payment, and saving from there
+              // would blank them.
+              final card = app.accountById(r.accountId);
+              if (r.recurringType == 'installment' && card != null) {
+                showModalBottomSheet<void>(
+                  sheetAnimationStyle: kSheetMotion,
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) =>
+                      InstalmentPurchaseSheet(card: card, existing: r),
+                );
+                return;
+              }
               openRecurringSheet(context, existing: r);
             },
           ),

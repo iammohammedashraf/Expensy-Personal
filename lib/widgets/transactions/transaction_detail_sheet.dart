@@ -342,8 +342,13 @@ class _TransactionDetailCard extends StatelessWidget {
                           : Icons.check_circle_outline_rounded,
                       accent: isIncome ? Ember.income : Ember.accent,
                       onTap: () async {
+                        // Paying moves the date and settles the entry; the
+                        // charges under it are not part of that, so they are
+                        // handed back untouched rather than deleted and
+                        // rebuilt from the nothing this call has to give.
                         await app.updateTransaction(
-                            t.copyWith(date: DateTime.now(), settled: true), t);
+                            t.copyWith(date: DateTime.now(), settled: true), t,
+                            keepCharges: true);
                         if (context.mounted) Navigator.of(context).pop();
                       },
                     ),

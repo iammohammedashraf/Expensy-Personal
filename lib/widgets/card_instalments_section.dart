@@ -458,7 +458,39 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     _interestText = _plain(plan.interestValue);
     _extraFeeText = _plain(plan.extraFeeAmount);
     _advanceFeeText = _plain(plan.advanceFeeAmount);
+    // The down payment is not a column on the plan: it is the expense posted
+    // with the plan's id in its note. Read back from that row, or a reopened
+    // plan opens with no down payment - and the charges, which are written
+    // inside `if (_down > 0)`, would show, count in the total, and never be
+    // written.
+    final app = context.read<AppProvider>();
+    final down = _downRow(app, plan.id);
+    if (down == null) return;
+    _downCtrl.text = _plain(down.amount);
+    // Which account pays each charge is read back too: the sheet rewrites both
+    // rows on save, so an account it forgot would silently move the charge to
+    // the card.
+    final extra = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(down.id))
+        .firstOrNull;
+    if (extra != null && extra.accountId != widget.card.id) {
+      _extraFeeTarget = 'other';
+      _extraFeeOtherId = extra.accountId;
+    }
+    final advance = app.transactions
+        .where(
+            (t) => t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id))
+        .firstOrNull;
+    if (advance != null && advance.accountId != widget.card.id) {
+      _advanceFeeTarget = 'other';
+      _advanceFeeOtherId = advance.accountId;
+    }
   }
+
+  /// The expense that paid this plan's down payment, if it was entered.
+  AppTransaction? _downRow(AppProvider app, String planId) => app.transactions
+      .where((t) => t.note.contains('[instalment:$planId]'))
+      .firstOrNull;
 
   /// A stored amount as the sheet shows it: no trailing zeros.
   String _plain(double? v) {
@@ -495,6 +527,16 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       parseAmountText(_advanceFeeText.replaceAll(',', '').trim()) ?? 0;
   double get _down =>
       parseAmountText(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
+
+  /// Anything that makes the plan cost more than its instalments: the total
+  /// cost line is about what he pays, so every charge that adds to it counts.
+  /// Keying it on the interest and the down payment alone hid the line on a
+  /// plan whose only extra cost was a fee.
+  bool get _hasCosts =>
+      _interestValue > 0 ||
+      _down > 0 ||
+      _extraFeeValue > 0 ||
+      _advanceFeeValue > 0;
 
   /// Amount actually financed after the down payment, plus interest/fees.
   /// What is repaid across the instalments, from `instalment_math` so the
@@ -635,21 +677,87 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     if (name.isEmpty || _total <= 0 || _months <= 0) return;
     final categoryId = _categoryId ??
         app.autoCategoryFor(source: 'instalment', title: name);
-    final plan = RecurringPayment(
-      id: app.newId(),
+    final currency = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final plan = _plan(name: name, categoryId: categoryId);
+    final feeAccountId =
+        _extraFeeTarget == 'other' ? _extraFeeOtherId : widget.card.id;
+    final advanceFeeAccountId =
+        _advanceFeeTarget == 'other' ? _advanceFeeOtherId : widget.card.id;
+    final reopened = widget.existing;
+
+    if (reopened == null) {
+      await app.addRecurring(plan);
+      if (_down > 0) {
+        await _postDownPayment(app, plan.id, name, categoryId, currency, l10n,
+            feeAccountId, advanceFeeAccountId);
+      }
+    } else {
+      // A reopened plan keeps its id: saving it again updates the plan instead
+      // of adding a second one beside it.
+      await app.updateRecurring(plan);
+      final down = _downRow(app, plan.id);
+      if (_down > 0) {
+        if (down == null) {
+          await _postDownPayment(app, plan.id, name, categoryId, currency,
+              l10n, feeAccountId, advanceFeeAccountId);
+        } else {
+          // The down payment is the row already posted for this plan, so it is
+          // edited rather than posted again. The charges are replaced with what
+          // the sheet holds now: an edit that left the old fee behind is the
+          // drop this round exists to remove, and a cleared fee is one he
+          // removed.
+          await app.updateTransaction(
+            down.copyWith(
+              amount: _down,
+              description: l10n.card_instalmentDownPaymentDesc(name),
+              categoryId: categoryId,
+              currency: currency,
+            ),
+            down,
+            feeAmount: _extraFeeValue,
+            feeAccountId: feeAccountId,
+            advanceFeeAmount: _advanceFeeValue,
+            advanceFeeAccountId: advanceFeeAccountId,
+          );
+        }
+      }
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  /// The plan as the sheet holds it. On a reopened plan the fields this window
+  /// does not ask about - auto-pay and its time, the note, the reminder time,
+  /// how many payments have gone - come back exactly as they were.
+  RecurringPayment _plan({required String name, required String categoryId}) {
+    final base = widget.existing;
+    return RecurringPayment(
+      id: base?.id ?? context.read<AppProvider>().newId(),
       name: name,
       accountId: widget.card.id,
       categoryId: categoryId,
       amount: _monthly,
-      paymentType: 'expense',
-      recurringType: 'installment',
+      paymentType: base?.paymentType ?? 'expense',
+      recurringType: base?.recurringType ?? 'installment',
       freqVal: _every,
       freqUnit: 'months',
       startDate: _effectiveFirst,
-      nextDate: _effectiveFirst,
+      // Moving the first payment moves the schedule; leaving it alone keeps a
+      // plan that has already posted a few months where it is.
+      nextDate: base == null || base.startDate != _effectiveFirst
+          ? _effectiveFirst
+          : base.nextDate,
       endDate: _lastPayment,
-      notes: '',
+      paidPayments: base?.paidPayments ?? 0,
+      notes: base?.notes ?? '',
       reminderEnabled: _reminderEnabled,
+      reminderTime: base?.reminderTime ?? '09:00',
+      earlyReminderEnabled: base?.earlyReminderEnabled ?? false,
+      autoPayEnabled: base?.autoPayEnabled ?? false,
+      autoPayTime: base?.autoPayTime ?? '09:00',
+      toAccountId: base?.toAccountId,
+      toAmount: base?.toAmount,
       // The plan keeps its interest and its charges, so reopening it reads the
       // same lines it was entered on instead of a bare monthly figure.
       interestType:
@@ -659,36 +767,37 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       advanceFeeAmount: _advanceFeeValue > 0 ? _advanceFeeValue : null,
       price: _total > 0 ? _total : null,
     );
-    await app.addRecurring(plan);
+  }
 
-    // Record the down payment immediately as an expense on this card.
-    if (_down > 0) {
-      final currency = widget.card.currency.isEmpty
-          ? app.settings.currency
-          : widget.card.currency;
-      await app.addTransaction(
-        AppTransaction(
-          id: app.newId(),
-          type: 'expense',
-          amount: _down,
-          description: l10n.card_instalmentDownPaymentDesc(name),
-          note: '[instalment:${plan.id}]',
-          accountId: widget.card.id,
-          categoryId: categoryId,
-          date: DateTime.now(),
-          currency: currency,
-        ),
-        // Both charges ride inside the down payment: one transaction, two
-        // lines under it - the extra fee and the advance fees.
-        feeAmount: _extraFeeValue,
-        feeAccountId:
-            _extraFeeTarget == 'other' ? _extraFeeOtherId : widget.card.id,
-        advanceFeeAmount: _advanceFeeValue,
-        advanceFeeAccountId:
-            _advanceFeeTarget == 'other' ? _advanceFeeOtherId : widget.card.id,
-      );
-    }
-    if (mounted) Navigator.pop(context);
+  /// The down payment, posted today on this card, with both charges under it:
+  /// one transaction, two lines - the extra fee and the advance fees.
+  Future<void> _postDownPayment(
+    AppProvider app,
+    String planId,
+    String name,
+    String categoryId,
+    String currency,
+    AppLocalizations l10n,
+    String? feeAccountId,
+    String? advanceFeeAccountId,
+  ) async {
+    await app.addTransaction(
+      AppTransaction(
+        id: app.newId(),
+        type: 'expense',
+        amount: _down,
+        description: l10n.card_instalmentDownPaymentDesc(name),
+        note: '[instalment:$planId]',
+        accountId: widget.card.id,
+        categoryId: categoryId,
+        date: DateTime.now(),
+        currency: currency,
+      ),
+      feeAmount: _extraFeeValue,
+      feeAccountId: feeAccountId,
+      advanceFeeAmount: _advanceFeeValue,
+      advanceFeeAccountId: advanceFeeAccountId,
+    );
   }
 
   @override
@@ -898,7 +1007,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           ),
           const SizedBox(height: 12),
         ],
-        if (_monthly > 0 && (_interestValue > 0 || _down > 0))
+        if (_monthly > 0 && _hasCosts)
           Text(
             // Everything he pays: what leaves today and what is repaid. The
             // advance fees are cash out today, so they belong here too.
@@ -909,8 +1018,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 _financed)),
             style: const TextStyle(fontSize: 12, color: Ember.muted),
           ),
-        if (_monthly > 0 && (_interestValue > 0 || _down > 0))
-          const SizedBox(height: 6),
+        if (_monthly > 0 && _hasCosts) const SizedBox(height: 6),
         Text(
           l10n.card_instalmentHint,
           style: const TextStyle(

@@ -2883,6 +2883,11 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// [keepCharges] hands the charges under the payment back untouched: no
+  /// delete, no rebuild. Paying a future-dated entry moves its date and marks
+  /// it settled and changes nothing about the fees, so a caller doing that must
+  /// not go through the replace path - it would delete both rows, credit the
+  /// money back and rebuild only what it was handed, which is nothing.
   Future<void> updateTransaction(
     AppTransaction updated,
     AppTransaction original, {
@@ -2892,7 +2897,10 @@ class AppProvider extends ChangeNotifier {
     String? feeAccountId,
     double advanceFeeAmount = 0,
     String? advanceFeeAccountId,
+    bool keepCharges = false,
   }) async {
+    assert(!keepCharges || (feeAmount == 0 && advanceFeeAmount == 0),
+        'keepCharges leaves the charge rows alone; it cannot also rebuild them');
     if (feeAmount > 0 && !updated.isTransfer) {
       _assertFeeCurrency(updated, feeAccountId ?? updated.accountId);
     }
@@ -3003,7 +3011,7 @@ class AppProvider extends ChangeNotifier {
       // The charges under an ordinary payment: the extra fee and the advance
       // fees. Both are replaced together, because a rewrite that carries one
       // and drops the other is how a charge disappears without a word.
-      if (!original.isTransfer && !updated.isTransfer) {
+      if (!keepCharges && !original.isTransfer && !updated.isTransfer) {
         final oldFeeTxs = transactions
             .where((tx) =>
                 tx.feeGroupId == xfeeGroupIdFor(original.id) ||
