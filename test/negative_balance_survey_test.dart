@@ -10,7 +10,8 @@
 // before and after. Two are red proofs: a debit card that mirrors a bank
 // account is not a second debt (the liability side used to count it), and a
 // debit card with no bank behind it is a debt of its own (an unconditional
-// skip would lose it).
+// skip would lose it, and the page total skipped it too, so the accounts page
+// and the Worth sheet disagreed about the same two rows).
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -109,8 +110,9 @@ void main() {
         reason: 'the skip is for a mirror, and this card mirrors nothing');
     expect(app.liveNetWorth, closeTo(1500, 0.01),
         reason: '2000 in the bank against 500 owed on the card');
-    expect(app.totalBalance, closeTo(2000, 0.01),
-        reason: 'the page total still skips every debit card, linked or not');
+    expect(app.totalBalance, closeTo(1500, 0.01),
+        reason: 'the page total has to agree with the Worth sheet: it skips a '
+            'mirror, not a debt of its own');
   });
 
   test('a debit card with an empty link is not a mirror either', () async {
@@ -122,6 +124,122 @@ void main() {
 
     expect(app.totalDebtAccounts, closeTo(300, 0.01),
         reason: 'nothing is behind it, so the debt is counted here');
+  });
+
+  test('the two debt rows partition the group total', () async {
+    final app = await base();
+    await app.addAccount(acc('main', 'bank', 2000));
+    await app.addAccount(acc('visa', 'credit', -1000));
+    await app.addAccount(acc('bnpl', 'paylater', -200));
+    await app.addAccount(acc('overdrawn', 'bank', -500));
+    // A linked debit card is a mirror of the bank, not a fourth debt.
+    await app.addAccount(acc('debit', 'debit', -500, linked: 'main'));
+    await app.load();
+
+    expect(app.totalCardDebtAccounts, closeTo(1200, 0.01),
+        reason: 'the credit card and the paylater account');
+    expect(app.totalOverdrawnAccounts, closeTo(500, 0.01),
+        reason: 'the bank account below zero, and only it');
+    expect(app.totalCardDebtAccounts + app.totalOverdrawnAccounts,
+        closeTo(app.totalDebtAccounts, 0.01),
+        reason: 'two rows on the sheet, one group total above them');
+    expect(app.totalDebtAccounts, closeTo(1700, 0.01),
+        reason: 'the linked debit card adds nothing to either row');
+  });
+
+  test('every part of what he owes is in the liabilities total', () async {
+    final app = await base();
+    await app.addAccount(acc('main', 'bank', 5000));
+    await app.addAccount(acc('overdrawn', 'bank', -500));
+    await app.addLoan(Loan(
+        id: 'ln1',
+        name: 'Car',
+        principal: 1200,
+        currency: 'EGP',
+        startDate: DateTime(2025, 1, 1),
+        endDate: DateTime(2026, 1, 1),
+        reminderDay: 10));
+    await app.addLended(LendedMoney(
+        id: 'borrowed1',
+        personId: 'p1',
+        amount: 300,
+        type: 'borrowed',
+        date: DateTime(2025, 6, 1),
+        currency: 'EGP'));
+    await app.addRecurring(RecurringPayment(
+        id: 'r1',
+        name: 'TV',
+        accountId: 'main',
+        categoryId: 'cw_general_misc',
+        amount: 100,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2025, 6, 1),
+        nextDate: DateTime(2025, 6, 1),
+        endDate: DateTime(2025, 9, 1),
+        recurringType: 'installment'));
+    await app.load();
+
+    // Each part non-zero, so dropping one from the total changes the figure
+    // instead of passing silently.
+    expect(app.totalDebtAccounts, closeTo(500, 0.01));
+    expect(app.totalOutstandingLoanDebt, closeTo(1200, 0.01));
+    expect(app.totalBorrowedMoneyValue, closeTo(300, 0.01));
+    expect(app.totalInstalmentCommitments, closeTo(400, 0.01));
+
+    expect(
+        app.totalWealthLiabilities,
+        closeTo(
+            app.totalDebtAccounts +
+                app.totalOutstandingLoanDebt +
+                app.totalBorrowedMoneyValue +
+                app.totalInstalmentCommitments,
+            0.01),
+        reason: 'debt accounts, loan debt, borrowed money, instalments: four '
+            'parts and nothing else');
+  });
+
+  test('card room and card commitments leave out the same accounts', () async {
+    final app = await base();
+    await app.addAccount(Account(
+        id: 'visa',
+        name: 'Visa',
+        type: 'credit',
+        balance: -200,
+        creditLimit: 5000,
+        currency: 'EGP',
+        colorValue: 0xFFE53935));
+    // An account he left out of totals must not lend its room to the header.
+    await app.addAccount(Account(
+        id: 'hidden',
+        name: 'Hidden',
+        type: 'credit',
+        balance: -100,
+        creditLimit: 1000,
+        currency: 'EGP',
+        colorValue: 0xFF8E24AA,
+        excludeFromTotal: true));
+    // The pair carries its own debit skip: a debit card adds no room.
+    await app.addAccount(acc('debit', 'debit', 0, linked: 'visa'));
+    await app.addRecurring(RecurringPayment(
+        id: 'plan1',
+        name: 'Phone',
+        accountId: 'visa',
+        categoryId: 'cw_general_misc',
+        amount: 100,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2025, 6, 1),
+        nextDate: DateTime(2025, 6, 1),
+        endDate: DateTime(2025, 9, 1),
+        recurringType: 'installment'));
+    await app.load();
+
+    expect(app.totalCardsAvailable, closeTo(4800, 0.01),
+        reason: 'the Visa limit less what it owes; the excluded card and the '
+            'debit card add nothing');
+    expect(app.totalCardsCommitted, closeTo(400, 0.01),
+        reason: 'the plan still to be billed on the Visa');
   });
 
   test('the Home accounts card counts an overdrawn account, sign and all',

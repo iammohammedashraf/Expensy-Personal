@@ -2462,6 +2462,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loans_nextInstalment => 'القسط القادم';
 
   @override
+  String loans_termEditStranded(String months) {
+    return 'هذه الأشهر مسدَّدة بالفعل وستقع خارج المدة الجديدة: $months. لم يُحفظ التعديل.';
+  }
+
+  @override
   String get loans_overdue => 'متأخر';
 
   @override

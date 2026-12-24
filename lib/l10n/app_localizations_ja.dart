@@ -2408,6 +2408,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loans_nextInstalment => 'Next instalment';
 
   @override
+  String loans_termEditStranded(String months) {
+    return 'Those months are already settled and would fall outside the new term: $months. Nothing was saved.';
+  }
+
+  @override
   String get loans_overdue => 'Overdue';
 
   @override

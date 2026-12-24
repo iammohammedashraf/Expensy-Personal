@@ -484,7 +484,22 @@ class _LoanSheetState extends State<LoanSheet> {
     if (widget.existing == null) {
       await app.addLoan(loan, alreadyPaid: _alreadyPaid);
     } else {
-      await app.updateLoan(loan);
+      final result = await app.updateLoan(loan);
+      if (!result.applied) {
+        // A term edit that would leave months he has already settled outside
+        // the new schedule is refused, not applied with a warning: those
+        // months would stop answering for anything on the loan. The message
+        // names them, because a refusal he cannot check is worse than none.
+        if (mounted) {
+          final locale = Localizations.localeOf(context).languageCode;
+          final months = result.strandedMonths
+              .map((m) => AppDate('MMM yyyy', locale).format(m))
+              .join(locale == 'ar' ? '، ' : ', ');
+          showAppSnackbar(context,
+              AppLocalizations.of(context)!.loans_termEditStranded(months));
+        }
+        return;
+      }
     }
 
     if (mounted) Navigator.pop(context);

@@ -706,6 +706,7 @@
   "loans_account": "الحساب المرتبط",
   "loans_monthlyPayment": "القسط الشهري",
   "loans_nextInstalment": "القسط القادم",
+  "loans_termEditStranded": "هذه الأشهر مسدَّدة بالفعل وستقع خارج المدة الجديدة: {months}. لم يُحفظ التعديل.",
   "loans_overdue": "متأخر",
   "loans_overdueSince": "متأخر من {date}",
   "loans_seededRow": "مسجّل عند إضافة القرض",

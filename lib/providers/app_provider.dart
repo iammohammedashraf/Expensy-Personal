@@ -1187,7 +1187,12 @@ class AppProvider extends ChangeNotifier {
   double get totalBalance {
     double sum = 0.0;
     for (final a in accounts) {
-      if (a.isDebit) continue;
+      // A debit card that mirrors a bank account is a view of it, so its own
+      // row is skipped here or the page total would count the same money
+      // twice. A debit card with no bank behind it is a debt of its own, and
+      // leaving it out would make this figure disagree with the liability side
+      // of net worth, which counts it. Same test as [_accountsBelowZero].
+      if (a.isDebit && (a.linkedAccountId?.isNotEmpty ?? false)) continue;
       if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
       sum += convertToMain(a.balance, a.currency);
     }
@@ -6813,7 +6818,49 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> updateLoan(Loan l) async {
+  /// The settled months a term edit would strand, oldest first.
+  ///
+  /// A payment records the month it settled, not the index it sat at, so the
+  /// row keeps its meaning when the schedule changes. That cuts both ways: a
+  /// shorter term, a later start or a different reminder day can put a month
+  /// he has already paid outside the schedule the loan would have after the
+  /// edit, and nothing on the loan would answer for it any more. Those months
+  /// are returned here, so the edit can be refused and the refusal can name
+  /// them instead of applying it and leaving them orphaned.
+  List<DateTime> loanTermEditStrandedMonths(Loan updated) {
+    if (!loans.any((l) => l.id == updated.id)) return const [];
+    final kept = <String>{
+      for (var i = 0; i < updated.durationMonths; i++)
+        scheduleMonthKey(loanScheduleMonth(updated, i)),
+    };
+    final stranded = <String, DateTime>{};
+    for (final p in loanPayments) {
+      if (p.loanId != updated.id) continue;
+      final at = p.settledMonth;
+      if (at == null || kept.contains(at)) continue;
+      final month = monthFromKey(at);
+      if (month == null) continue;
+      stranded[at] = month;
+    }
+    final out = stranded.values.toList()
+      ..sort((a, b) => a.compareTo(b));
+    return out;
+  }
+
+  /// The month a schedule key names, or null when the key is not one.
+  static DateTime? monthFromKey(String key) {
+    final parts = key.split('-');
+    if (parts.length != 2) return null;
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    if (year == null || month == null || month < 1 || month > 12) return null;
+    return DateTime(year, month);
+  }
+
+  Future<LoanTermEditResult> updateLoan(Loan l) async {
+    final stranded = loanTermEditStrandedMonths(l);
+    if (stranded.isNotEmpty) return LoanTermEditResult.refused(stranded);
+
     await _serializeMutation(() async {
       await _loanNotif.cancelReminder(l.id);
       final oldL = loans.firstWhere((x) => x.id == l.id);
@@ -6836,6 +6883,7 @@ class AppProvider extends ChangeNotifier {
       recordNetWorthSnapshot();
       if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
     });
+    return const LoanTermEditResult.applied();
   }
 
   Future<void> deleteLoan(String id) async {
@@ -9627,4 +9675,18 @@ enum BankDecision {
   /// The message names a card this app does not hold. Nothing was written and
   /// the message stays pending, so adding the card and accepting again works.
   needsAccount,
+}
+
+/// What a loan edit did: it was saved, or it was refused because it would
+/// strand months he has already settled. A refusal carries those months so the
+/// screen can name them rather than saying only that something went wrong.
+class LoanTermEditResult {
+  final bool applied;
+  final List<DateTime> strandedMonths;
+
+  const LoanTermEditResult.applied()
+      : applied = true,
+        strandedMonths = const [];
+
+  const LoanTermEditResult.refused(this.strandedMonths) : applied = false;
 }
