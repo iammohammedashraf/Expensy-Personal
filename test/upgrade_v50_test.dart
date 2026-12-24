@@ -35,7 +35,7 @@ void main() {
       if (dbFile.existsSync()) dbFile.deleteSync();
     });
 
-    for (final from in [48, 49]) {
+    for (final from in [48, 49, 50]) {
       test('a $from database upgrades: settled lend gains its payment, and the '
           'loan-payment column arrives', () async {
       var db = AppDatabase(NativeDatabase(dbFile));

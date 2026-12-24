@@ -232,10 +232,12 @@ class AppDatabase extends _$AppDatabase {
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           }
-          if (from < 50) {
+          if (from < 51) {
             // Which instalment a payment settled, so a payment made in one
             // month for another month's instalment stops marking the wrong
-            // month paid. 49 is the bank reader's schema.
+            // month paid. 49 is the bank reader's schema and 50 is the number
+            // this branch would have taken if the reader had landed second;
+            // both are below this block so neither can skip it.
             final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
             if (cols.isNotEmpty &&
                 !cols.any((c) => c.data['name'] == 'settled_month')) {
