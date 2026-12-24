@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+prune:
+  en: Prune
+  ar: تشذيب
+  opened: 1.22.7.2.149
 graft:
   en: Graft
   ar: تطعيم
@@ -234,8 +238,17 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 plumb: 1.22.7.0.147
 graft: 1.22.7.1.148
+prune: 1.22.7.2.149
 -->
 
+
+## [1.22.7.2.149] - 2026-12-24 · prune
+
+### Removed
+- **Two screens that had no door left.** Net Worth and Financial Calendar are gone, with their own widget tests. Insights and Outlook stay on purpose: Insights is the Trends sheet, and Outlook holds the what-if simulation.
+
+### Fixed
+- **The chip stops inventing a rise.** Against a previous window that spent nothing, the change chip read 100% up. The comparison badge on the Worth band and the six category trend chips in Trends now say there is nothing to compare instead of putting a percentage on an empty base.
 
 ## [1.22.7.1.148] - 2026-12-24 · graft
 
@@ -1256,6 +1269,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.7.2.149] - 2026-12-24 · prune
+
+### محذوف
+- **شاشتين مابقاش ليهم باب.** صافي الثروة والتقويم المالي اتشالوا، ومعاهم اختباراتهم. إنسايتس والتوقعات فضلوا عمدًا: الأولى هي شيت الترندز، والتانية فيها محاكاة الافتراضات.
+
+### مصلح
+- **الشيب بطل يخترع صعود.** قصاد فترة سابقة مصروفها صفر، شيب التغيير كان بيقرا ١٠٠٪ فوق. بادج المقارنة على شريط القيمة وشرائح الترند الستة بقوا يقولوا "لا شيء للمقارنة" بدل ما يحطوا نسبة على أساس فاضي.
 
 ## [1.22.7.1.148] - 2026-12-24 · graft
 

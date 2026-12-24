@@ -1169,6 +1169,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_noDataYet => 'まだデータがありません';
 
   @override
+  String get compare_nothingToCompare => 'Nothing to compare';
+
+  @override
   String get insights_addSomeTransactions => 'いくつかのトランザクションを追加して洞察を確認します';
 
   @override

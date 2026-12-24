@@ -19,7 +19,6 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/analysis_screen.dart';
 import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
-import 'package:expensy/screens/net_worth_screen.dart';
 import 'package:expensy/utils/app_version.dart';
 
 import 'support/capture.dart';
@@ -278,13 +277,5 @@ void main() {
     await _settle(tester);
     await captureFrame(tester, 'more-hub-analytics');
 
-    // Net Worth, with the add-asset entry: the app bar action at the top, then
-    // the labelled button in the quick-nav row.
-    await tester.pumpWidget(_app(app, const NetWorthScreen()));
-    await _settle(tester);
-    await captureFrame(tester, 'net-worth-with-add-asset');
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await _settle(tester);
-    await captureFrame(tester, 'net-worth-add-asset-button');
   });
 }

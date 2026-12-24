@@ -691,6 +691,7 @@
   "wrapped_replay": "Replay Story",
   "insights_other": "Other",
   "insights_noDataYet": "No data yet",
+  "compare_nothingToCompare": "Nothing to compare",
   "insights_addSomeTransactions": "Add some transactions to see insights",
   "insights_thisMonthVsLastMonth": "This Month vs Last Month",
   "insights_dailyAverage": "Daily Average",

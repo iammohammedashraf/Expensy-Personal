@@ -592,11 +592,16 @@ class _PastBand extends StatelessWidget {
     }
 
     final change = d.pctChange;
-    final changeText = change == 0
-        ? ''
-        : (change > 0 ? '▲ ' : '▼ ') +
-            Numerals.digits(change.abs().toStringAsFixed(0)) +
-            '%';
+    // A percentage of nothing is not a number: when the window before this one
+    // spent nothing there is no comparison to draw, so the row says that
+    // instead of claiming this period is "100% up" on an empty base.
+    final changeText = change == null
+        ? l10n.compare_nothingToCompare
+        : change == 0
+            ? ''
+            : (change > 0 ? '▲ ' : '▼ ') +
+                Numerals.digits(change.abs().toStringAsFixed(0)) +
+                '%';
 
     return Column(
       children: [
@@ -789,7 +794,13 @@ class _Row extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: Ember.text),
           ),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          // The trailing words have to be able to wrap: "nothing to compare"
+          // is longer than a percentage, and an unbounded child in a Row
+          // overflows the row instead of shrinking the label beside it.
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            Flexible(child: trailing!),
+          ],
           if (onTap != null) ...[
             const SizedBox(width: 4),
             const Icon(Icons.chevron_right_rounded,

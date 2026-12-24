@@ -1,13 +1,9 @@
 // test/net_worth_test.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/net_worth_screen.dart';
-import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -159,46 +155,6 @@ void main() {
       // Net Worth check:
       // 23900 - 3100 = 20800
       expect(app.liveNetWorth, 20800.0);
-    });
-  });
-
-  group('NetWorthScreen Widget Test', () {
-    testWidgets('renders NetWorthScreen hero card, trend, and breakdown cards', (tester) async {
-      tester.view.physicalSize = const Size(800, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-
-      final app = AppProvider();
-      app.accounts = [
-        Account(id: 'a1', name: 'Checking', type: 'bank', balance: 12000, colorValue: 0xFF000000, currency: 'USD'),
-      ];
-      app.assets = [
-        AssetItem(id: 'ast1', name: 'Artwork', value: 3000, currency: 'USD', createdAt: DateTime.now()),
-      ];
-      app.loans = [];
-      app.lended = [];
-
-      await tester.pumpWidget(
-        ChangeNotifierProvider<AppProvider>.value(
-          value: app,
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: NetWorthScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Check for title and hero text
-      expect(find.text('Net Worth'), findsWidgets);
-      expect(find.text('CURRENT NET WORTH'), findsOneWidget);
-      expect(find.textContaining('15,000'), findsWidgets);
-      expect(find.text('Debt-free'), findsOneWidget);
-      expect(find.text('Assets Breakdown'), findsOneWidget);
-      expect(find.text('Liabilities Breakdown'), findsOneWidget);
-      expect(find.text('Cash & Bank Accounts'), findsOneWidget);
     });
   });
 }
