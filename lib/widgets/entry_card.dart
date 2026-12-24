@@ -358,6 +358,10 @@ class EntryChoiceRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
+  /// How many lines the value may take. Two by default: a choice's name is
+  /// often longer than a figure, and "None (Top-Level ..." says nothing.
+  final int valueMaxLines;
+
   const EntryChoiceRow({
     super.key,
     required this.icon,
@@ -367,6 +371,7 @@ class EntryChoiceRow extends StatelessWidget {
     this.accent = Ember.accent,
     this.onTap,
     this.trailing,
+    this.valueMaxLines = 2,
   });
 
   @override
@@ -380,6 +385,7 @@ class EntryChoiceRow extends StatelessWidget {
       accent: accent,
       hugValue: true,
       labelMaxLines: 2,
+      valueMaxLines: valueMaxLines,
       onTap: onTap,
       trailing: trailing,
     );
