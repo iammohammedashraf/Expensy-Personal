@@ -5391,8 +5391,8 @@ class AppProvider extends ChangeNotifier {
   /// the loan starts, one more for every month after. This is the position a
   /// payment settles, and the index the amount is read at.
   int loanInstalmentIndexFor(Loan loan, DateTime month) {
-    final months = (month.year - loan.startDate.year) * 12 +
-        (month.month - loan.startDate.month);
+    final first = loan.firstInstalmentMonth;
+    final months = (month.year - first.year) * 12 + (month.month - first.month);
     return months.clamp(0, loan.durationMonths - 1);
   }
 
@@ -5411,7 +5411,7 @@ class AppProvider extends ChangeNotifier {
 
   /// The month of the instalment at [index] in [loan]'s schedule.
   DateTime loanScheduleMonth(Loan loan, int index) =>
-      DateTime(loan.startDate.year, loan.startDate.month + index);
+      DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month + index);
 
   List<LoanPayment> _loanRowsForMonth(Loan loan, DateTime month) {
     final start = DateTime(month.year, month.month, 1);
@@ -5464,14 +5464,19 @@ class AppProvider extends ChangeNotifier {
     final day = DateTime(now.year, now.month, now.day);
     if (loan.isSettled) return null;
     var month = DateTime(now.year, now.month);
-    final start = DateTime(loan.startDate.year, loan.startDate.month);
+    final start = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
     if (month.isBefore(start)) month = start;
-    final end = DateTime(loan.endDate.year, loan.endDate.month);
+    final end = loan.lastInstalmentMonth;
     var guard = 0;
     while (!month.isAfter(end) && guard++ < 240) {
       final due = loanInstalmentDay(loan, month);
       if (!due.isBefore(day) && !loanMonthSettled(loan, month)) return due;
       month = DateTime(month.year, month.month + 1);
+    }
+    final carry = loanCarryOverMonth(loan);
+    if (carry != null) {
+      final due = loanInstalmentDay(loan, carry);
+      if (!due.isBefore(day)) return due;
     }
     return null;
   }
@@ -5482,6 +5487,45 @@ class AppProvider extends ChangeNotifier {
   double loanInstalmentAmount(Loan loan, DateTime month) =>
       loan.paymentForMonth(loanInstalmentIndexFor(loan, month));
 
+  /// The month a balance that outlived its schedule is asked for, or null.
+  ///
+  /// A loan whose every scheduled month is answered but which still owes money
+  /// has nothing left in its own term. Rather than moving the loan's end date -
+  /// which would re-divide the principal and change every instalment after it -
+  /// the remaining balance falls due in the month after the term, at the
+  /// loan's own day. That keeps (positive remaining, nothing asking) from
+  /// existing without rewriting the loan.
+  DateTime? loanCarryOverMonth(Loan loan) {
+    if (loan.isSettled) return null;
+    if (loanRemaining(loan) <= 0.005) return null;
+    var month = loan.firstInstalmentMonth;
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      if (!loanMonthSettled(loan, month)) return null;
+      month = DateTime(month.year, month.month + 1);
+    }
+    return DateTime(end.year, end.month + 1, 1);
+  }
+
+  /// THE "NEXT" RULE
+  ///
+  /// "Next" means the first unsettled month that is not already counted as
+  /// overdue. Two figures on a loans screen both reading "next" while one of
+  /// them is late is the contradiction this rule exists to prevent: the card
+  /// names one instalment and one date, and both come from here.
+  ///
+  ///   - [loanNextDue] is the next date from today: a month whose day has
+  ///     passed is behind him, not next, so it is skipped.
+  ///   - [loanEarliestUnsettledDay] is the same walk from the loan's first
+  ///     month, so it can return a date in the past. The card uses it while
+  ///     anything is overdue, which is what stops a forward date being printed
+  ///     above a late amount.
+  ///   - [loanNextInstalmentAmount] is the amount of the first unsettled
+  ///     month, so it always describes the same instalment as the date beside
+  ///     it. [totalMonthlyLoanObligation] uses the same figure for this month,
+  ///     so the two tiles cannot count one instalment twice.
+  ///
   /// The instalment he is asked for next, from the schedule rather than from
   /// an even split of the total. One figure for the loan card, the detail
   /// screen and the payment sheet.
@@ -5493,6 +5537,8 @@ class AppProvider extends ChangeNotifier {
         return loanInstalmentAmount(loan, month);
       }
     }
+    // Every month answered and money still owed: the carry-over is the rest.
+    if (loanCarryOverMonth(loan) != null) return loanRemaining(loan);
     return 0;
   }
 
@@ -5509,8 +5555,8 @@ class AppProvider extends ChangeNotifier {
     final out = <({Loan loan, DateTime month, double amount})>[];
     for (final l in loans) {
       if (l.isSettled) continue;
-      var month = DateTime(l.startDate.year, l.startDate.month);
-      final end = DateTime(l.endDate.year, l.endDate.month);
+      var month = DateTime(l.firstInstalmentMonth.year, l.firstInstalmentMonth.month);
+      final end = l.lastInstalmentMonth;
       var guard = 0;
       while (!month.isAfter(end) && guard++ < 240) {
         final due = loanInstalmentDay(l, month);
@@ -5522,8 +5568,29 @@ class AppProvider extends ChangeNotifier {
         }
         month = DateTime(month.year, month.month + 1);
       }
+      final carry = loanCarryOverMonth(l);
+      if (carry != null) {
+        final due = loanInstalmentDay(l, carry);
+        if (due.isBefore(day)) {
+          out.add((loan: l, month: carry, amount: loanRemaining(l)));
+        }
+      }
     }
     return out;
+  }
+
+  /// The position in the schedule of the first unsettled month, so a payment
+  /// made out of order still lands on the instalment the screen named.
+  int? loanNextInstalmentIndex(Loan loan) {
+    if (loan.isSettled) return null;
+    var month = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      if (!loanMonthSettled(loan, month)) return loanInstalmentIndexFor(loan, month);
+      month = DateTime(month.year, month.month + 1);
+    }
+    return null;
   }
 
   /// The date of the earliest instalment still unsettled, even when it is in
@@ -5532,14 +5599,15 @@ class AppProvider extends ChangeNotifier {
   /// different questions.
   DateTime? loanEarliestUnsettledDay(Loan loan) {
     if (loan.isSettled) return null;
-    var month = DateTime(loan.startDate.year, loan.startDate.month);
-    final end = DateTime(loan.endDate.year, loan.endDate.month);
+    var month = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
+    final end = loan.lastInstalmentMonth;
     var guard = 0;
     while (!month.isAfter(end) && guard++ < 240) {
       if (!loanMonthSettled(loan, month)) return loanInstalmentDay(loan, month);
       month = DateTime(month.year, month.month + 1);
     }
-    return null;
+    final carry = loanCarryOverMonth(loan);
+    return carry == null ? null : loanInstalmentDay(loan, carry);
   }
 
   /// The day of the first instalment he missed, for a card that has to say
@@ -6950,13 +7018,6 @@ class AppProvider extends ChangeNotifier {
         await DBHelper.updateLoan(now.copyWith(isSettled: true));
         loans = await DBHelper.getLoans();
         await _loanNotif.cancelReminder(l.id);
-      } else if (!now.isSettled &&
-          loanPayments.where((p) => p.loanId == l.id).length >=
-              now.durationMonths) {
-        await DBHelper.updateLoan(now.copyWith(
-            endDate: DateTime(now.endDate.year, now.endDate.month + 1,
-                now.endDate.day)));
-        loans = await DBHelper.getLoans();
       }
       notifyListeners();
       recordNetWorthSnapshot();

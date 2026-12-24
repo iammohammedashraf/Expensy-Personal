@@ -239,8 +239,11 @@ List<DateTime> loanOccurrences(Loan l, DateTime from, DateTime to) {
     final due = _clampDay(cursor, day);
     if (!due.isBefore(from) &&
         due.isBefore(to) &&
-        !due.isBefore(monthStartOf(l.startDate)) &&
-        !due.isAfter(monthStartOf(l.endDate))) {
+        // Compared as months, not as dates: the last instalment's day is
+        // later in its month than the month's first day, and comparing the
+        // two dropped the last instalment of every term.
+        !monthStartOf(due).isBefore(l.firstInstalmentMonth) &&
+        !monthStartOf(due).isAfter(l.lastInstalmentMonth)) {
       out.add(due);
     }
     cursor = addMonths(cursor, 1);

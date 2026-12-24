@@ -1789,6 +1789,30 @@ class Loan {
     return d;
   }
 
+  /// The first month this loan can bill: its start month, unless the reminder
+  /// day has already gone by when the loan began, in which case the first
+  /// instalment is the following month. A loan entered on the 24th with the
+  /// default day of 1 cannot have been due on the 1st, so it must not greet
+  /// him as already behind.
+  DateTime get firstInstalmentMonth {
+    final lastDay = DateTime(startDate.year, startDate.month + 1, 0).day;
+    final day = reminderDay.clamp(1, lastDay);
+    final firstDue = DateTime(startDate.year, startDate.month, day);
+    final began = DateTime(startDate.year, startDate.month, startDate.day);
+    if (firstDue.isBefore(began)) {
+      return DateTime(startDate.year, startDate.month + 1, 1);
+    }
+    return DateTime(startDate.year, startDate.month, 1);
+  }
+
+  /// The last month the schedule bills. It moves with [firstInstalmentMonth]:
+  /// a schedule that starts a month late also ends a month late, so the term
+  /// still holds the same number of instalments.
+  DateTime get lastInstalmentMonth => DateTime(
+      firstInstalmentMonth.year,
+      firstInstalmentMonth.month + durationMonths - 1,
+      1);
+
   /// Whole months between start and end, minimum 1, so a same-month
   /// loan never divides by zero.
   int get durationMonths {

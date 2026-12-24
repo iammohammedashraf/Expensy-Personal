@@ -175,12 +175,14 @@ void main() {
 
       expect(app.loansDueOnDay(DateTime(2026, 1, 31)).length, 1);
 
+      // The instalment is 1,200 over eleven months, so it takes the whole
+      // 109.09 to close the month: a part payment leaves the shortfall owed.
       app.loanPayments = [
         LoanPayment(
           id: 'p1',
           loanId: 'l1',
           date: DateTime(2026, 1, 31),
-          amount: 100,
+          amount: app.loanInstalmentAmount(app.loans.first, DateTime(2026, 1, 1)),
           currency: 'EGP',
         ),
       ];

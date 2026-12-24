@@ -359,6 +359,76 @@ void main() {
     });
   });
 
+
+
+  group('item 13b - the term holds exactly its own instalments', () {
+    test('a twelve-month loan bills twelve times and never a thirteenth',
+        () async {
+      final l = await addLoan(principal: 1200, months: 12);
+      expect(l.durationMonths, 12);
+      expect(l.firstInstalmentMonth, DateTime(2026, 1, 1));
+      expect(l.lastInstalmentMonth, DateTime(2026, 12, 1));
+
+      var billed = 0;
+      for (var i = 0; i < 14; i++) {
+        final items =
+            loanItemsFor(DateTime(2026, 1, 1), DateTime(2026, 1 + i, 1));
+        billed += items.length;
+      }
+      expect(billed, 12,
+          reason: 'twelve months means twelve instalments, not thirteen');
+
+      // The last one is billable on its own due day, not dropped because its
+      // day is later in the month than the month's first day.
+      final dec = loanItemsFor(DateTime(2026, 1, 1), DateTime(2026, 12, 1));
+      expect(dec.single.date, DateTime(2026, 12, 10));
+      expect(dec.single.amount, closeTo(100, 0.01));
+      expect(loanItemsFor(DateTime(2026, 1, 1), DateTime(2027, 1, 1)), isEmpty,
+          reason: 'the thirteenth month does not exist');
+    });
+  });
+
+  group('item 13 - an instalment cannot fall due before the loan existed', () {
+    test('13a: a loan added today with the default day is not behind', () async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final l = await addLoan(day: 1, start: today);
+      expect(l.firstInstalmentMonth.isAfter(DateTime(today.year, today.month)),
+          isTrue,
+          reason: 'the 1st of this month was before the loan existed');
+      expect(app.overdueLoanInstalments(today: today), isEmpty,
+          reason: 'a loan saved today must not greet him as behind');
+    });
+
+    test('13b: a due day still to come this month is due this month', () async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final day = today.day + 1 > 28 ? 28 : today.day + 1;
+      final l = await addLoan(day: day, start: today);
+      expect(l.firstInstalmentMonth, DateTime(today.year, today.month, 1));
+      expect(app.overdueLoanInstalments(today: today), isEmpty);
+    });
+
+    test('13c: a loan that began months ago is behind by the right months',
+        () async {
+      // Started 15 March with a due day of 1: March's own 1st had gone by, so
+      // the schedule starts in April. Read on 15 June, April's 1st, May's and
+      // June's have all passed - three, and never March's.
+      final l = await addLoan(day: 1, start: DateTime(2026, 3, 1));
+      expect(l.firstInstalmentMonth, DateTime(2026, 3, 1));
+      final started = await addLoan(day: 1, start: DateTime(2026, 3, 15));
+      expect(started.firstInstalmentMonth, DateTime(2026, 4, 1));
+      expect(
+          app
+              .overdueLoanInstalments(today: DateTime(2026, 6, 15))
+              .where((o) => o.loan.id == started.id)
+              .length,
+          3,
+          reason: 'April, May and June; March was before the loan existed');
+      expect(l.firstInstalmentMonth, DateTime(2026, 3, 1));
+    });
+  });
+
   group('item 4b - an overdue instalment is reserved in the plan', () {
     test('4a: the plan carries a line dated today for what is late', () async {
       final l = await addLoan();
@@ -495,8 +565,32 @@ void main() {
       expect(after.isSettled, isFalse,
           reason: 'settling here would delete the 100 he still owes');
       expect(app.loanRemaining(after), closeTo(100, 0.01));
-      expect(app.loansDueOnDay(DateTime(2026, 5, 10)).length, 1,
-          reason: 'the last skip moved the date on rather than stranding the 100');
+      expect(app.loanCarryOverMonth(after), isNotNull,
+          reason: 'the 100 still has a month that asks for it');
+    });
+
+
+    test('11c: the last skip moves the term, and the card reads the moved term',
+        () async {
+      final l = await addLoan(principal: 400, months: 4);
+      expect(liveLoan(l.id).endDate, DateTime(2026, 5, 1));
+      await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
+      await app.payLoanInstallment(liveLoan(l.id),
+          amount: 100, date: DateTime(2026, 2, 10));
+      await app.payLoanInstallment(liveLoan(l.id),
+          amount: 100, date: DateTime(2026, 3, 10));
+      await app.skipLoanInstallment(liveLoan(l.id), date: DateTime(2026, 4, 10));
+
+      final after = liveLoan(l.id);
+      // The term is not rewritten: re-dividing the principal would change every
+      // instalment after it. The 100 falls due in the month after the term.
+      expect(after.endDate, DateTime(2026, 5, 1));
+      expect(after.durationMonths, 4);
+      expect(app.loanCarryOverMonth(after), DateTime(2026, 5, 1));
+      expect(app.loanEarliestUnsettledDay(after), DateTime(2026, 5, 10));
+      expect(app.loanNextInstalmentAmount(after), closeTo(100, 0.01));
+      expect(app.loanOverdueAmount(after), greaterThan(0),
+          reason: 'the carry-over is late once its day has passed');
     });
 
     test('11b: skipping an early instalment leaves the rest still asking',

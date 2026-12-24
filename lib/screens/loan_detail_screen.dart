@@ -564,12 +564,14 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
       return;
     }
     final app = context.read<AppProvider>();
-    final paidCount = app.loanPayments
-        .where((p) => p.loanId == widget.loan.id)
-        .length;
+    // The instalment the loan is actually asking for next, which is what the
+    // card prints and what the forecast reserves. Counting the rows and
+    // indexing the schedule read the same number only while every month is
+    // answered in order; one gap and the sheet pre-filled a different
+    // instalment from the one the card named.
+    final next = app.loanNextInstalmentAmount(widget.loan);
     final months = widget.loan.durationMonths;
-    _amount = widget.loan
-        .paymentForMonth(paidCount >= months ? months - 1 : paidCount);
+    _amount = next > 0 ? next : widget.loan.paymentForMonth(months - 1);
     _due = _amount;
     _accountId = widget.loan.accountId;
     _date = DateTime.now();
@@ -692,6 +694,9 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
           noTransaction: _noTx,
           notes: _notes,
           date: _date,
+          // The instalment the sheet named, so a payment made out of order
+          // settles the month it was shown for.
+          instalmentIndex: app.loanNextInstalmentIndex(widget.loan),
         );
       } on LoanOverpaymentException catch (err) {
         messenger.showSnackBar(SnackBar(content: Text(err.message)));
