@@ -248,6 +248,18 @@ void main() {
     );
     await app.addTransaction(t);
 
+    // The row first, from this same app and this same transaction: the pair
+    // has to be one entry wearing one name, or the two frames prove nothing
+    // about the rule they are taken for.
+    await tester.pumpWidget(
+        _host(app, const TransactionsScreen(), lang: lang));
+    await settle(tester, steps: 10);
+    final rowTitle = find.text(app.categoryDisplayName(food));
+    expect(rowTitle, findsWidgets,
+        reason: 'the ledger row is called by the same name as the card');
+    await captureFrame(tester, 'row-title-$lang',
+        onStage: rowTitle.first);
+
     await tester.pumpWidget(_host(
       app,
       lang: lang,
