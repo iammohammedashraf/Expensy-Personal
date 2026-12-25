@@ -233,6 +233,11 @@ jobs:
               except Exception as error:
                   print("Could not read the log of run %s: %s" % (run_id, error))
                   return None, None
+              # The action answers a push with "Skipping action: synchronize" and exits zero.
+              # Its step then reports success and this gate used to call that a review. A run
+              # that said it skipped is not evidence, whatever its step and run concluded.
+              if re.search(r"Skipping action: \w+", text):
+                  return -1, 0
               failed = len(re.findall(r"Failed to review chunk \d+", text))
               clipped = len(re.findall(r"Clipped large patch for file:", text))
               return failed, clipped
@@ -268,6 +273,9 @@ jobs:
                   state, target = "COVERAGE-UNKNOWN", "failure"
                   detail = ("the review's run log could not be read, so what it covered is "
                             "unknown")
+              elif failed_chunks < 0:
+                  state, target = "NOT-RUN", "failure"
+                  detail = "the reviewer skipped this head and read nothing" 
               elif failed_chunks or clipped_files:
                   state, target = "PARTIAL-REVIEW", "failure"
                   detail = ("the review did not read the whole diff: %d chunk(s) failed, "
