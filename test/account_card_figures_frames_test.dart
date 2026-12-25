@@ -1,0 +1,97 @@
+// The figures under the account's answer, framed in both languages: the line
+// they sit on is the surface he pointed at, and a frame is the only proof that
+// they still read as one line and that the Arabic carries its own words.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/account_detail_screen.dart';
+
+import 'support/capture.dart';
+import 'support/test_theme.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  AppProvider seed() {
+    final app = AppProvider();
+    app.accounts = [
+      Account(
+        id: 'a1',
+        name: 'CIB',
+        type: 'bank',
+        balance: 1450,
+        currency: 'EGP',
+        colorValue: 0xFF1565C0,
+      ),
+    ];
+    app.transactions = [
+      AppTransaction(
+        id: 't1',
+        type: 'income',
+        amount: 2000,
+        description: 'Salary',
+        accountId: 'a1',
+        categoryId: 'salary',
+        date: DateTime(2026, 12, 20),
+      ),
+      AppTransaction(
+        id: 't2',
+        type: 'expense',
+        amount: 300,
+        description: 'Groceries',
+        accountId: 'a1',
+        categoryId: 'food',
+        date: DateTime(2026, 12, 19),
+      ),
+      AppTransaction(
+        id: 't3',
+        type: 'expense',
+        amount: 500,
+        description: 'Transfer out',
+        accountId: 'a1',
+        categoryId: 'sys_transfer',
+        date: DateTime(2026, 12, 18),
+        transferGroupId: 'grp1',
+      ),
+    ];
+    return app;
+  }
+
+  for (final entry in const [('en', Locale('en')), ('ar', Locale('ar'))]) {
+    final tag = entry.$1;
+    final locale = entry.$2;
+
+    testWidgets('the account card figures in one frame ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2000);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = seed();
+      addTearDown(app.dispose);
+      await tester.pumpWidget(RepaintBoundary(
+        key: shotKey,
+        child: ChangeNotifierProvider<AppProvider>.value(
+          value: app,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: testTheme(),
+            home: const AccountDetailScreen(accountId: 'a1'),
+          ),
+        ),
+      ));
+      await settle(tester, steps: 12);
+      expect(find.byKey(const Key('accFigures')), findsOneWidget);
+      await captureFrame(tester, 'account-figures-$tag',
+          onStage: find.byKey(const Key('accFigures')));
+      expectScriptsFitLocale(tester, locale);
+    });
+  }
+}
