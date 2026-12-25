@@ -255,6 +255,12 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.10.1.153] - 2026-12-25 · footnote
+
+### Fixed
+- **Nothing in the app changed.** The tests that turned on today's date read their own seed's date now, so the suite no longer fails at midnight.
+
+
 ## [1.22.10.0.152] - 2026-12-25 · footnote
 
 ### Added
@@ -1342,6 +1348,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.10.1.153] - 2026-12-25 · footnote
+
+### مصلح
+- **لا شيء تغيّر في التطبيق.** الاختبارات التي كانت تتوقّف على تاريخ اليوم صارت تقرأ تاريخ بياناتها نفسه، فلم تعد تفشل بعد منتصف الليل.
 
 
 ## [1.22.10.0.152] - 2026-12-25 · footnote

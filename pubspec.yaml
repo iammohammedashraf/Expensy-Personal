@@ -1,7 +1,7 @@
 name: expensy
 description: Qirsh - a local-first personal finance app for Egypt. EGP accounts, instalments, gam3ya, budgets, and everything stays on the phone.
 publish_to: 'none'
-version: 1.22.10+152
+version: 1.22.10+153
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

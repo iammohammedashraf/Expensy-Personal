@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.10.0.152';
-const String kChangelogBuild = '152';
+const String kChangelogVersion = '1.22.10.1.153';
+const String kChangelogBuild = '153';
 const String kChangelogWork = 'footnote';
 const String kChangelogVersionName = 'Footnote';
 
@@ -101,6 +101,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.10.1.153', '2026-12-25', 'footnote', 'footnote', <ChangelogLine>[
+    ChangelogLine('Fixed', 'Nothing in the app changed', 'The tests that turned on today\'s date read their own seed\'s date now, so the suite no longer fails at midnight', 'لا شيء تغيّر في التطبيق', 'الاختبارات التي كانت تتوقّف على تاريخ اليوم صارت تقرأ تاريخ بياناتها نفسه، فلم تعد تفشل بعد منتصف الليل', null),
+  ]),
   ChangelogEntry('1.22.10.0.152', '2026-12-25', 'footnote', 'footnote', <ChangelogLine>[
     ChangelogLine('Added', 'Interest, extra fees and advance fees show in every money window', 'The transaction sheet, the instalment plan and its edit each give them their own line with their amount', 'الفائدة والرسوم الإضافية والرسوم المدفوعة مقدماً في كل نافذة مالية', 'نافذة المعاملة وخطة التقسيط وتعديلها، كل واحدة في سطرها وبمبلغها', null),
     ChangelogLine('Added', 'A % / EGP switch inside the interest line', 'so a rate can be read as an amount', 'مفتاح % / ج.م داخل سطر الفائدة', 'لقراءة النسبة كمبلغ', null),
