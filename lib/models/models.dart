@@ -109,11 +109,19 @@ class Account {
   bool get isCreditLike => isCredit || isPaylater;
   bool get isCard => isDebit || isCredit || isPrepaid;
 
+  /// Whether this account is a card that really carries a credit facility: a
+  /// credit card with a limit set. A paylater account is not one - Fawry+ and
+  /// the like are money owed to a shop, not room a bank gave him - and a card
+  /// with no limit has no figure to show.
+  bool get showsCreditAvailable => isCredit && (creditLimit ?? 0) > 0;
+
   /// Available credit for a credit card with a configured [creditLimit] (> 0).
-  /// Falls back to [balance] if no credit limit is set.
-  double get availableCredit {
+  /// Null when there is no limit, because a card without one has no figure to
+  /// report. It used to fall back to [balance], which put a number about money
+  /// on a card page where that number meant nothing.
+  double? get availableCredit {
     final limit = creditLimit ?? 0.0;
-    if (limit <= 0) return balance;
+    if (limit <= 0) return null;
     final debt = balance < 0 ? -balance : 0.0;
     return (limit - debt).clamp(0.0, double.infinity);
   }

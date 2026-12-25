@@ -52,7 +52,10 @@ const double kLimitC = 15000;
 const double kOwedC = 1890;
 const double kAvailableC = kLimitC - kOwedC; // 13,110.00
 const double kOwedAll = kOwedA + kOwedB + kOwedC; // 14,910.50
-const double kAvailableAll = kAvailableA + 0 + kAvailableC; // 65,689.50
+// The header total is the sum of the cards that really carry a credit limit.
+// The paylater card's room is not a credit figure - Fawry+ owes a shop, not a
+// bank - so it is out of the total as well as off its own face. 1.22.11.5.159.
+const double kAvailableAll = kAvailableA + 0; // 52,579.50
 
 Future<AppProvider> _seed() async {
   final app = AppProvider();
@@ -161,11 +164,18 @@ void main() {
         creditLimit: kLimitC);
 
     expect(a.availableCredit, kAvailableA);
-    expect(a.availableCredit + kOwedA, kLimitA);
+    expect(a.availableCredit! + kOwedA, kLimitA);
     expect(b.availableCredit, 0.0); // over the limit is none, not a negative
     expect(paid.availableCredit, 3000.0);
-    expect(noLimit.availableCredit, -300.0); // the balance, not a made-up limit
+    // A card with no limit has no credit figure at all. It used to answer its
+    // balance here, and the card page printed that under "Credit available" -
+    // a number about money that meant nothing. 1.22.11.5.159.
+    expect(noLimit.availableCredit, isNull);
+    expect(noLimit.showsCreditAvailable, isFalse);
+    // A paylater card carries a limit in the model, but it is not a credit
+    // card: no screen shows the figure, and the home total leaves it out.
     expect(paylater.availableCredit, kAvailableC);
+    expect(paylater.showsCreditAvailable, isFalse);
     expect(paylater.isCreditLike, isTrue);
   });
 
@@ -225,10 +235,12 @@ void main() {
       expect(find.text(formatAmount(kLimitA, 'EGP')), findsWidgets);
       expect(find.text(formatAmount(kOwedA, 'EGP')), findsWidgets);
       expect(find.text(formatAmount(kAvailableA, 'EGP')), findsWidgets);
-      expect(find.text(formatAmount(kAvailableC, 'EGP')), findsWidgets);
+      // The paylater card's face carries no credit figure and no label: it is
+      // not a credit card, and the number it used to print was its own balance.
+      expect(find.text(formatAmount(kAvailableC, 'EGP')), findsNothing);
       // Over the limit: the room reads a plain zero, never a minus.
       expect(find.text(formatAmount(0, 'EGP')), findsWidgets);
-      // The word above those figures, once per card that has a limit.
+      // The word above those figures, on the cards that have a limit.
       expect(find.text(l10n.creditCard_availableCredit.toUpperCase()),
           findsWidgets);
 

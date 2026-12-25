@@ -2281,7 +2281,7 @@ class _CardDeckState extends State<_CardDeck> {
 List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) {
   final owed = app.getEffectiveBalance(acc).abs();
   final limit = acc.creditLimit ?? 0;
-  final available = limit > 0 ? acc.availableCredit : null;
+  final available = acc.availableCredit;
   Widget stat(String label, String value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2307,11 +2307,15 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
     Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        stat(
-            l10n.creditCard_availableCredit.toUpperCase(),
-            available == null
-                ? '-'
-                : _amt(app, available, acc.currency)),
+        // A paylater face carries no credit figure: Fawry+ and Valu owe a shop,
+        // not a bank, and what they used to print here was the account's own
+        // balance under a credit label. 1.22.11.5.159.
+        if (acc.showsCreditAvailable)
+          stat(
+              l10n.creditCard_availableCredit.toUpperCase(),
+              available == null
+                  ? '-'
+                  : _amt(app, available, acc.currency)),
         if (limit > 0)
           stat(l10n.creditCard_limit.toUpperCase(),
               _amt(app, limit, acc.currency)),
@@ -2628,13 +2632,14 @@ class _RealWorldCard extends StatelessWidget {
                                 app.getEffectiveBalance(acc).abs(), acc.currency),
                           ),
                         ),
-                        Expanded(
-                          child: _faceFigure(
-                            label: l10n.creditCard_availableCredit,
-                            value: _amt(app, acc.availableCredit, acc.currency),
-                            end: true,
+                        if (acc.showsCreditAvailable)
+                          Expanded(
+                            child: _faceFigure(
+                              label: l10n.creditCard_availableCredit,
+                              value: _amt(app, acc.availableCredit!, acc.currency),
+                              end: true,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                     if (acc.dueDay != null) ...[
@@ -2762,6 +2767,7 @@ class _RealWorldCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    if (acc.showsCreditAvailable)
                     Text(
                       '${l10n.creditCard_availableCredit}: ${_amt(app, statement.availableCredit, acc.currency)}',
                       style: TextStyle(
