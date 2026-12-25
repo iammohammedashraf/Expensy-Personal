@@ -2020,6 +2020,17 @@ class AppProvider extends ChangeNotifier {
     _insertTransactionInMemory(t);
   }
 
+  /// Where one balance leg of an edit lands, and how much: null when the leg
+  /// does not exist, because there is no account, the account is gone, or it is
+  /// gold, which carries no spendable balance.
+  ({String id, double delta})? _balanceLeg(String? accountId, double delta) {
+    if (accountId == null || delta == 0) return null;
+    final targetId = balanceAccountIdFor(accountId);
+    final acc = accountById(targetId);
+    if (acc == null || acc.isGold) return null;
+    return (id: targetId, delta: delta);
+  }
+
   Future<void> _updateAccountBalance(String id, double delta) async {
     final targetId = balanceAccountIdFor(id);
     final acc = accountById(targetId);
@@ -7220,14 +7231,6 @@ class AppProvider extends ChangeNotifier {
               room < 0 ? 0.0 : room, editLoan.currency);
         }
       }
-      if (old.accountId != null) {
-        await _updateAccountBalance(old.accountId!,
-            _amountForAccount(old.amount, old.currency, old.accountId!));
-      }
-      if (updated.accountId != null) {
-        await _updateAccountBalance(updated.accountId!,
-            -_amountForAccount(updated.amount, updated.currency, updated.accountId!));
-      }
       // An edit is about the amount, the date or the account. Which
       // instalment the row settles and who wrote it are facts about the row,
       // not fields on the sheet, so they survive an edit that does not name
@@ -7237,7 +7240,29 @@ class AppProvider extends ChangeNotifier {
         settledMonth: updated.settledMonth ?? old.settledMonth,
         origin: updated.origin == 'logged' ? old.origin : updated.origin,
       );
-      await DBHelper.updateLoanPayment(written);
+      // The two legs and the row go in as one write. Patching the provider
+      // first - which is what this did - meant the screen could hold the
+      // reversal while the write that was supposed to follow it never landed.
+      final oldLeg = _balanceLeg(old.accountId,
+          old.accountId == null
+              ? 0
+              : _amountForAccount(old.amount, old.currency, old.accountId!));
+      final newLeg = _balanceLeg(updated.accountId,
+          updated.accountId == null
+              ? 0
+              : -_amountForAccount(
+                  updated.amount, updated.currency, updated.accountId!));
+      await DBHelper.applyLoanPaymentEdit(
+        updated: written,
+        oldAccountId: oldLeg?.id,
+        oldDelta: oldLeg?.delta ?? 0,
+        newAccountId: newLeg?.id,
+        newDelta: newLeg?.delta ?? 0,
+      );
+      // The database is the truth and the provider follows it: both lists are
+      // read back after the transaction commits, so a rollback cannot leave a
+      // patched figure on screen.
+      accounts = await DBHelper.getAccounts();
       loanPayments = await DBHelper.getAllLoanPayments();
 
       final loan = loans.where((l) => l.id == updated.loanId).firstOrNull;
