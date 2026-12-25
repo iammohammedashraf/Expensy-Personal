@@ -13,6 +13,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/recurring_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
@@ -143,8 +144,17 @@ void main() {
     // 6,000 (twelve months) + 200.98 (TNT's one payment left) + 3,600
     // (four quarters) + 5,300 (53 weeks inside twelve months) = 15,100.98.
     expect(find.textContaining('15,100.98'), findsOneWidget);
-    // December holds the subscription, the quarter and the two weeks in it.
-    expect(find.textContaining('1,600.00'), findsOneWidget);
+    // The month figure is the subscription, the quarter and every weekly
+    // payment still inside this month. A literal here was true only until the
+    // weekly run stepped over the month's end, so it is counted from the
+    // seed's own day instead.
+    final today = DateTime.now();
+    final lastDay = DateTime(today.year, today.month + 1, 0).day;
+    final weeksLeft = ((lastDay - today.day) ~/ 7) + 1;
+    final monthFigure = 500 + 900 + 100.0 * weeksLeft;
+    expect(find.textContaining(formatAmount(monthFigure, 'EGP')), findsOneWidget,
+        reason: 'the month figure is the subscription, the quarter and the '
+            'weeks still inside the month');
     // Each tab carries the length of the list it opens.
     expect(find.text('Expenses'), findsWidgets);
     expect(find.text('Income'), findsWidgets);

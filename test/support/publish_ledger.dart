@@ -9,6 +9,14 @@
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 
+/// The day the fixture is anchored on.
+///
+/// Every row in the ledger is placed relative to it, so the data stays inside
+/// the period the screens open on. A test that asserts a date reads it here
+/// instead of writing a literal: a literal beside a `now - 2` seed is true
+/// only on the day it was written, and fails from the next midnight on.
+DateTime publishLedgerAnchor = DateTime(2000);
+
 /// The ledger behind the round's frames.
 ///
 /// [homeExtras] adds the recurring payment, budget and savings goal that Home
@@ -54,6 +62,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
+  publishLedgerAnchor = today;
   // Every row carries the category it would really have. One shared category
   // for the whole fixture put a car icon on a laptop and on a bag of
   // groceries, which reads as the app ignoring the row's own category.

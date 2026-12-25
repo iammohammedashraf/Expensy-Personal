@@ -42,6 +42,11 @@ void main() {
   });
 
   for (final entry in const [('en', Locale('en')), ('ar', Locale('ar'))]) {
+    // The fixture anchors its rows two days back; the transfer joins them.
+    // Read through the anchor at call time, not when this file registers its
+    // tests: the anchor is only set once the fixture has actually seeded.
+    DateTime transferDay() =>
+        publishLedgerAnchor.subtract(const Duration(days: 2));
     final tag = entry.$1;
     final locale = entry.$2;
 
@@ -54,12 +59,14 @@ void main() {
       });
       final app = await seedPublishLedger();
       // One transfer, out of CIB into Cash, with a name he wrote himself.
+      // The day the fixture's own rows sit on, so the transfer shares their
+      // group instead of opening a second one below the fold.
       await app.addTransfer(
           fromId: 'acc_cib',
           toId: 'acc_cash',
           fromAmount: 480,
           title: 'Cash top up',
-          date: DateTime(2026, 12, 22, 0, 16));
+          date: transferDay().add(const Duration(minutes: 16)));
       return app;
     }
 
@@ -117,7 +124,7 @@ void main() {
       // The header as the app's own helper spells it in this language: a
       // string built from the locale, not from whatever the global happened
       // to be when the screen was first drawn.
-      final header = emberDateLong(DateTime(2026, 12, 22), tag,
+      final header = emberDateLong(transferDay(), tag,
           pattern: 'd MMMM yyyy');
       expect(find.text(header), findsOneWidget,
           reason: 'the day header reads the screen\'s language on the first '

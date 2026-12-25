@@ -119,7 +119,11 @@ void main() {
     expectArabicDates(tester, 'the ledger');
     // The header comes from the app's own helper for this language, so the
     // figures in it are the ones the amounts beside it are written in.
-    final header = emberDateLong(DateTime(2026, 12, 22), 'ar',
+    // The row the fixture puts two days back, named from the fixture's own
+    // anchor rather than a literal date that is true only on the day it was
+    // written.
+    final header = emberDateLong(
+        publishLedgerAnchor.subtract(const Duration(days: 2)), 'ar',
         pattern: 'd MMMM yyyy');
     expect(find.text(header), findsOneWidget);
     expect(_arabicIndic.hasMatch(header), isTrue,
@@ -226,7 +230,8 @@ void main() {
 
     expectArabicDates(tester, 'an account\'s history');
     // The same header shape the ledger uses, from the same helper.
-    final header = emberWeekdayDate(DateTime(2026, 12, 22), 'ar');
+    final header = emberWeekdayDate(
+        publishLedgerAnchor.subtract(const Duration(days: 2)), 'ar');
     expect(find.text(header), findsOneWidget,
         reason: 'the day header is the weekday and the day in the screen\'s '
             'language');
