@@ -75,8 +75,12 @@ name: PR Agent
 #     and the wider one would also let it change issue state. It cannot push, merge, or change
 #     a setting.
 on:
+  # No `synchronize`: the action answers a push with "Skipping action: synchronize", exits
+  # zero, and produces a run that reviews nothing and reports success. A moved head therefore
+  # has no run at all and the gate says NOT-RUN until a review actually happens, which is the
+  # truth about it. A round arrives as a pull request opened with its final head.
   pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, ready_for_review]
   issue_comment:
     types: [created]
 
