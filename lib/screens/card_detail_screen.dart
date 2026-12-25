@@ -221,9 +221,14 @@ class CardDetailScreen extends StatelessWidget {
                                 ),
                         ),
                       ),
-                      const SizedBox(width: 10),
                       // The room left on the card, next to what is owed,
                       // because the two are the same question from both ends.
+                      // Only where there really is room: a paylater card owes a
+                      // shop, not a bank, and a card with no limit has no figure
+                      // to put here - the label alone claimed a credit the card
+                      // does not have.
+                      if (acc.showsCreditAvailable) ...[
+                      const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisSize: MainAxisSize.min,
@@ -261,6 +266,7 @@ class CardDetailScreen extends StatelessWidget {
                                 ),
                         ],
                       ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 10),

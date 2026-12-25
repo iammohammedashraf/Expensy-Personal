@@ -109,11 +109,22 @@ class Account {
   bool get isCreditLike => isCredit || isPaylater;
   bool get isCard => isDebit || isCredit || isPrepaid;
 
+  /// Whether this account has a credit figure to show at all: a limit is set.
+  /// A card with no limit has none - it used to print its own balance under a
+  /// credit label, which is the fault he photographed on 1.22.11.4.158.
+  ///
+  /// Paylater accounts (Fawry+, Valu) are credit facilities in this app: they
+  /// carry a limit, a statement day and a due day, and their balances count as
+  /// owed in Available. So a paylater account with a limit keeps its figure.
+  bool get showsCreditAvailable => (creditLimit ?? 0) > 0;
+
   /// Available credit for a credit card with a configured [creditLimit] (> 0).
-  /// Falls back to [balance] if no credit limit is set.
-  double get availableCredit {
+  /// Null when there is no limit, because a card without one has no figure to
+  /// report. It used to fall back to [balance], which put a number about money
+  /// on a card page where that number meant nothing.
+  double? get availableCredit {
     final limit = creditLimit ?? 0.0;
-    if (limit <= 0) return balance;
+    if (limit <= 0) return null;
     final debt = balance < 0 ? -balance : 0.0;
     return (limit - debt).clamp(0.0, double.infinity);
   }

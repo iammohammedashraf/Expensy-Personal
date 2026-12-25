@@ -573,11 +573,12 @@ List<_Spec> _buildSpecs() {
         _allSizes, HomeSize.s, (c, size) {
       return tile(c, size, Icons.credit_card_outlined, 'Cards available',
           (app, fmt) {
-        final cards = app.accounts
-            .where((a) => (a.isCard || a.isPaylater) && a.isCreditLike)
-            .toList();
+        // Only a card that really carries a limit: a paylater account is not a
+        // credit card, and a card with no limit has no figure to add.
+        final cards =
+            app.accounts.where((a) => a.showsCreditAvailable).toList();
         final avail = cards.fold<double>(
-            0, (s, a) => s + app.getCreditCardStatement(a).availableCredit);
+            0, (s, a) => s + (a.availableCredit ?? 0));
         return _TileData(fmt(avail), 'Available · ${cards.length} cards',
             lines: [
               for (final a in cards.take(4))
