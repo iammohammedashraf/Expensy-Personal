@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+footnote:
+  en: Footnote
+  ar: حاشية
+  opened: 1.22.10.0.152
 debts-settle:
   en: Settle the Debts
   ar: تسوية الديون
@@ -249,6 +253,26 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.10.0.152] - 2026-12-25 · footnote
+
+### Added
+- **Interest, extra fees and advance fees show in every money window.** The transaction sheet, the instalment plan and its edit each give them their own line with their amount.
+- **A % / EGP switch inside the interest line**, so a rate can be read as an amount.
+- **Advance fees are paid with the down payment and recorded inside it.** Not as a transaction of their own.
+
+### Changed
+- **The instalment sheet is three sections.** What you're buying, what it costs, the plan; the total and the monthly payment stay pinned at the top while you scroll.
+- **The plan line states the whole schedule in one line.** 12 x 916.67 EGP from CIB Credit, first on 1 Dec.
+- **A fee is never a row of its own.** It stays inside the transaction it belongs to and moves and edits with it.
+
+### Fixed
+- **The Pay pill on a transaction with fees** was deleting the fee rows and crediting the money back.
+- **Editing a plan** reopened it as a second plan instead of editing it.
+- **A plan whose cost is only fees** showed a total of zero.
+- **Clearing a posted down payment** left the plan rewritten behind a refused save.
+- **A long fee label was cut to an ellipsis.** The value column reserved a fixed width; the label wraps now and the value takes only what it needs.
 
 
 ## [1.22.9.0.151] - 2026-12-24 · debts-settle
@@ -1318,6 +1342,26 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.10.0.152] - 2026-12-25 · footnote
+
+### مضاف
+- **الفائدة والرسوم الإضافية والرسوم المدفوعة مقدماً في كل نافذة مالية.** نافذة المعاملة وخطة التقسيط وتعديلها، كل واحدة في سطرها وبمبلغها.
+- **مفتاح % / ج.م داخل سطر الفائدة**، لقراءة النسبة كمبلغ.
+- **الرسوم المدفوعة مقدماً تُدفع مع المقدم وتُسجَّل داخله.** لا كمعاملة منفصلة.
+
+### متغير
+- **نافذة التقسيط صارت ثلاثة أقسام.** ما تشتريه، وما يكلّفك، والخطة؛ والمجموع والقيمة الشهرية مثبّتان في الأعلى أثناء التمرير.
+- **سطر الخطة يصف الجدول كله في سطر واحد.** ١٢ × ٩١٦٫٦٧ ج.م من CIB Credit، أولها ١ ديسمبر.
+- **الرسم لا يكون صفاً مستقلاً أبداً.** يبقى داخل المعاملة التي يخصّها وينتقل ويتعدّل معها.
+
+### مصلح
+- **زر الدفع في معاملة عليها رسوم** كان يحذف صفوف الرسوم ويعيد المبلغ.
+- **تعديل خطة** كان يفتحها كخطة ثانية بدل تعديلها.
+- **خطة تكلفتها رسوم فقط** كانت تُظهر مجموعاً صفراً.
+- **مسح مقدم مسجَّل** كان يترك الخطة معاد كتابتها خلف حفظ مرفوض.
+- **عنوان رسم طويل كان يُقصّ بثلاث نقط.** عمود القيمة كان يحجز عرضاً ثابتاً؛ صار العنوان يلتفّ والقيمة تأخذ ما تحتاجه فقط.
 
 
 ## [1.22.9.0.151] - 2026-12-24 · debts-settle

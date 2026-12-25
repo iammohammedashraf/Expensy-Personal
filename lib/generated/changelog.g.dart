@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.9.0.151';
-const String kChangelogBuild = '151';
-const String kChangelogWork = 'debts-settle';
-const String kChangelogVersionName = 'Settle the Debts';
+const String kChangelogVersion = '1.22.10.0.152';
+const String kChangelogBuild = '152';
+const String kChangelogWork = 'footnote';
+const String kChangelogVersionName = 'Footnote';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'footnote': ChangelogWork('footnote', 'Footnote', 'حاشية', '1.22.10.0.152'),
   'debts-settle': ChangelogWork('debts-settle', 'Settle the Debts', 'تسوية الديون', '1.22.9.0.151'),
   'clerk': ChangelogWork('clerk', 'Clerk', 'كاتب', '1.22.8.0.150'),
   'prune': ChangelogWork('prune', 'Prune', 'تشذيب', '1.22.7.2.149'),
@@ -100,6 +101,19 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.10.0.152', '2026-12-25', 'footnote', 'footnote', <ChangelogLine>[
+    ChangelogLine('Added', 'Interest, extra fees and advance fees show in every money window', 'The transaction sheet, the instalment plan and its edit each give them their own line with their amount', 'الفائدة والرسوم الإضافية والرسوم المدفوعة مقدماً في كل نافذة مالية', 'نافذة المعاملة وخطة التقسيط وتعديلها، كل واحدة في سطرها وبمبلغها', null),
+    ChangelogLine('Added', 'A % / EGP switch inside the interest line', 'so a rate can be read as an amount', 'مفتاح % / ج.م داخل سطر الفائدة', 'لقراءة النسبة كمبلغ', null),
+    ChangelogLine('Added', 'Advance fees are paid with the down payment and recorded inside it', 'Not as a transaction of their own', 'الرسوم المدفوعة مقدماً تُدفع مع المقدم وتُسجَّل داخله', 'لا كمعاملة منفصلة', null),
+    ChangelogLine('Changed', 'The instalment sheet is three sections', 'What you\'re buying, what it costs, the plan; the total and the monthly payment stay pinned at the top while you scroll', 'نافذة التقسيط صارت ثلاثة أقسام', 'ما تشتريه، وما يكلّفك، والخطة؛ والمجموع والقيمة الشهرية مثبّتان في الأعلى أثناء التمرير', null),
+    ChangelogLine('Changed', 'The plan line states the whole schedule in one line', '12 x 916.67 EGP from CIB Credit, first on 1 Dec', 'سطر الخطة يصف الجدول كله في سطر واحد', '١٢ × ٩١٦٫٦٧ ج.م من CIB Credit، أولها ١ ديسمبر', null),
+    ChangelogLine('Changed', 'A fee is never a row of its own', 'It stays inside the transaction it belongs to and moves and edits with it', 'الرسم لا يكون صفاً مستقلاً أبداً', 'يبقى داخل المعاملة التي يخصّها وينتقل ويتعدّل معها', null),
+    ChangelogLine('Fixed', 'The Pay pill on a transaction with fees', 'was deleting the fee rows and crediting the money back', 'زر الدفع في معاملة عليها رسوم', 'كان يحذف صفوف الرسوم ويعيد المبلغ', null),
+    ChangelogLine('Fixed', 'Editing a plan', 'reopened it as a second plan instead of editing it', 'تعديل خطة', 'كان يفتحها كخطة ثانية بدل تعديلها', null),
+    ChangelogLine('Fixed', 'A plan whose cost is only fees', 'showed a total of zero', 'خطة تكلفتها رسوم فقط', 'كانت تُظهر مجموعاً صفراً', null),
+    ChangelogLine('Fixed', 'Clearing a posted down payment', 'left the plan rewritten behind a refused save', 'مسح مقدم مسجَّل', 'كان يترك الخطة معاد كتابتها خلف حفظ مرفوض', null),
+    ChangelogLine('Fixed', 'A long fee label was cut to an ellipsis', 'The value column reserved a fixed width; the label wraps now and the value takes only what it needs', 'عنوان رسم طويل كان يُقصّ بثلاث نقط', 'عمود القيمة كان يحجز عرضاً ثابتاً؛ صار العنوان يلتفّ والقيمة تأخذ ما تحتاجه فقط', null),
+  ]),
   ChangelogEntry('1.22.9.0.151', '2026-12-24', 'debts-settle', 'debts-settle', <ChangelogLine>[
     ChangelogLine('Added', 'The loan schedule decides what is due, month by month', 'A loan bills from its first billable month rather than the month it was entered, and its term\'s own last month closes it, so a loan entered on the 24th no longer greets him as behind and a twelve-month loan no longer asks for a thirteenth instalment', 'جدول الأقساط هو ما يحدد المستحق، شهراً بشهر', 'يُحتسب القسط من أول شهر يُفترض فيه السداد لا من شهر الإدخال، ويُغلق القرض في الشهر الأخير من مدته، فلا يستقبله التطبيق متأخراً بعد إدخاله في الرابع والعشرين، ولا يطلب قرضٌ مدته اثنا عشر شهراً قسطاً ثالث عشر', null),
     ChangelogLine('Added', 'A payment says which month it settled, and where it came from', 'The row carries the schedule month it settled instead of a position in the schedule, so editing a loan\'s dates cannot move a paid month back into the bill, and it says whether he logged it or the add form wrote it', 'السداد يذكر الشهر الذي سدّده ومن كتبه', 'يحمل الصف شهر الجدول الذي سدّده بدل موضعه فيه، فتعديل تواريخ القرض لا يعيد شهراً مدفوعاً إلى الفاتورة، ويقول هل سجّله هو أم كتبه نموذج الإضافة', null),
