@@ -172,16 +172,31 @@ WhatsNewCardData cardSince(String runningVersion, String? rangeFrom) {
       for (var i = start; i < kChangelog.length; i++) {
         final e = kChangelog[i];
         final isLast = i >= rangeIndex;
-        if (seenCards.add(e.card)) {
+        // The card he was on is a row only when it holds a build he never had:
+        // a card is a whole subject, and he may have seen only part of the one
+        // he left. A card he saw whole is not a row below the card - it would
+        // be a row for something he has already read.
+        final unseen = !isLast || _hasBuildNewerThan(e.card, rangeFrom);
+        if (unseen && seenCards.add(e.card)) {
           skipped++;
           if (earlier.length < kCardSectionCap) earlier.add(cardOf(e.card));
         }
-        // The card he was on is the last row: a card is a whole subject, and
-        // he may have seen only part of the one he left.
         if (isLast) break;
       }
     }
   }
   return WhatsNewCardData(card, sections, earlier, skipped);
+}
+
+/// Whether [card] holds a build newer than [version]: a part of that card he
+/// never had, so the card still says something the cards above it do not.
+/// [kChangelog] is newest first, so everything before [version] is newer.
+bool _hasBuildNewerThan(String card, String version) {
+  final at = kChangelog.indexWhere((e) => e.version == version);
+  if (at < 0) return false;
+  for (var i = 0; i < at; i++) {
+    if (kChangelog[i].card == card) return true;
+  }
+  return false;
 }
 
