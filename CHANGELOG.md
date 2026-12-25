@@ -259,6 +259,12 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.11.1.155] - 2026-12-25 · one-card
+
+### Fixed
+- **The card opens the whole work.** It drew every build of the subject and opened only the newest, so a build that changed nothing in the app - a fix level, a test repair - opened alone and the round it carried sat under a closed header. Every build of the running card is open with it now, and the older subjects below stay closed rows.
+
+
 ## [1.22.11.0.154] - 2026-12-25 · nametag
 
 ### Added
@@ -1365,6 +1371,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.1.155] - 2026-12-25 · one-card
+
+### مصلح
+- **الكارت يفتح العمل كله.** كان يرسم كل بناء في الموضوع ويفتح الأحدث وحده، فالبناء الذي لم يغيّر شيئاً في التطبيق - إصلاح أو إصلاح اختبارات - يُفتح وحده والجولة التي حملها تبقى تحت عنوان مغلق. صار كل بناء في كارت النسخة الحالية مفتوحاً معه، والمواضيع الأقدم تحته تبقى صفوفاً مغلقة.
 
 
 ## [1.22.11.0.154] - 2026-12-25 · nametag

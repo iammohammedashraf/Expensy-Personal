@@ -32,10 +32,10 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.0.154';
-const String kChangelogBuild = '154';
-const String kChangelogWork = 'nametag';
-const String kChangelogVersionName = 'Nametag';
+const String kChangelogVersion = '1.22.11.1.155';
+const String kChangelogBuild = '155';
+const String kChangelogWork = 'one-card';
+const String kChangelogVersionName = 'One Card';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'nametag': ChangelogWork('nametag', 'Nametag', 'بطاقة الاسم', '1.22.11.0.154'),
@@ -102,6 +102,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.1.155', '2026-12-25', 'one-card', 'one-card', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The card opens the whole work', 'It drew every build of the subject and opened only the newest, so a build that changed nothing in the app - a fix level, a test repair - opened alone and the round it carried sat under a closed header. Every build of the running card is open with it now, and the older subjects below stay closed rows', 'الكارت يفتح العمل كله', 'كان يرسم كل بناء في الموضوع ويفتح الأحدث وحده، فالبناء الذي لم يغيّر شيئاً في التطبيق - إصلاح أو إصلاح اختبارات - يُفتح وحده والجولة التي حملها تبقى تحت عنوان مغلق. صار كل بناء في كارت النسخة الحالية مفتوحاً معه، والمواضيع الأقدم تحته تبقى صفوفاً مغلقة', null),
+  ]),
   ChangelogEntry('1.22.11.0.154', '2026-12-25', 'nametag', 'nametag', <ChangelogLine>[
     ChangelogLine('Added', 'Every entry is named by the category he filed it under', 'The ledger row, the account and card lists, the detail card and the split sheet all call it what he chose, instead of repeating what he typed as a title', 'كل قيد يُسمّى بالفئة التي صنّفه تحتها', 'صفّ المعاملات وصفوف الحسابات والبطاقات وبطاقة التفاصيل ونافذة التقسيم تناديه بما اختاره، بدل تكرار ما كتبه عنواناً', null),
     ChangelogLine('Changed', 'His own words stay inside the entry', 'The description reads as a muted line under the name and the note keeps its own row, so "Carrefour" and the note are still there when he opens the entry; the row is the category, and what he typed belongs to the entry, not to its title', 'كلماته تبقى داخل القيد', 'الوصف يُقرأ سطراً باهتاً تحت الاسم، والملاحظة تحتفظ بسطرها، فيبقى «كارفور» والملاحظة موجودين عند فتح القيد؛ الصفّ هو الفئة، وما كتبه يخصّ القيد لا عنوانه', null),
