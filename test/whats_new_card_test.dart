@@ -98,12 +98,17 @@ void main() {
       expect(data.sections.map((s) => s.version).toList(),
           card.map((e) => e.version).toList());
       expect(data.sections.first.version, kAppVersion);
-      // The card he was on is the first row below, whatever the running card
-      // holds: a card is a whole subject, and he may have seen only part of the
-      // one he left. A build of the running card is a section inside it, never
-      // a row below it - which is what the lines above say.
-      expect(data.earlier.map((c) => c.key).toList(), [kChangelog[1].card]);
-      expect(data.skipped, 1);
+      // A card is a whole subject. Where the build he was on belongs to the
+      // running card, it is already one of the sections above and there is
+      // nothing below; where it belongs to an older card, that card is the
+      // first row - he may have seen only part of the one he left.
+      if (kChangelog[1].card == kChangelog.first.card) {
+        expect(data.earlier, isEmpty);
+        expect(data.skipped, 0);
+      } else {
+        expect(data.earlier.map((c) => c.key).toList(), [kChangelog[1].card]);
+        expect(data.skipped, 1);
+      }
     });
 
     test('several builds behind are several sections, newest first', () {
