@@ -137,7 +137,12 @@ jobs:
           # no new secret, no new account, nothing for anyone to paste.
           GITHUB_API_KEY: ${{ github.token }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          CONFIG.MODEL: "github/gpt-4.1"
+          # GitHub Models speaks the OpenAI protocol at its own host. litellm's "github"
+          # provider answers "GithubException - Connection error" from this runner, so the
+          # call goes through the openai provider with the host named explicitly.
+          CONFIG.MODEL: "openai/gpt-4.1"
+          OPENAI.API_BASE: "https://models.github.ai/inference"
+          OPENAI.KEY: ${{ github.token }}
           CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-120b", "groq/openai/gpt-oss-20b"]'
           # The default is 4 retries on the same model before a fallback is tried, which spends
           # a rate-limited bucket on repeats and waits out the minute it is trying to use. No
