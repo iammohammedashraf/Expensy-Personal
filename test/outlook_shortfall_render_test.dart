@@ -282,7 +282,20 @@ void main() {
     // 1,400 of 1,709.91 in hand is claimed before payday: a bar near full.
     final plan = app.buildCashFlowPlanView();
     expect(plan.paydayShare, greaterThan(0.8));
-    expect(plan.committed, 1400);
+    // The committed figure is every bill the seed puts between today and
+    // payday, counted from the seed's own dates. The literal 1,400 was only
+    // true while payday fell before the first of next month; from the 25th
+    // the rent shares the window with the bills on the 1st.
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final expectedCommitted = app.recurring
+        .where((r) => r.paymentType != 'income')
+        .where((r) =>
+            !r.nextDate.isBefore(startOfToday) &&
+            r.nextDate.isBefore(paydayDate))
+        .fold<double>(0, (sum, r) => sum + r.amount);
+    expect(plan.committed, closeTo(expectedCommitted, 0.005));
+    expect(plan.committed, greaterThanOrEqualTo(1400),
+        reason: 'the rent bill is always claimed before payday');
 
     useFrameLocale('en');
     await tester.pumpWidget(_app(app, const OutlookScreen()));
