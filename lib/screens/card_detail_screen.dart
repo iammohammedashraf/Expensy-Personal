@@ -528,11 +528,7 @@ class CardDetailScreen extends StatelessWidget {
             for (final t in recent)
               TransactionRow(
                 data: transactionRowData(app, t,
-                    fees: feesByTx[t.id] ?? const [],
-                    incomeLabel: AppLocalizations.of(context)!.transactions_income,
-                    expenseLabel:
-                        AppLocalizations.of(context)!.add_transaction_expense,
-                    feeTag: AppLocalizations.of(context)!.transactions_feeTag),
+                    fees: feesByTx[t.id] ?? const [], feeTag: AppLocalizations.of(context)!.transactions_feeTag),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(

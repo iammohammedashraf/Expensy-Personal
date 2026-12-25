@@ -110,11 +110,10 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // The payment is named by the category it was filed under now, not by
-      // its description, and its first part is in that same category: the
-      // sheet draws the payment and its parts as the same row shape.
-      expect(find.text('Supermarket Run'), findsNothing,
-          reason: 'the description is not a title any more');
+      expect(find.text('Supermarket Run'), findsOneWidget);
+      // Twice on purpose: the payment is in Food & Dining and so is its
+      // first part, and the sheet draws the payment and its parts as the same
+      // row shape.
       expect(find.text('Food & Dining'), findsNWidgets(2));
       expect(find.text('Bills & Utilities'), findsOneWidget);
       expect(find.text('Groceries'), findsOneWidget);
