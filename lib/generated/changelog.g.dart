@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.5.159';
-const String kChangelogBuild = '159';
+const String kChangelogVersion = '1.22.11.6.160';
+const String kChangelogBuild = '160';
 const String kChangelogWork = 'credit-figure';
 const String kChangelogVersionName = 'Credit Figure';
 
@@ -104,6 +104,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.6.160', '2026-12-25', 'credit-figure', 'credit-figure', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A paylater card owes what its plans will bill', 'Fawry+ and Valu keep their purchases in instalment plans, not in the account balance, so the card read "owed 0" and showed its whole limit as available. The owed figure is now what the card really owes, available is the limit less it, and the two totals above the cards are the sums of the faces beneath them - the third line that took the plans off twice is gone', 'كارت التقسيط بيدين باللي خططه لسه هتخصمه', 'فوري+ وفالي بيسيبوا مشترياته في خطط تقسيط، مش في رصيد الحساب، فالكارت كان بيقول «مستحق ٠» وبيعرض الحد كله كمتاح. رقم المستحق بقى اللي الكارت بيدينه فعلًا، والمتاح هو الحد ناقصه، والإجماليين اللي فوق الكروت بقوا مجموع الأوش اللي تحتهم - والسطر التالت اللي كان بيخصم الخطط مرتين اتشال', null),
+  ]),
   ChangelogEntry('1.22.11.5.159', '2026-12-25', 'credit-figure', 'credit-figure', <ChangelogLine>[
     ChangelogLine('Fixed', 'A credit figure needs a limit behind it', 'A card with no limit shows no credit figure anywhere - not on its page, not on its face in the Cards tab, not in the total Home sums. What it used to print there was the account\'s own balance under a credit label', 'رقم الائتمان محتاج حد وراه', 'الكارت اللي مفيش له حد مش بيعرض رقم ائتمان في أي مكان - لا في صفحته، ولا على وشّه في تاب الكروت، ولا في الإجمالي اللي الرئيسية بتجمعه. اللي كان بيطبعه هناك هو رصيد الحساب نفسه تحت اسم ائتمان', null),
   ]),

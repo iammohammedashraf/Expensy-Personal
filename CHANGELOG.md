@@ -267,6 +267,12 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.11.6.160] - 2026-12-25 · credit-figure
+
+### Fixed
+- **A paylater card owes what its plans will bill.** Fawry+ and Valu keep their purchases in instalment plans, not in the account balance, so the card read "owed 0" and showed its whole limit as available. The owed figure is now what the card really owes, available is the limit less it, and the two totals above the cards are the sums of the faces beneath them - the third line that took the plans off twice is gone.
+
+
 ## [1.22.11.5.159] - 2026-12-25 · credit-figure
 
 ### Fixed
@@ -1397,6 +1403,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.6.160] - 2026-12-25 · credit-figure
+
+### مصلح
+- **كارت التقسيط بيدين باللي خططه لسه هتخصمه.** فوري+ وفالي بيسيبوا مشترياته في خطط تقسيط، مش في رصيد الحساب، فالكارت كان بيقول «مستحق ٠» وبيعرض الحد كله كمتاح. رقم المستحق بقى اللي الكارت بيدينه فعلًا، والمتاح هو الحد ناقصه، والإجماليين اللي فوق الكروت بقوا مجموع الأوش اللي تحتهم - والسطر التالت اللي كان بيخصم الخطط مرتين اتشال.
 
 
 ## [1.22.11.5.159] - 2026-12-25 · credit-figure
