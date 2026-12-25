@@ -2,6 +2,7 @@
 // Account details & history: balance overview, account type, linked cards and
 // the account's transactions for the shared period. Editing lives in the top
 // bar so tapping an account anywhere in the app lands here first.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
@@ -41,6 +42,36 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   String _filter = 'all'; // all | income | expense | dw
   String _query = '';
   final Set<String> _selected = {};
+
+  // The figures under the answer are the chips' own shortcuts: each sets the
+  // chip that carries the same name, and the same tap again puts the whole
+  // list back. Made once and kept, because a recognizer rebuilt every frame is
+  // a recognizer that is never disposed.
+  late final TapGestureRecognizer _incomeTap;
+  late final TapGestureRecognizer _expenseTap;
+  late final TapGestureRecognizer _movedTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _incomeTap = TapGestureRecognizer()..onTap = () => _showOnly('income');
+    _expenseTap = TapGestureRecognizer()..onTap = () => _showOnly('expense');
+    _movedTap = TapGestureRecognizer()..onTap = () => _showOnly('dw');
+  }
+
+  @override
+  void dispose() {
+    _incomeTap.dispose();
+    _expenseTap.dispose();
+    _movedTap.dispose();
+    super.dispose();
+  }
+
+  /// One chip, from the figure that carries its name.
+  void _showOnly(String filter) {
+    if (!mounted) return;
+    setState(() => _filter = _filter == filter ? 'all' : filter);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -500,6 +531,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 // The three figures the tiles used to carry, on one line under
                 // the answer they belong to.
                 Text.rich(
+                  key: const Key('accFigures'),
                   TextSpan(
                     style: TextStyle(
                       fontSize: 11.5,
@@ -508,15 +540,21 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       color: Ember.muted,
                     ),
                     children: [
-                      TextSpan(text: '${l10n.accounts_income} '),
+                      TextSpan(
+                          text: '${l10n.accounts_income} ',
+                          recognizer: _incomeTap),
                       TextSpan(
                         text: hideBalance ? '• • •' : bare(inSum),
+                        recognizer: _incomeTap,
                         style: const TextStyle(
                             color: kSuccessColor, fontWeight: FontWeight.w800),
                       ),
-                      TextSpan(text: '   ·   ${l10n.accounts_expense} '),
+                      TextSpan(
+                          text: '   ·   ${l10n.accounts_expense} ',
+                          recognizer: _expenseTap),
                       TextSpan(
                         text: hideBalance ? '• • •' : bare(outSum),
+                        recognizer: _expenseTap,
                         style: const TextStyle(
                             color: kDangerColor, fontWeight: FontWeight.w800),
                       ),
@@ -524,11 +562,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       // being income or spending, not only the paired
                       // transfers it used to, so it carries the chip's name.
                       if (moved != 0) ...[
-                        TextSpan(text: '   ·   ${l10n.accountDetail_filterDw} '),
+                        TextSpan(
+                            text: '   ·   ${l10n.accountDetail_filterDw} ',
+                            recognizer: _movedTap),
                         TextSpan(
                           text: hideBalance
                               ? '• • •'
                               : (moved > 0 ? '+' : '') + bare(moved),
+                          recognizer: _movedTap,
                           style: const TextStyle(
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
