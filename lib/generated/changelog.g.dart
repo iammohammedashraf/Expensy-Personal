@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.10.1.153';
-const String kChangelogBuild = '153';
-const String kChangelogWork = 'footnote';
-const String kChangelogVersionName = 'Footnote';
+const String kChangelogVersion = '1.22.11.0.154';
+const String kChangelogBuild = '154';
+const String kChangelogWork = 'nametag';
+const String kChangelogVersionName = 'Nametag';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'nametag': ChangelogWork('nametag', 'Nametag', 'بطاقة الاسم', '1.22.11.0.154'),
   'footnote': ChangelogWork('footnote', 'Footnote', 'حاشية', '1.22.10.0.152'),
   'debts-settle': ChangelogWork('debts-settle', 'Settle the Debts', 'تسوية الديون', '1.22.9.0.151'),
   'clerk': ChangelogWork('clerk', 'Clerk', 'كاتب', '1.22.8.0.150'),
@@ -101,6 +102,14 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.0.154', '2026-12-25', 'nametag', 'nametag', <ChangelogLine>[
+    ChangelogLine('Added', 'Every entry is named by the category he filed it under', 'The ledger row, the account and card lists, the detail card and the split sheet all call it what he chose, instead of repeating what he typed as a title', 'كل قيد يُسمّى بالفئة التي صنّفه تحتها', 'صفّ المعاملات وصفوف الحسابات والبطاقات وبطاقة التفاصيل ونافذة التقسيم تناديه بما اختاره، بدل تكرار ما كتبه عنواناً', null),
+    ChangelogLine('Changed', 'His own words stay inside the entry', 'The description reads as a muted line under the name and the note keeps its own row, so "Carrefour" and the note are still there when he opens the entry; the row is the category, and what he typed belongs to the entry, not to its title', 'كلماته تبقى داخل القيد', 'الوصف يُقرأ سطراً باهتاً تحت الاسم، والملاحظة تحتفظ بسطرها، فيبقى «كارفور» والملاحظة موجودين عند فتح القيد؛ الصفّ هو الفئة، وما كتبه يخصّ القيد لا عنوانه', null),
+    ChangelogLine('Changed', 'The category pill under the title is gone', 'One name for one thing; the category\'s colour stays on the dot at the start of the row', 'شارة الفئة تحت العنوان اختفت', 'اسم واحد لشيء واحد، ولون الفئة يبقى على النقطة في أول الصف', null),
+    ChangelogLine('Changed', 'A row with no category of its own names its type', 'A transfer says Transfer, money in and out say Income and Expense, and a split says Split with its count in the pill under it', 'الصفّ الذي لا فئة له يقول نوعه', 'التحويل يقول تحويل، والداخل والخارج يقولان دخل ومصروف، والتقسيم يقول تقسيم ومعه عدده في الشارة تحته', null),
+    ChangelogLine('Changed', 'A debt entry says Lent or Borrowed', 'and moves the person into a chip under it; the note stays on the person\'s page', 'قيد الدين يقول أُقرض أو استُلف', 'وينزل بالشخص إلى شارة تحته، والملاحظة تبقى في صفحة الشخص', null),
+    ChangelogLine('Changed', 'A split\'s count reads as a count', '"2 split categories", and «فئتان» for two in Arabic, instead of a numeral glued onto a heading', 'عدد التقسيم يُقرأ عدداً', '«فئتان» للاثنين و«فئات مقسّمة» من ثلاثة إلى عشرة، بدل رقم ملصوق على عنوان', null),
+  ]),
   ChangelogEntry('1.22.10.1.153', '2026-12-25', 'footnote', 'footnote', <ChangelogLine>[
     ChangelogLine('Fixed', 'Nothing in the app changed', 'The tests that turned on today\'s date read their own seed\'s date now, so the suite no longer fails at midnight', 'لا شيء تغيّر في التطبيق', 'الاختبارات التي كانت تتوقّف على تاريخ اليوم صارت تقرأ تاريخ بياناتها نفسه، فلم تعد تفشل بعد منتصف الليل', null),
   ]),

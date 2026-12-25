@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+nametag:
+  en: Nametag
+  ar: بطاقة الاسم
+  opened: 1.22.11.0.154
 footnote:
   en: Footnote
   ar: حاشية
@@ -253,6 +257,19 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.0.154] - 2026-12-25 · nametag
+
+### Added
+- **Every entry is named by the category he filed it under.** The ledger row, the account and card lists, the detail card and the split sheet all call it what he chose, instead of repeating what he typed as a title.
+
+### Changed
+- **His own words stay inside the entry.** The description reads as a muted line under the name and the note keeps its own row, so "Carrefour" and the note are still there when he opens the entry; the row is the category, and what he typed belongs to the entry, not to its title.
+- **The category pill under the title is gone.** One name for one thing; the category's colour stays on the dot at the start of the row.
+- **A row with no category of its own names its type.** A transfer says Transfer, money in and out say Income and Expense, and a split says Split with its count in the pill under it.
+- **A debt entry says Lent or Borrowed** and moves the person into a chip under it; the note stays on the person's page.
+- **A split's count reads as a count.** "2 split categories", and «فئتان» for two in Arabic, instead of a numeral glued onto a heading.
 
 
 ## [1.22.10.1.153] - 2026-12-25 · footnote
@@ -1348,6 +1365,19 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.0.154] - 2026-12-25 · nametag
+
+### مضاف
+- **كل قيد يُسمّى بالفئة التي صنّفه تحتها.** صفّ المعاملات وصفوف الحسابات والبطاقات وبطاقة التفاصيل ونافذة التقسيم تناديه بما اختاره، بدل تكرار ما كتبه عنواناً.
+
+### متغير
+- **كلماته تبقى داخل القيد.** الوصف يُقرأ سطراً باهتاً تحت الاسم، والملاحظة تحتفظ بسطرها، فيبقى «كارفور» والملاحظة موجودين عند فتح القيد؛ الصفّ هو الفئة، وما كتبه يخصّ القيد لا عنوانه.
+- **شارة الفئة تحت العنوان اختفت.** اسم واحد لشيء واحد، ولون الفئة يبقى على النقطة في أول الصف.
+- **الصفّ الذي لا فئة له يقول نوعه.** التحويل يقول تحويل، والداخل والخارج يقولان دخل ومصروف، والتقسيم يقول تقسيم ومعه عدده في الشارة تحته.
+- **قيد الدين يقول أُقرض أو استُلف** وينزل بالشخص إلى شارة تحته، والملاحظة تبقى في صفحة الشخص.
+- **عدد التقسيم يُقرأ عدداً.** «فئتان» للاثنين و«فئات مقسّمة» من ثلاثة إلى عشرة، بدل رقم ملصوق على عنوان.
 
 
 ## [1.22.10.1.153] - 2026-12-25 · footnote
