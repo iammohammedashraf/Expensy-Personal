@@ -263,6 +263,12 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.11.3.157] - 2026-12-25 · nametag
+
+### Fixed
+- **The row keeps its own title, and the category keeps its chip.** The category's name stands in for the title only when the entry has no title of its own; the chip is back under the row, and the card that opens from it keeps its Category row.
+
+
 ## [1.22.11.2.156] - 2026-12-25 · weld
 
 ### Fixed
@@ -1381,6 +1387,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.3.157] - 2026-12-25 · nametag
+
+### مصلح
+- **الصفّ يحتفظ بعنوانه، والفئة تحتفظ بشارتها.** اسم الفئة يحلّ محلّ العنوان فقط حين لا يكون للقيد عنوان، والشارة عادت تحت الصفّ، والبطاقة التي تُفتح منه تحتفظ بسطر الفئة.
 
 
 ## [1.22.11.2.156] - 2026-12-25 · weld
