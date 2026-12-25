@@ -2279,9 +2279,13 @@ class _CardDeckState extends State<_CardDeck> {
 /// Face of a Paylater/BNPL card: what is owed, what is still available and
 /// when the next payment is due. No card number or holder name.
 List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) {
-  final owed = app.getEffectiveBalance(acc).abs();
+  // Both figures come from what the card owes, not from its posted balance
+  // alone: a paylater purchase becomes an instalment plan and never touches the
+  // balance, so this face used to read "owed 0" and "available = the limit" on
+  // a card with purchases on it. 1.22.11.6.160.
+  final owed = app.cardOwed(acc);
   final limit = acc.creditLimit ?? 0;
-  final available = acc.availableCredit;
+  final available = app.cardAvailable(acc);
   Widget stat(String label, String value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2636,7 +2640,7 @@ class _RealWorldCard extends StatelessWidget {
                           Expanded(
                             child: _faceFigure(
                               label: l10n.creditCard_availableCredit,
-                              value: _amt(app, acc.availableCredit!, acc.currency),
+                              value: _amt(app, app.cardAvailable(acc)!, acc.currency),
                               end: true,
                             ),
                           ),
