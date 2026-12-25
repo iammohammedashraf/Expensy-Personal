@@ -11,7 +11,10 @@ name: Review gate
 # being judged, and it is the only place that holds `statuses: write`.
 #
 # What publishes success:
-#   - a PR Agent run on this exact head completed successfully, and
+#   - a PR Agent run on this exact head completed successfully AND its review step actually
+#     ran. A run can conclude success while reviewing nothing: a push whose push handling is
+#     off, or a fork head the reviewer refuses, both end green having read no code. That is
+#     not evidence and does not pass this gate.
 #   - every inline finding the reviewer posted on this head carries a disposition.
 #
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
@@ -171,15 +174,33 @@ jobs:
 
           print("Head %s: %d run(s) of the reviewer, %d finding(s) posted on this head, "
                 "%d comment(s) on the pull request." % (head, len(runs), len(findings), len(notes)))
+          def reviewed(run_id):
+              """True only when this run's review step ran and succeeded.
+
+              A run's conclusion says how the run ended, not whether it reviewed anything: on
+              25 December a push to a pull request ran "Skipping action: synchronize", did
+              nothing at all, concluded success, and this gate published success for a head
+              nobody had read. A run whose review step was skipped is not evidence.
+              """
+              jobs = get("/repos/%s/actions/runs/%s/jobs" % (REPO, run_id)).get("jobs") or []
+              for job in jobs:
+                  if (job.get("name") or "") != "review":
+                      continue
+                  for step in job.get("steps") or []:
+                      if (step.get("name") or "") == "Review the pull request":
+                          return step.get("conclusion") == "success"
+              return False
+
           done = [r for r in runs
-                  if r.get("status") == "completed" and r.get("conclusion") == "success"]
+                  if r.get("status") == "completed" and r.get("conclusion") == "success"
+                  and reviewed(r.get("id"))]
           if not done:
               if any(r.get("status") != "completed" for r in runs):
                   state, target = "IN-PROGRESS", "pending"
                   detail = "the reviewer is still reading this head"
               elif runs:
                   state, target = "FAILED", "failure"
-                  detail = "the review on this head did not finish (%s)" % ", ".join(
+                  detail = "no review ran on this head (run conclusions: %s)" % ", ".join(
                       sorted({str(r.get("conclusion")) for r in runs}))
               else:
                   state, target = "NOT-RUN", "failure"
