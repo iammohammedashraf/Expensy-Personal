@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.4.158';
-const String kChangelogBuild = '158';
-const String kChangelogWork = 'nametag';
-const String kChangelogVersionName = 'Nametag';
+const String kChangelogVersion = '1.22.11.5.159';
+const String kChangelogBuild = '159';
+const String kChangelogWork = 'credit-figure';
+const String kChangelogVersionName = 'Credit Figure';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'credit-figure': ChangelogWork('credit-figure', 'Credit Figure', 'رقم الائتمان', '1.22.11.5.159'),
   'weld': ChangelogWork('weld', 'Weld', 'لحام', '1.22.11.2.156'),
   'nametag': ChangelogWork('nametag', 'Nametag', 'بطاقة الاسم', '1.22.11.0.154'),
   'footnote': ChangelogWork('footnote', 'Footnote', 'حاشية', '1.22.10.0.152'),
@@ -103,6 +104,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.5.159', '2026-12-25', 'credit-figure', 'credit-figure', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A credit figure needs a limit behind it', 'A card with no limit shows no credit figure anywhere - not on its page, not on its face in the Cards tab, not in the total Home sums. What it used to print there was the account\'s own balance under a credit label', 'رقم الائتمان محتاج حد وراه', 'الكارت اللي مفيش له حد مش بيعرض رقم ائتمان في أي مكان - لا في صفحته، ولا على وشّه في تاب الكروت، ولا في الإجمالي اللي الرئيسية بتجمعه. اللي كان بيطبعه هناك هو رصيد الحساب نفسه تحت اسم ائتمان', null),
+  ]),
   ChangelogEntry('1.22.11.4.158', '2026-12-25', 'nametag', 'nametag', <ChangelogLine>[
     ChangelogLine('Fixed', 'The row keeps its own title, and the category keeps its chip', 'The category\'s name stands in for the title only when the entry has no title of its own; the chip is back under the row, and the card that opens from it keeps its Category row', 'الصفّ يحتفظ بعنوانه، والفئة تحتفظ بشارتها', 'اسم الفئة يحلّ محلّ العنوان فقط حين لا يكون للقيد عنوان، والشارة عادت تحت الصفّ، والبطاقة التي تُفتح منه تحتفظ بسطر الفئة', null),
   ]),

@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+credit-figure:
+  en: Credit Figure
+  ar: رقم الائتمان
+  opened: 1.22.11.5.159
 weld:
   en: Weld
   ar: لحام
@@ -261,6 +265,12 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.5.159] - 2026-12-25 · credit-figure
+
+### Fixed
+- **A credit figure needs a limit behind it.** A card with no limit shows no credit figure anywhere - not on its page, not on its face in the Cards tab, not in the total Home sums. What it used to print there was the account's own balance under a credit label.
 
 
 ## [1.22.11.4.158] - 2026-12-25 · nametag
@@ -1387,6 +1397,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.5.159] - 2026-12-25 · credit-figure
+
+### مصلح
+- **رقم الائتمان محتاج حد وراه.** الكارت اللي مفيش له حد مش بيعرض رقم ائتمان في أي مكان - لا في صفحته، ولا على وشّه في تاب الكروت، ولا في الإجمالي اللي الرئيسية بتجمعه. اللي كان بيطبعه هناك هو رصيد الحساب نفسه تحت اسم ائتمان.
 
 
 ## [1.22.11.4.158] - 2026-12-25 · nametag
