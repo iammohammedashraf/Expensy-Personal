@@ -235,9 +235,12 @@ void main() {
         recurringType: 'installment'));
     await app.load();
 
-    expect(app.totalCardsAvailable, closeTo(4800, 0.01),
-        reason: 'the Visa limit less what it owes; the excluded card and the '
-            'debit card add nothing');
+    // 4,400 rather than 4,800: the room a card has left now subtracts what its
+    // running plans will still bill, so the commitment line below is a figure
+    // to read rather than a second subtraction to make. 1.22.11.6.160.
+    expect(app.totalCardsAvailable, closeTo(4400, 0.01),
+        reason: 'the Visa limit less what it owes, plans included; the excluded '
+            'card and the debit card add nothing');
     expect(app.totalCardsCommitted, closeTo(400, 0.01),
         reason: 'the plan still to be billed on the Visa');
   });
