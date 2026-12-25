@@ -160,7 +160,7 @@ void main() {
       await tester.pumpWidget(buildTestApp(const TransactionsScreen()));
       await tester.pump();
 
-      expect(find.text('Groceries'), findsNothing);
+      expect(find.text('Reactive Sync Item'), findsNothing);
 
       final tx = AppTransaction(
         id: 'tx_reactive_sync',
@@ -176,16 +176,14 @@ void main() {
       });
       await tester.pump();
 
-      // The row is named by the category it was filed under, not by the
-      // description: the entry is in Groceries.
-      expect(find.text('Groceries'), findsOneWidget);
+      expect(find.text('Reactive Sync Item'), findsOneWidget);
 
       await tester.runAsync(() async {
         await provider.deleteTransaction(tx.id);
       });
       await tester.pump();
 
-      expect(find.text('Groceries'), findsNothing);
+      expect(find.text('Reactive Sync Item'), findsNothing);
     });
 
     testWidgets(

@@ -327,11 +327,11 @@ void main() {
       // The certificate's principal is a row of its own, tagged, and it does
       // not move the day's net because a deposit into a certificate is not
       // spending.
-      // The row is named by its category now: the certificate's own name is
-      // not a title any more, so what is pinned here is the row itself - the
-      // category above and the unsigned figure below.
-      expect(find.text(app.categoryDisplayName('sys_investment')),
-          findsOneWidget);
+      expect(find.text('شهادة CIB'), findsOneWidget);
+      // The restored row draws no separate certificate tag: the certificate is
+      // named by its own category pill, whose name is the category's, so what
+      // is pinned here is the row itself - its title above and its unsigned
+      // figure below.
       // The deposit is a movement, not spending: no sign on the figure, and no
       // signed expense anywhere in the ledger for it.
       expect(find.text(formatAmount(50000, 'EGP')), findsOneWidget);
@@ -363,13 +363,13 @@ void main() {
       });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
+      final split = app.transactions.firstWhere((t) => t.id == 'tx_split');
       expect(app.getSplits('tx_split').length, 2);
       await tester.pumpWidget(
           _wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      // Opened the way a person opens it: by tapping the row, which is named
-      // by its type now because a split has no single category to be named by.
-      final row = find.text(signedAmount(600, 'EGP', '-'));
+      // Opened the way a person opens it: by tapping the row.
+      final row = find.text(split.description);
       // The upcoming card above the ledger can push the row past the fold.
       await Scrollable.ensureVisible(tester.element(row), alignment: 0.65);
       await settle(tester);
@@ -510,9 +510,8 @@ void main() {
       await settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
-      // Opened from the certificate's own row: the row is named by its
-      // category now, so it is found by the figure only a deposit carries.
-      final row = find.text(formatAmount(50000, 'EGP'));
+      // Opened from the certificate's own row.
+      final row = find.text('شهادة CIB');
       await tester.ensureVisible(row);
       await tester.tap(row);
       await settle(tester);
