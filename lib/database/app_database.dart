@@ -1066,6 +1066,40 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// A loan payment edit as one step.
+  ///
+  /// The old debit comes back, the new one goes out and the row is written
+  /// inside one transaction. Before this, the two deltas and the row were three
+  /// writes with nothing between them, so a throw in the second or the third
+  /// left the account holding the reversal and not the new debit - money out of
+  /// nowhere, on a row that still said what it said before.
+  Future<void> applyLoanPaymentEdit({
+    required LoanPayment updated,
+    required String? oldAccountId,
+    required double oldDelta,
+    required String? newAccountId,
+    required double newDelta,
+  }) async {
+    await transaction(() async {
+      // One account takes the net in a single write, the way a transaction
+      // edit does: two writes on one row would be two chances to fail.
+      if (oldAccountId != null &&
+          newAccountId != null &&
+          oldAccountId == newAccountId) {
+        final net = oldDelta + newDelta;
+        if (net != 0) await applyBalanceDelta(oldAccountId, net);
+      } else {
+        if (oldAccountId != null && oldDelta != 0) {
+          await applyBalanceDelta(oldAccountId, oldDelta);
+        }
+        if (newAccountId != null && newDelta != 0) {
+          await applyBalanceDelta(newAccountId, newDelta);
+        }
+      }
+      await updateLoanPayment(updated);
+    });
+  }
+
   Future<void> applyUpdateTransactionWithBalance(
       AppTransaction t, double balanceDelta) async {
     await transaction(() async {

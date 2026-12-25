@@ -334,6 +334,22 @@ class DBHelper {
   static Future<void> updateLoanPayment(LoanPayment p) =>
       AppDatabase.instance.updateLoanPayment(p);
 
+  /// The edit's two balance legs and its row in one transaction.
+  static Future<void> applyLoanPaymentEdit({
+    required LoanPayment updated,
+    required String? oldAccountId,
+    required double oldDelta,
+    required String? newAccountId,
+    required double newDelta,
+  }) =>
+      AppDatabase.instance.applyLoanPaymentEdit(
+        updated: updated,
+        oldAccountId: oldAccountId,
+        oldDelta: oldDelta,
+        newAccountId: newAccountId,
+        newDelta: newDelta,
+      );
+
   static Future<void> deleteLoanPayment(String id) =>
       AppDatabase.instance.deleteLoanPayment(id);
 
