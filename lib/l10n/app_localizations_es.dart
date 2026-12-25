@@ -7628,10 +7628,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Accepted. This amount is already recorded on that day, so nothing was added.';
 
   @override
-  String get bank_decidedStatement =>
-      'Accepted. The statement figure was stored on the card.';
-
-  @override
   String get bank_decidedNeedsAccount =>
       'The card this message names is not in the app. Nothing was written.';
 
@@ -7780,14 +7776,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get bank_statementFillTitle =>
-      'Statement messages fill the statement figure';
-
-  @override
-  String get bank_statementFillSub =>
-      'An accepted statement message sets the card\'s statement amount and date.';
-
-  @override
   String get bank_clearTitle => 'Clear the messages I have decided about';
 
   @override
@@ -7849,4 +7837,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bank_unitMessageTwo => 'messages';
+
+  @override
+  String get bank_decidedStatementMessage =>
+      'Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.';
+
+  @override
+  String get bank_statementByEmail =>
+      'This is a statement. It arrives in your email, so the card\'s figure is the one you type - accepting writes nothing.';
+
+  @override
+  String get bank_statementEntryTitle => 'Statement balance';
+
+  @override
+  String get bank_statementEntryIntro =>
+      'Your statement arrives in your email. Type the amount here with the statement it belongs to; the card page shows it while that statement is the open one, and goes back to its own calculation once the cycle moves on.';
+
+  @override
+  String get bank_statementEntryAmount => 'Statement amount';
+
+  @override
+  String get bank_statementEntryDate => 'Statement date';
+
+  @override
+  String get bank_statementEntrySave => 'Save';
+
+  @override
+  String get bank_statementEntryClear =>
+      'Clear it, and use the calculated figure';
+
+  @override
+  String bank_statementEntryCalculated(String amount) {
+    return 'The app\'s own figure right now: $amount';
+  }
+
+  @override
+  String get bank_statementEditHint => 'Tap to type the statement amount';
 }

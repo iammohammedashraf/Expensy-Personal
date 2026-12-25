@@ -1,5 +1,5 @@
-// The card page with a statement figure the bank stated, so the row that says
-// where the figure came from is on stage in both languages.
+// The card page with the statement figure he typed, so the row that says where
+// the figure came from is on stage in both languages.
 import 'dart:convert';
 
 import 'package:drift/native.dart';
@@ -54,19 +54,19 @@ void main() {
       final card = app.accountById('acc_card')!;
       final statement = app.getCreditCardStatement(card);
 
-      // The bank's own number for the statement the card is on: the two
-      // purchases before the statement date, and the one after it left
+      // The number he typed off the statement that arrived in his email: the
+      // two purchases before the statement date, and the one after it left
       // unbilled. A real statement is this, not the whole balance.
       await app.setCardStatement(
         account: card,
         amount: 5000.00,
         closedOn: statement.statementDate,
-        source: StatementSource.bank,
+        source: StatementSource.typed,
       );
       final stored = app.accountById('acc_card')!;
       final after = app.getCreditCardStatement(stored);
       expect(after.statementBalance, 5000.00);
-      expect(after.statementSource, StatementSource.bank);
+      expect(after.statementSource, StatementSource.typed);
       // The three figures reconcile: statement + unbilled is the balance, and
       // available credit is the limit less that same balance.
       expect(after.unbilledBalance, 2420.50);
@@ -91,7 +91,7 @@ void main() {
       final l10n = AppLocalizations.of(
           tester.element(find.byType(CardDetailScreen)))!;
       expect(find.byKey(const Key('statementSource')), findsOneWidget);
-      expect(find.text(l10n.bank_statementSourceBank), findsOneWidget);
+      expect(find.text(l10n.bank_statementSourceTyped), findsOneWidget);
 
       await captureFrame(tester, 'bank-10-statement-source-${entry.key}');
     });

@@ -7687,9 +7687,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'قُبلت. هذا المبلغ مسجّل بالفعل في ذلك اليوم، فلم يُضف شيء.';
 
   @override
-  String get bank_decidedStatement => 'قُبلت. وحُفظ مبلغ الكشف على البطاقة.';
-
-  @override
   String get bank_decidedNeedsAccount =>
       'البطاقة التي تذكرها الرسالة غير موجودة في التطبيق. ولم يُكتب شيء.';
 
@@ -7836,13 +7833,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get bank_statementFillTitle => 'رسائل الكشف تملأ مبلغ الكشف';
-
-  @override
-  String get bank_statementFillSub =>
-      'رسالة كشف مقبولة تضبط مبلغ الكشف وتاريخه على البطاقة.';
-
-  @override
   String get bank_clearTitle => 'حذف الرسائل التي حسمتها';
 
   @override
@@ -7904,4 +7894,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_unitMessageTwo => 'رسالتان';
+
+  @override
+  String get bank_decidedStatementMessage =>
+      'قُبلت. ولم يُكتب شيء: كشف حسابك يصلك على بريدك الإلكتروني، فالمبلغ على البطاقة هو ما تكتبه بنفسك.';
+
+  @override
+  String get bank_statementByEmail =>
+      'هذه رسالة كشف حساب. والكشف يصلك على بريدك الإلكتروني، فمبلغ البطاقة هو ما تكتبه بنفسك، والقبول لا يكتب شيئًا.';
+
+  @override
+  String get bank_statementEntryTitle => 'مبلغ الكشف';
+
+  @override
+  String get bank_statementEntryIntro =>
+      'يصلك كشف الحساب على بريدك الإلكتروني. اكتب المبلغ هنا مع الكشف الذي يخصه، وتعرضه صفحة البطاقة ما دام هذا الكشف هو المفتوح، ثم تعود إلى حسابها الخاص بعد انتهاء الدورة.';
+
+  @override
+  String get bank_statementEntryAmount => 'مبلغ الكشف';
+
+  @override
+  String get bank_statementEntryDate => 'تاريخ الكشف';
+
+  @override
+  String get bank_statementEntrySave => 'حفظ';
+
+  @override
+  String get bank_statementEntryClear => 'إزالته واستخدام المبلغ المحسوب';
+
+  @override
+  String bank_statementEntryCalculated(String amount) {
+    return 'مبلغ التطبيق المحسوب الآن: $amount';
+  }
+
+  @override
+  String get bank_statementEditHint => 'اضغط لكتابة مبلغ الكشف';
 }

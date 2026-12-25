@@ -12800,12 +12800,6 @@ abstract class AppLocalizations {
   /// **'Accepted. This amount is already recorded on that day, so nothing was added.'**
   String get bank_decidedAlready;
 
-  /// No description provided for @bank_decidedStatement.
-  ///
-  /// In en, this message translates to:
-  /// **'Accepted. The statement figure was stored on the card.'**
-  String get bank_decidedStatement;
-
   /// No description provided for @bank_decidedNeedsAccount.
   ///
   /// In en, this message translates to:
@@ -13064,18 +13058,6 @@ abstract class AppLocalizations {
   /// **'{count} hours'**
   String bank_hours(String count);
 
-  /// No description provided for @bank_statementFillTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Statement messages fill the statement figure'**
-  String get bank_statementFillTitle;
-
-  /// No description provided for @bank_statementFillSub.
-  ///
-  /// In en, this message translates to:
-  /// **'An accepted statement message sets the card\'s statement amount and date.'**
-  String get bank_statementFillSub;
-
   /// No description provided for @bank_clearTitle.
   ///
   /// In en, this message translates to:
@@ -13195,6 +13177,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'messages'**
   String get bank_unitMessageTwo;
+
+  /// No description provided for @bank_decidedStatementMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.'**
+  String get bank_decidedStatementMessage;
+
+  /// No description provided for @bank_statementByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a statement. It arrives in your email, so the card\'s figure is the one you type - accepting writes nothing.'**
+  String get bank_statementByEmail;
+
+  /// No description provided for @bank_statementEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement balance'**
+  String get bank_statementEntryTitle;
+
+  /// No description provided for @bank_statementEntryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statement arrives in your email. Type the amount here with the statement it belongs to; the card page shows it while that statement is the open one, and goes back to its own calculation once the cycle moves on.'**
+  String get bank_statementEntryIntro;
+
+  /// No description provided for @bank_statementEntryAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement amount'**
+  String get bank_statementEntryAmount;
+
+  /// No description provided for @bank_statementEntryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement date'**
+  String get bank_statementEntryDate;
+
+  /// No description provided for @bank_statementEntrySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bank_statementEntrySave;
+
+  /// No description provided for @bank_statementEntryClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear it, and use the calculated figure'**
+  String get bank_statementEntryClear;
+
+  /// No description provided for @bank_statementEntryCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s own figure right now: {amount}'**
+  String bank_statementEntryCalculated(String amount);
+
+  /// No description provided for @bank_statementEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to type the statement amount'**
+  String get bank_statementEditHint;
 }
 
 class _AppLocalizationsDelegate

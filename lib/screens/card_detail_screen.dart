@@ -20,7 +20,9 @@ import 'add_transaction_screen.dart';
 import 'transactions_screen.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/transfer_pairs.dart';
+import '../utils/haptics.dart';
 import '../utils/numerals.dart';
+import 'card_statement_screen.dart';
 
 class CardDetailScreen extends StatelessWidget {
   final Account account;
@@ -178,17 +180,39 @@ class CardDetailScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      // The figure is typed, not read: his statement comes by
+                      // email. The label is the way in, so the way in is
+                      // where the figure is.
                       Expanded(
-                        child: Text(
-                          l10n.creditCard_statementBalance,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.2,
-                            color: Ember.muted,
-                          ),
+                        child: InkWell(
+                          key: const Key('statementEdit'),
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () async {
+                            AppHaptics.tap(context, HapticStrength.selection);
+                            await Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) =>
+                                    CardStatementScreen(account: acc)));
+                          },
+                          child: Row(children: [
+                            Flexible(
+                              child: Text(
+                                l10n.creditCard_statementBalance,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
+                                  color: Ember.muted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Icon(Icons.edit_outlined,
+                                size: 12,
+                                color: Ember.faint,
+                                semanticLabel: l10n.bank_statementEditHint),
+                          ]),
                         ),
                       ),
                       if (statement.dueDate != null)

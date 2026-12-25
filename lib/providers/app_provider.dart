@@ -123,9 +123,6 @@ class AppSettings {
   /// the app knows.
   String bankDefaultCategory;
 
-  /// Whether an accepted statement message fills the card's statement figure.
-  bool bankStatementFill;
-
   /// The senders whose messages are the bank's: SMS sender ids ("CIB") and
   /// phone numbers, as he typed them. Empty means the reader has not been told
   /// whose messages to read, and it reads nothing until he says.
@@ -201,7 +198,6 @@ class AppSettings {
     this.bankSenderAccounts = const {},
     this.bankScanMonths = 12,
     this.bankDefaultCategory = 'sys_uncategorised',
-    this.bankStatementFill = true,
     this.remindersCards = true,
     this.remindersLoans = true,
     this.remindersCertificates = true,
@@ -243,7 +239,6 @@ class AppSettings {
     'bankSenderAccounts': bankSenderAccounts,
     'bankScanMonths': bankScanMonths,
     'bankDefaultCategory': bankDefaultCategory,
-    'bankStatementFill': bankStatementFill,
     'remindersCards': remindersCards,
     'remindersLoans': remindersLoans,
     'remindersCertificates': remindersCertificates,
@@ -338,7 +333,6 @@ class AppSettings {
       bankSenderAccounts: (j['bankSenderAccounts'] as Map?)?.map((k, v) => MapEntry(k.toString(), v.toString())) ?? const {},
       bankScanMonths: (j['bankScanMonths'] as num?)?.toInt() ?? 12,
       bankDefaultCategory: (j['bankDefaultCategory'] as String?) ?? 'sys_uncategorised',
-      bankStatementFill: (j['bankStatementFill'] as bool?) ?? true,
       remindersCards: (j['remindersCards'] as bool?) ?? true,
       remindersLoans: (j['remindersLoans'] as bool?) ?? true,
       remindersCertificates: (j['remindersCertificates'] as bool?) ?? true,
@@ -1103,7 +1097,6 @@ class AppProvider extends ChangeNotifier {
       case 'bankSenderAccounts': settings.bankSenderAccounts = Map<String, String>.from(value as Map); break;
       case 'bankScanMonths': settings.bankScanMonths = (value as num).toInt(); break;
       case 'bankDefaultCategory': settings.bankDefaultCategory = value as String; break;
-      case 'bankStatementFill': settings.bankStatementFill = value as bool; break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
       case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
     }
@@ -9078,21 +9071,15 @@ class AppProvider extends ChangeNotifier {
       return BankDecision.acceptedNothing;
     }
 
-    if (!isTransfer &&
-        settings.bankStatementFill &&
-        parse?.kind == BankMessageKind.statement) {
-      if (account == null) return BankDecision.needsAccount;
-      final day = date;
-      final closed = DateTime(day.year, day.month, day.day);
-      await updateAccount(account.copyWith(
-        statementAmount: amount,
-        statementAmountDate: closed.toIso8601String(),
-        statementAmountSource: StatementSource.bank.key,
-      ));
+    if (!isTransfer && parse?.kind == BankMessageKind.statement) {
+      // His statement arrives by email, not as a message («كشف الحساب
+      // بيوصلني ايميل»), so a statement message is recognised and nothing
+      // more: accepting it writes nothing, and the figure on the card is the
+      // one he types. Marking it accepted is all this can honestly do.
       await _writeBankDecision(m.id, 'accepted', null);
       await loadBankMessages();
       notifyListeners();
-      return BankDecision.statementStored;
+      return BankDecision.statementMessage;
     }
 
     if (isTransfer) {
@@ -9430,8 +9417,9 @@ class AppProvider extends ChangeNotifier {
     );
   }
 
-  /// Stores a statement figure he typed himself, on the same slot the bank's
-  /// message fills, so the card page has one figure and one source for it.
+  /// Stores the statement figure he typed, with the statement it belongs to.
+  /// This is the only way the slot is filled: the statement arrives in his
+  /// email, and the reader never sets it.
   Future<void> setCardStatement({
     required Account account,
     required double? amount,
@@ -9466,8 +9454,9 @@ enum BankDecision {
   /// the entry rather than doubling it.
   alreadyRecorded,
 
-  /// A statement figure was stored on the card it belongs to.
-  statementStored,
+  /// A statement message was accepted and nothing was written: the statement
+  /// arrives by email, and the card's figure is the one he types.
+  statementMessage,
 
   /// A transfer was written: two legs, one transaction, with its fee if the
   /// message named one.

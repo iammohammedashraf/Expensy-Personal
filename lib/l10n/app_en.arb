@@ -4698,7 +4698,6 @@
   "bank_decidedRejected": "Rejected. Nothing was written.",
   "bank_decidedEntry": "Accepted. The entry was added to the card.",
   "bank_decidedAlready": "Accepted. This amount is already recorded on that day, so nothing was added.",
-  "bank_decidedStatement": "Accepted. The statement figure was stored on the card.",
   "bank_decidedNeedsAccount": "The card this message names is not in the app. Nothing was written.",
   "bank_decidedNothing": "Accepted. This message adds no entry.",
   "bank_statementSourceBank": "from the bank",
@@ -4763,8 +4762,6 @@
       }
     }
   },
-  "bank_statementFillTitle": "Statement messages fill the statement figure",
-  "bank_statementFillSub": "An accepted statement message sets the card's statement amount and date.",
   "bank_clearTitle": "Clear the messages I have decided about",
   "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
   "bank_cleared": "Removed {count} message(s).",
@@ -4791,5 +4788,22 @@
   "bank_unitMonthTwo": "months",
   "bank_unitHourTwo": "hours",
   "bank_unitMinuteTwo": "minutes",
-  "bank_unitMessageTwo": "messages"
+  "bank_unitMessageTwo": "messages",
+  "bank_decidedStatementMessage": "Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.",
+  "bank_statementByEmail": "This is a statement. It arrives in your email, so the card's figure is the one you type - accepting writes nothing.",
+  "bank_statementEntryTitle": "Statement balance",
+  "bank_statementEntryIntro": "Your statement arrives in your email. Type the amount here with the statement it belongs to; the card page shows it while that statement is the open one, and goes back to its own calculation once the cycle moves on.",
+  "bank_statementEntryAmount": "Statement amount",
+  "bank_statementEntryDate": "Statement date",
+  "bank_statementEntrySave": "Save",
+  "bank_statementEntryClear": "Clear it, and use the calculated figure",
+  "bank_statementEntryCalculated": "The app's own figure right now: {amount}",
+  "@bank_statementEntryCalculated": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_statementEditHint": "Tap to type the statement amount"
 }

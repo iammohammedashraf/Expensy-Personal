@@ -363,23 +363,6 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
                   ],
                 ),
                 const Divider(height: 24),
-                // A tile inside a coloured card needs its own Material, or its
-                // ink has nowhere to land.
-                Material(
-                  color: Colors.transparent,
-                  child: SwitchListTile.adaptive(
-                  key: const Key('bank_statement_fill'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.bank_statementFillTitle,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14)),
-                  subtitle: Text(l10n.bank_statementFillSub,
-                      style: const TextStyle(fontSize: 12)),
-                  value: app.settings.bankStatementFill,
-                  onChanged: (v) =>
-                      app.updateSetting('bankStatementFill', v),
-                )),
-                const Divider(height: 24),
                 Material(
                   color: Colors.transparent,
                   child: ListTile(

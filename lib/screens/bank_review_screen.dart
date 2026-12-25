@@ -45,7 +45,7 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
       BankDecision.rejected => l10n.bank_decidedRejected,
       BankDecision.entryWritten => l10n.bank_decidedEntry,
       BankDecision.alreadyRecorded => l10n.bank_decidedAlready,
-      BankDecision.statementStored => l10n.bank_decidedStatement,
+      BankDecision.statementMessage => l10n.bank_decidedStatementMessage,
       BankDecision.transferWritten => l10n.bank_decidedTransfer,
       BankDecision.needsDestination => l10n.bank_decidedNeedsDestination,
       BankDecision.needsCategory => l10n.bank_decidedNeedsCategory,
@@ -87,7 +87,7 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
       BankDecision.transferWritten => l10n.bank_decidedTransfer,
       BankDecision.entryWritten => l10n.bank_decidedEntry,
       BankDecision.alreadyRecorded => l10n.bank_decidedAlready,
-      BankDecision.statementStored => l10n.bank_decidedStatement,
+      BankDecision.statementMessage => l10n.bank_decidedStatementMessage,
       BankDecision.needsDestination => l10n.bank_decidedNeedsDestination,
       BankDecision.needsAccount => l10n.bank_decidedNeedsAccount,
       BankDecision.needsCategory => l10n.bank_decidedNeedsCategory,
@@ -455,6 +455,13 @@ class _BankReviewScreenState extends State<BankReviewScreen> {
                 label: Text(l10n.bank_edit),
               ),
             ),
+          ],
+          if (parse?.kind == BankMessageKind.statement &&
+              !isTransfer) ...[
+            const SizedBox(height: 8),
+            Text(l10n.bank_statementByEmail,
+                style: TextStyle(
+                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.7))),
           ],
           if (m.isPending) ...[
             const SizedBox(height: 10),

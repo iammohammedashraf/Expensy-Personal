@@ -157,30 +157,44 @@ void main() {
     expect(app.bankMessages.first.isPending, isTrue);
   });
 
-  test('an accepted statement stores the figure with its source', () async {
+  test('an accepted statement message writes nothing at all', () async {
+    // His statement comes by email («كشف الحساب بيوصلني ايميل»), so a statement
+    // message can be recognised and accepted, and still write nothing: the
+    // figure on the card is the one he types.
+    final app = await seeded();
+    final card = app.accounts.first;
+    final before = app.getCreditCardStatement(card).statementBalance;
+
+    final m = await store(app,
+        'CIB Credit Card statement for card ending 4821, period ending 25/12/2026. '
+        'Total due EGP 7,420.50. Minimum due EGP 371.03. Due date 10/01/2027.');
+
+    final outcome = await app.decideBankMessage(m, accept: true);
+
+    expect(outcome, BankDecision.statementMessage);
+    expect(app.transactions, isEmpty);
+    expect(app.accounts.first.statementAmount, isNull,
+        reason: 'a message never fills the statement figure');
+    expect(app.getCreditCardStatement(app.accounts.first).statementBalance,
+        before);
+  });
+
+  test('the typed figure is stored, and the card reads it', () async {
     final app = await seeded();
     final card = app.accounts.first;
     final calculated = app.getCreditCardStatement(card);
     final closed = calculated.statementDate!;
 
-    final body =
-        'CIB Credit Card statement for card ending 4821, period ending ${closed.day.toString().padLeft(2, '0')}/'
-        '${closed.month.toString().padLeft(2, '0')}/${closed.year}. '
-        'Total due EGP 7,420.50. Minimum due EGP 371.03. Due date 10/01/2027.';
-    final m = await store(app, body);
+    await app.setCardStatement(
+      account: card,
+      amount: 5000.00,
+      closedOn: closed,
+      source: StatementSource.typed,
+    );
 
-    final outcome = await app.decideBankMessage(m, accept: true);
-
-    expect(outcome, BankDecision.statementStored);
-    final updated = app.accounts.first;
-    expect(updated.statementAmount, 7420.50);
-    expect(updated.statementAmountSource, 'bank');
-
-    final statement = app.getCreditCardStatement(updated);
-    expect(statement.statementBalance, 7420.50,
-        reason: 'the bank figure wins over the calculation while the cycle '
-            'it belongs to is still open');
-    expect(statement.statementSource, StatementSource.bank);
+    final statement = app.getCreditCardStatement(app.accounts.first);
+    expect(statement.statementBalance, 5000.00);
+    expect(statement.statementSource, StatementSource.typed);
   });
 
   test('a statement figure from an older cycle is not used', () async {
