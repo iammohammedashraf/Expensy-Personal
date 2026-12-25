@@ -163,8 +163,17 @@ void main() {
       expect(find.text(l10n.creditCard_allCaughtUp), findsNothing);
       expect(find.text(l10n.creditCard_nothingDueNow), findsOneWidget);
       expect(find.textContaining(l10n.creditCard_stillToBeBilledShort), findsWidgets);
-      expect(find.textContaining(l10n.creditCard_availableAfterInstalments),
-          findsWidgets);
+      // The separate "Available: X" line is gone: the headline figure already
+      // subtracts what the plans will still bill, so a second line subtracted
+      // the same money twice. What the screen must still prove is that the
+      // figure it prints is the commitment-adjusted one. 1.22.11.6.160.
+      // By key, not by text: in Arabic the word for "Available" is also part
+      // of the credit-available label, so a text finder would match the
+      // headline it is meant to be distinguished from.
+      expect(find.byKey(const Key('cardsAvailableAfterLine')), findsNothing);
+      final fawry = app.accounts.firstWhere((a) => a.id == 'acc_fawry');
+      expect(app.cardAvailable(fawry),
+          closeTo((fawry.creditLimit ?? 0) - 1423.88, 0.01));
 
       await captureFrame(tester,
           lang == 'en' ? 'cards-commitment' : 'cards-commitment-$lang');

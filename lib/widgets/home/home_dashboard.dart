@@ -577,8 +577,10 @@ List<_Spec> _buildSpecs() {
         // credit card, and a card with no limit has no figure to add.
         final cards =
             app.accounts.where((a) => a.showsCreditAvailable).toList();
+        // Limit less what each card owes, which for a paylater card is what its
+        // instalment plans will still bill. 1.22.11.6.160.
         final avail = cards.fold<double>(
-            0, (s, a) => s + (a.availableCredit ?? 0));
+            0, (s, a) => s + (app.cardAvailable(a) ?? 0));
         return _TileData(fmt(avail), 'Available · ${cards.length} cards',
             lines: [
               for (final a in cards.take(4))
