@@ -83,6 +83,9 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  # GitHub Models: the reviewer asks the models endpoint with this same token. Without it the
+  # call is refused with a 403 that names the scope.
+  models: read
 
 concurrency:
   group: pr-agent-${{ github.event.pull_request.number || github.event.issue.number }}
@@ -130,9 +133,12 @@ jobs:
         uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # litellm's GitHub Models provider reads GITHUB_API_KEY. It is the workflow's own token:
+          # no new secret, no new account, nothing for anyone to paste.
+          GITHUB_API_KEY: ${{ github.token }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          CONFIG.MODEL: "groq/openai/gpt-oss-120b"
-          CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-20b", "groq/qwen/qwen3.8-27b"]'
+          CONFIG.MODEL: "github/gpt-4.1"
+          CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-120b", "groq/openai/gpt-oss-20b"]'
           # The default is 4 retries on the same model before a fallback is tried, which spends
           # a rate-limited bucket on repeats and waits out the minute it is trying to use. No
           # retry: a 429 moves straight to the next model, and the three-model chain is what
