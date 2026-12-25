@@ -1254,6 +1254,27 @@ class AppProvider extends ChangeNotifier {
   /// the spending not yet billed, and what the running plans will still take.
   /// One figure with one meaning, so the card page cannot show a comfortable
   /// "available" at the top and the true one in a row underneath it.
+  /// What a card still owes, as the faces print it: the posted balance when it
+  /// is debt, plus what the running instalment plans will still bill. A paylater
+  /// purchase does not post to the balance - it becomes a plan - so a paylater
+  /// card's debt lives in the plans, and reading the balance alone answered
+  /// "nothing owed" on a card with purchases on it. 1.22.11.6.160.
+  double cardOwed(Account account) {
+    final posted = getEffectiveBalance(account).abs();
+    final committed = cardCommitment(account.id).stillToBeBilled;
+    return posted + committed;
+  }
+
+  /// What is left on a card: the limit less what it owes, floored at zero. Null
+  /// when there is no limit to report against - a card with no limit has no
+  /// credit figure at all.
+  double? cardAvailable(Account account) {
+    final limit = account.creditLimit ?? 0;
+    if (limit <= 0) return null;
+    final left = limit - cardOwed(account);
+    return left < 0 ? 0 : left;
+  }
+
   double cardSpendableCredit(Account account, CreditCardStatement statement) {
     final limit = statement.creditLimit;
     if (limit <= 0) return 0;
@@ -1304,7 +1325,10 @@ class AppProvider extends ChangeNotifier {
       if (a.isDebit) continue;
       if (!(a.isCard || a.isPaylater)) continue;
       if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
-      final owed = -a.balance;
+      // What each card owes as its own face prints it: posted debt plus what
+      // its running plans will still bill. Reading the balance alone left a
+      // paylater card out of the total entirely.
+      final owed = cardOwed(a);
       if (owed > 0) sum += convertToMain(owed, a.currency);
     }
     return sum;
@@ -1318,10 +1342,12 @@ class AppProvider extends ChangeNotifier {
       if (a.isDebit) continue;
       if (!(a.isCard || a.isPaylater)) continue;
       if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
-      // A paylater card is not a credit facility: what Fawry+ still allows is
-      // owed to a shop, not room a bank gave him, so it is not in this total.
-      if (!a.showsCreditAvailable) continue;
-      sum += convertToMain(a.availableCredit ?? 0, a.currency);
+      // The sum of the figures the faces print, so the header cannot say one
+      // thing above three cards that say another. A card with no limit has no
+      // figure and contributes nothing.
+      final available = cardAvailable(a);
+      if (available == null) continue;
+      sum += convertToMain(available, a.currency);
     }
     return sum;
   }
