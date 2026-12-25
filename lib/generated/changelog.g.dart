@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.1.155';
-const String kChangelogBuild = '155';
-const String kChangelogWork = 'one-card';
-const String kChangelogVersionName = 'One Card';
+const String kChangelogVersion = '1.22.11.2.156';
+const String kChangelogBuild = '156';
+const String kChangelogWork = 'weld';
+const String kChangelogVersionName = 'Weld';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'weld': ChangelogWork('weld', 'Weld', 'لحام', '1.22.11.2.156'),
   'nametag': ChangelogWork('nametag', 'Nametag', 'بطاقة الاسم', '1.22.11.0.154'),
   'footnote': ChangelogWork('footnote', 'Footnote', 'حاشية', '1.22.10.0.152'),
   'debts-settle': ChangelogWork('debts-settle', 'Settle the Debts', 'تسوية الديون', '1.22.9.0.151'),
@@ -102,6 +103,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.2.156', '2026-12-25', 'weld', 'weld', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A loan payment edit is one write', 'The old debit came back, the new one went out and the row was written as three separate writes, so a failure between them left the account holding the reversal and not the new debit. They commit together now, and the balance on screen is read back from the database after they do', 'تعديل دفعة السلفة كتابة واحدة', 'كان الخصم القديم يرجع والجديد يخرج والصفّ يُكتب في ثلاث كتابات منفصلة، فأي فشل بينها يترك الحساب حاملاً المرتجع وبلا الخصم الجديد. صارت تُثبَّت معاً، والرصيد على الشاشة يُقرأ من قاعدة البيانات بعدها', null),
+  ]),
   ChangelogEntry('1.22.11.1.155', '2026-12-25', 'one-card', 'one-card', <ChangelogLine>[
     ChangelogLine('Fixed', 'The card opens the whole work', 'It drew every build of the subject and opened only the newest, so a build that changed nothing in the app - a fix level, a test repair - opened alone and the round it carried sat under a closed header. Every build of the running card is open with it now, and the older subjects below stay closed rows', 'الكارت يفتح العمل كله', 'كان يرسم كل بناء في الموضوع ويفتح الأحدث وحده، فالبناء الذي لم يغيّر شيئاً في التطبيق - إصلاح أو إصلاح اختبارات - يُفتح وحده والجولة التي حملها تبقى تحت عنوان مغلق. صار كل بناء في كارت النسخة الحالية مفتوحاً معه، والمواضيع الأقدم تحته تبقى صفوفاً مغلقة', null),
   ]),

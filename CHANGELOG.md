@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+weld:
+  en: Weld
+  ar: لحام
+  opened: 1.22.11.2.156
 nametag:
   en: Nametag
   ar: بطاقة الاسم
@@ -257,6 +261,12 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.2.156] - 2026-12-25 · weld
+
+### Fixed
+- **A loan payment edit is one write.** The old debit came back, the new one went out and the row was written as three separate writes, so a failure between them left the account holding the reversal and not the new debit. They commit together now, and the balance on screen is read back from the database after they do.
 
 
 ## [1.22.11.1.155] - 2026-12-25 · one-card
@@ -1371,6 +1381,12 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.2.156] - 2026-12-25 · weld
+
+### مصلح
+- **تعديل دفعة السلفة كتابة واحدة.** كان الخصم القديم يرجع والجديد يخرج والصفّ يُكتب في ثلاث كتابات منفصلة، فأي فشل بينها يترك الحساب حاملاً المرتجع وبلا الخصم الجديد. صارت تُثبَّت معاً، والرصيد على الشاشة يُقرأ من قاعدة البيانات بعدها.
 
 
 ## [1.22.11.1.155] - 2026-12-25 · one-card
