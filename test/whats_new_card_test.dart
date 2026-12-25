@@ -200,18 +200,16 @@ void main() {
     expect(find.byKey(Key('whatsNewVersion_${firstEarlier.version}')),
         findsOneWidget);
 
-    // A build inside the card opens to its own lines. The newest build of the
-    // card is already open; an older one opens on a tap.
-    final target =
-        card.sections.length > 1 ? card.sections.last : card.sections.first;
-    final row = find.byKey(Key('whatsNewVersion_${target.version}'));
-    await tester.ensureVisible(row);
-    await tester.pumpAndSettle();
-    if (card.sections.length > 1) {
-      await tester.tap(row);
+    // Every build of the running card is open on arrival, not only the newest
+    // one: one card is one piece of work, and a build that changed nothing
+    // must not be the only thing he reads of the round behind it.
+    for (final s in card.sections) {
+      final row = find.byKey(Key('whatsNewVersion_${s.version}'));
+      await tester.ensureVisible(row);
       await tester.pumpAndSettle();
+      expect(find.text(s.lines.first.title), findsOneWidget,
+          reason: '${s.version} is open with the card');
     }
-    expect(find.text(target.lines.first.title), findsOneWidget);
     await _settleFonts(tester);
   });
 
@@ -232,8 +230,8 @@ void main() {
     expect(find.text('نسخ سابقة'), findsOneWidget);
     expect(find.text('جولة سريعة (اختياري)'), findsOneWidget);
     expect(find.text('صنعه محمد أشرف'), findsOneWidget);
-    // His four headings, from the record's own kinds. Only the open section's
-    // headings are drawn; the builds below it are rows until he opens one.
+    // His four headings, from the record's own kinds. Every build of the card
+    // is open, so the headings of all of them are drawn.
     final open = cardSince(kAppVersion, kOlder).sections.first;
     for (final label in ['مضاف', 'متغير', 'مصلح', 'محذوف']) {
       if (open.lines.any((l) => _kindAr(l.kind) == label)) {
@@ -306,6 +304,72 @@ void main() {
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await shot('whats-new-behind-$lang-earlier');
+    }
+  });
+
+  testWidgets('frames: from 151 the whole Footnote card is open',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'whats_new_installed': true});
+    await _loadFonts();
+    tester.view.devicePixelRatio = 3.0;
+    // Tall enough to hold the whole card: the point of the frame is that the
+    // round is open, and a cut frame would not show it.
+    tester.view.physicalSize = const Size(1170, 4200);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Directory('build/screenshots').createSync(recursive: true);
+
+    Future<void> shot(String name) async {
+      final boundary =
+          tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('build/screenshots/$name.png')
+            .writeAsBytesSync(data!.buffer.asUint8List());
+      });
+      expect(File('build/screenshots/$name.png').lengthSync(),
+          greaterThan(20000));
+    }
+
+    // The build he was on before this round: the fee series and the instalment
+    // revamp both land after it, in one card.
+    const from = '1.22.9.0.151';
+    final card = cardSince(kAppVersion, from);
+    expect(card.sections.map((s) => s.version).toList(),
+        containsAll(<String>['1.22.10.1.153', '1.22.10.0.152']),
+        reason: 'the card he opens holds both builds of the round');
+
+    for (final lang in ['en', 'ar']) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(
+          WhatsNewScreen(key: ValueKey('from151-$lang'), rangeFrom: from),
+          locale: Locale(lang)));
+      await tester.pumpAndSettle();
+      // Both builds are open without a tap: the round's own line and the
+      // build that carried it are drawn in the same frame.
+      for (final s in card.sections) {
+        final first = lang == 'ar' && s.lines.first.titleAr.isNotEmpty
+            ? s.lines.first.titleAr
+            : s.lines.first.title;
+        final last = lang == 'ar' && s.lines.last.titleAr.isNotEmpty
+            ? s.lines.last.titleAr
+            : s.lines.last.title;
+        expect(find.text(first), findsOneWidget,
+            reason: '${s.version} opens with the card, $lang');
+        expect(find.text(last), findsOneWidget,
+            reason: '${s.version} reads to its last line, $lang');
+      }
+      await shot('whats-new-from-151-$lang');
+      // The card is taller than the sheet, so the second frame is the same
+      // card read to its last line: the round's fixes, not only its top.
+      final tail = card.sections.last.lines.last;
+      final tailText =
+          lang == 'ar' && tail.titleAr.isNotEmpty ? tail.titleAr : tail.title;
+      await tester.ensureVisible(find.text(tailText));
+      await tester.pumpAndSettle();
+      await shot('whats-new-from-151-$lang-tail');
     }
   });
 }

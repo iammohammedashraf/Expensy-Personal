@@ -463,11 +463,15 @@ class CardWithSections extends StatelessWidget {
             key: const Key('whatsNewCardName'),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
-        for (var i = 0; i < sections.length; i++)
+        // One card is one piece of work, so all of it is open: the round's
+        // builds and the build that carried them read as one state. A build
+        // that changed nothing - a fix level, a test repair - must never be
+        // the only thing he sees of a round he approved.
+        for (final section in sections)
           SkippedVersionSection(
-            notes: _sectionNotes(sections[i]),
+            notes: _sectionNotes(section),
             isAr: isAr,
-            initiallyOpen: i == 0,
+            initiallyOpen: true,
           ),
       ]),
     );
@@ -486,9 +490,10 @@ class SkippedVersionSection extends StatefulWidget {
   final ReleaseNotes notes;
   final bool isAr;
 
-  /// A build inside the card opens on its own: the card is the whole subject,
-  /// and its newest build is what he came to read. An older card below starts
-  /// closed, because it is a door, not the reading.
+  /// Every build of the running card opens on arrival: the card is the whole
+  /// subject, and what he came to read is the work, not the newest number on
+  /// it. An older card below starts closed, because it is a door, not the
+  /// reading.
   final bool initiallyOpen;
   @override
   State<SkippedVersionSection> createState() => _SkippedVersionSectionState();
@@ -662,7 +667,9 @@ class _KindGroupsState extends State<KindGroups> {
     final count = n.items.where((it) => it.kind == kind).length;
     final open = !_closed.contains(kind);
     return InkWell(
-      key: Key('whatsNewSection_${kind.name}'),
+      // The version is in the key because more than one build of a card can
+      // be open at once, and two sections would otherwise share a key.
+      key: Key('whatsNewSection_${n.version}_${kind.name}'),
       borderRadius: BorderRadius.circular(10),
       onTap: () => setState(() {
         if (!_closed.remove(kind)) _closed.add(kind);
