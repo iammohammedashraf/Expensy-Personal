@@ -211,7 +211,8 @@ void main() {
 
     expect(find.text(firstItem.title), findsOneWidget,
         reason: 'every section starts open');
-    final header = find.byKey(Key('whatsNewSection_${firstKind.name}'));
+    final header = find.byKey(
+        Key('whatsNewSection_${card.version}_${firstKind.name}'));
     expect(header, findsOneWidget);
     // The header carries a count in the app's own numerals, so a closed
     // section still says how much it holds.

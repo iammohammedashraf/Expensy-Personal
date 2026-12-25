@@ -200,18 +200,16 @@ void main() {
     expect(find.byKey(Key('whatsNewVersion_${firstEarlier.version}')),
         findsOneWidget);
 
-    // A build inside the card opens to its own lines. The newest build of the
-    // card is already open; an older one opens on a tap.
-    final target =
-        card.sections.length > 1 ? card.sections.last : card.sections.first;
-    final row = find.byKey(Key('whatsNewVersion_${target.version}'));
-    await tester.ensureVisible(row);
-    await tester.pumpAndSettle();
-    if (card.sections.length > 1) {
-      await tester.tap(row);
+    // Every build of the running card is open on arrival, not only the newest
+    // one: one card is one piece of work, and a build that changed nothing
+    // must not be the only thing he reads of the round behind it.
+    for (final s in card.sections) {
+      final row = find.byKey(Key('whatsNewVersion_${s.version}'));
+      await tester.ensureVisible(row);
       await tester.pumpAndSettle();
+      expect(find.text(s.lines.first.title), findsOneWidget,
+          reason: '${s.version} is open with the card');
     }
-    expect(find.text(target.lines.first.title), findsOneWidget);
     await _settleFonts(tester);
   });
 
@@ -232,8 +230,8 @@ void main() {
     expect(find.text('نسخ سابقة'), findsOneWidget);
     expect(find.text('جولة سريعة (اختياري)'), findsOneWidget);
     expect(find.text('صنعه محمد أشرف'), findsOneWidget);
-    // His four headings, from the record's own kinds. Only the open section's
-    // headings are drawn; the builds below it are rows until he opens one.
+    // His four headings, from the record's own kinds. Every build of the card
+    // is open, so the headings of all of them are drawn.
     final open = cardSince(kAppVersion, kOlder).sections.first;
     for (final label in ['مضاف', 'متغير', 'مصلح', 'محذوف']) {
       if (open.lines.any((l) => _kindAr(l.kind) == label)) {
@@ -306,6 +304,78 @@ void main() {
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await shot('whats-new-behind-$lang-earlier');
+    }
+  });
+
+  testWidgets('frames: a card with more than one build opens all of them',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'whats_new_installed': true});
+    await _loadFonts();
+    tester.view.devicePixelRatio = 3.0;
+    // Tall enough to hold the whole card: the point of the frame is that the
+    // round is open, and a cut frame would not show it.
+    tester.view.physicalSize = const Size(1170, 4200);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Directory('build/screenshots').createSync(recursive: true);
+
+    Future<void> shot(String name) async {
+      final boundary =
+          tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('build/screenshots/$name.png')
+            .writeAsBytesSync(data!.buffer.asUint8List());
+      });
+      expect(File('build/screenshots/$name.png').lengthSync(),
+          greaterThan(20000));
+    }
+
+    // The card itself, drawn with the subject that has more than one build in
+    // the record. It is drawn directly rather than through the sheet because
+    // the sheet opens on the card of whatever build is running, and this pins
+    // the rule for any card that grows a second build - not only the one that
+    // happened to be newest when the test was written.
+    final footnote = buildsOfCard('footnote');
+    expect(footnote.length, greaterThan(1),
+        reason: 'the card this pins has more than one build');
+    final sections = <CardSection>[
+      for (final e in footnote)
+        CardSection(e, kChangelogWorks[e.work]?.en ?? e.work,
+            kChangelogWorks[e.work]?.ar ?? e.work),
+    ];
+
+    for (final lang in ['en', 'ar']) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: CardWithSections(
+                cardName: 'Footnote',
+                sections: sections,
+                colour: const Color(0xFFFF6F5E),
+                isAr: lang == 'ar',
+              ),
+            ),
+          ),
+          locale: Locale(lang)));
+      await tester.pumpAndSettle();
+      // Every build is open without a tap, first line to last.
+      for (final s in sections) {
+        final first = lang == 'ar' && s.lines.first.titleAr.isNotEmpty
+            ? s.lines.first.titleAr
+            : s.lines.first.title;
+        final last = lang == 'ar' && s.lines.last.titleAr.isNotEmpty
+            ? s.lines.last.titleAr
+            : s.lines.last.title;
+        expect(find.text(first), findsOneWidget,
+            reason: '${s.entry.version} opens with the card, $lang');
+        expect(find.text(last), findsOneWidget,
+            reason: '${s.entry.version} reads to its last line, $lang');
+      }
+      await shot('card-sections-open-$lang');
     }
   });
 }
