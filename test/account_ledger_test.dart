@@ -199,4 +199,44 @@ void main() {
       expect(ids('all').length, rows().length);
     });
   });
+
+  group('a row the schedule still owes him', () {
+    LedgerRow due(String id, DateTime date, {double amount = -500}) =>
+        LedgerRow(
+          id: id,
+          kind: LedgerKind.gam3yaTurn,
+          date: date,
+          amount: amount,
+          currency: 'EGP',
+          label: 'Circle',
+          pending: true,
+        );
+
+    test('sits on the day it is due, under what already moved', () {
+      final rows = mergeLedgerRows(
+        accountId: 'acc',
+        transactions: [_tx('t', date: DateTime(2026, 12, 20))],
+        lends: const [],
+        gam3yaPayments: const [],
+        loanPayments: const [],
+        pendingRows: [
+          due('due:same-day', DateTime(2026, 12, 20)),
+          due('due:later', DateTime(2026, 12, 25)),
+        ],
+      );
+      expect(rows.map((r) => r.id).toList(),
+          ['due:later', 'tx:t', 'due:same-day']);
+      expect(rows.last.pending, isTrue);
+      expect(rows.first.pending, isTrue);
+      expect(rows[1].pending, isFalse);
+    });
+
+    test('is money in / out, never income and never spending', () {
+      final row = due('due:g0', DateTime(2026, 12, 20));
+      expect(ledgerRowMatchesFilter(row, 'dw'), isTrue);
+      expect(ledgerRowMatchesFilter(row, 'income'), isFalse);
+      expect(ledgerRowMatchesFilter(row, 'expense'), isFalse);
+      expect(ledgerRowMatchesFilter(row, 'all'), isTrue);
+    });
+  });
 }

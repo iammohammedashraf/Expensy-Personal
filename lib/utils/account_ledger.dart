@@ -30,6 +30,10 @@ class LedgerRow {
   /// The row's own words, from the record it was read from.
   final String label;
 
+  /// True when the money has not moved yet: the row is a schedule's promise,
+  /// drawn on the day it is due and never counted as money already gone.
+  final bool pending;
+
   /// The transaction behind the row, when the row is one.
   final AppTransaction? transaction;
 
@@ -40,6 +44,7 @@ class LedgerRow {
     required this.amount,
     required this.currency,
     required this.label,
+    this.pending = false,
     this.transaction,
   });
 
@@ -64,8 +69,11 @@ bool ledgerTxMatches(AppTransaction t, String filter) {
           (t.isTransfer ||
               t.categoryId == 'sys_deposit' ||
               t.categoryId == 'sys_withdraw');
+    case 'all':
+      return true;
   }
-  return true;
+  // A chip the app does not name shows nothing rather than everything.
+  return false;
 }
 
 /// Which rows each chip shows, over the merged list.
@@ -83,6 +91,13 @@ bool ledgerRowMatchesFilter(LedgerRow row, String filter) {
 
 /// Every row of one account's list, newest first.
 ///
+/// [pendingRows] are the rows a schedule still owes him, built by the caller
+/// from the schedule's own arithmetic and its own amount. They are not read
+/// from a table, because nothing has been written yet: each sits on the day it
+/// is due, is drawn as pending, and never counts towards a day's total until
+/// the money moves. A row that has moved always sits above a row that has not,
+/// when they share a day.
+///
 /// [transactions] are the account's transactions, already carrying whatever
 /// the caller folds or hides (a fee, the second leg of a pair); the merge does
 /// not second-guess them. The other three lists are read from their own
@@ -99,6 +114,7 @@ List<LedgerRow> mergeLedgerRows({
   required Iterable<LendedMoney> lends,
   required Iterable<Gam3yaPaymentRecord> gam3yaPayments,
   required Iterable<LoanPayment> loanPayments,
+  Iterable<LedgerRow> pendingRows = const [],
   String Function(String personId)? personName,
   String Function(String gam3yaId)? gam3yaName,
   String Function(String loanId)? loanName,
@@ -156,9 +172,13 @@ List<LedgerRow> mergeLedgerRows({
     ));
   }
 
+  rows.addAll(pendingRows);
+
   rows.sort((a, b) {
     final byDate = b.date.compareTo(a.date);
     if (byDate != 0) return byDate;
+    // What happened first, what is still due under it.
+    if (a.pending != b.pending) return a.pending ? 1 : -1;
     // Two rows of one day keep a stable order whatever order they arrived in.
     return a.id.compareTo(b.id);
   });
