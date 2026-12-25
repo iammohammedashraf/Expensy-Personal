@@ -252,4 +252,61 @@ void main() {
       await captureFrame(tester, 'cards-available-credit-$lang');
     });
   }
+
+  group('a card with no limit shows no credit figure', () {
+    for (final lang in ['en', 'ar']) {
+      testWidgets('the Cards tab says nothing about credit ($lang)',
+          (tester) async {
+        await loadTestFonts();
+        await initializeDateFormatting(lang);
+        Numerals.setLanguageCode(lang);
+        ServiceLocalizations.setLanguageCode(lang);
+        addTearDown(() => Numerals.setLanguageCode('en'));
+        addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': lang}),
+        });
+        tester.view.physicalSize = const Size(1170, 2532);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final app = AppProvider();
+        await app.load();
+        app.settings.currency = 'EGP';
+        app.settings.appFont = 'inter';
+        // The card he photographed: a card with a balance and no limit typed
+        // against it. It used to print that balance under "Credit available".
+        await app.addAccount(Account(
+          id: 'acc_nolimit',
+          name: 'Fawry',
+          type: 'paylater',
+          balance: -1200,
+          currency: 'EGP',
+          colorValue: 0xFF3949AB,
+        ));
+        await app.load();
+        app.settings.currency = 'EGP';
+        app.settings.appFont = 'inter';
+
+        await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
+        await settle(tester);
+        final l10n =
+            AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
+        await tester.tap(find.text(l10n.accounts_tabCards));
+        await settle(tester);
+
+        // The word survives once, in the tab's own header. What is gone is the
+        // figure under it on the card, and the label that stood above that
+        // figure - a card with no limit has nothing to report.
+        expect(find.text(l10n.creditCard_availableCredit.toUpperCase()),
+            findsOneWidget);
+        // The figure itself cannot be told apart by its text here: a card with
+        // no limit owes its balance, so "1,200.00 EGP" is also the owed line.
+        // The label above the figure is the proof - it appears once, in the
+        // tab's header, and not on the card.
+        await captureFrame(tester, 'cards-no-limit-$lang');
+      });
+    }
+  });
 }
