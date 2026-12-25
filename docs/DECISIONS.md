@@ -216,3 +216,29 @@ when the generated file disagrees with the record.
 before the tag so the tag cuts on the head that was built; a pull request round
 trip in between is one more chance for something else to merge and for the tag
 to cut on the wrong tree.
+
+## D-008 - The category chip stays on a row that has no title of its own
+
+**Decided** by Mohamed, Dec 25, 2026, at 12:23, asked at 08:22 with the row and
+the card drawn both ways: "اوافق علي قرارك. تفضل ظاهرة." - the chip stays
+visible.
+
+**The question.** After the correction that put the row's title back to the
+entry's own words, an untitled entry reads its category name twice: as its
+title, and as the chip under it. The alternative was to hide the chip on exactly
+those rows. It went to him rather than being settled by a default, because his
+correction that morning was that the chips had been taken away at all.
+
+**The rule.** The chip stays where it always was, on every row, including a row
+whose title is the category name. Nothing hides it, and no later round hides it
+on his behalf. The question was asked and answered; a default did not decide it.
+
+**What this does not cover.** The card's category row is a different thing. For
+an untitled entry the card printed the category as its title and again as a row,
+because 444d1bb9 removed the guard that suppressed that case. The guard returns
+in the next build. That is not a reversal of this decision: the row keeps its
+chip, and the card stops printing the same name twice.
+
+**Two defects found after the fact.** The read of the head that shipped this
+evening also found a blank title in an untitled entry's delete confirm. Both
+defects are carried in the next build rather than dropped.
