@@ -6353,6 +6353,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 part} other{{countText} parts}}'**
   String transactions_splitParts(int count, String countText);
 
+  /// No description provided for @transactions_splitCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 split category} other{{countText} split categories}}'**
+  String transactions_splitCategories(int count, String countText);
+
   /// No description provided for @transactions_repeatsBadge.
   ///
   /// In en, this message translates to:

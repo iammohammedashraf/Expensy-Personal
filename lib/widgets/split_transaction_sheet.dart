@@ -144,6 +144,8 @@ class SplitTransactionSheet extends StatelessWidget {
                           splitLabel: l10n.chip_split,
                           correctionLabel: l10n.correction_title,
                           transferLabel: l10n.transfer_transfer,
+                          incomeLabel: l10n.transactions_income,
+                          expenseLabel: l10n.add_transaction_expense,
                           correctionDepositLabel: l10n.correction_deposit,
                           correctionWithdrawalLabel:
                               l10n.correction_withdrawal,

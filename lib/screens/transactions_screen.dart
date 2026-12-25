@@ -1422,6 +1422,8 @@ class _TxTile extends StatelessWidget {
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
           splitLabel: AppLocalizations.of(context)!.chip_split,
           correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
+          incomeLabel: AppLocalizations.of(context)!.transactions_income,
+          expenseLabel: AppLocalizations.of(context)!.add_transaction_expense,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
       isSelected: isSelected,
@@ -1565,36 +1567,25 @@ class _LendedTile extends StatelessWidget {
                   size: 20,
                 ),
               ),
+        // A debt entry has no category to be named by, so it is named by what
+        // it is - Lent or Borrowed - the same way a transfer is named by its
+        // type. Who it is with moves down to the chips, and the note stays
+        // inside the entry, on the person's page.
         title: Text(
-          l.notes.isNotEmpty
-              ? l.notes
-              : (isLent
-                  ? l10n.transactions_lentTo(
-                      person?.name ?? l10n.transactions_unknown)
-                  : l10n.transactions_borrowedFrom(
-                      person?.name ?? l10n.transactions_unknown)),
+          isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
-        // Coloured chips like the other rows: person (when a note is the
-        // title), account, lent/borrowed, and settled / due / unsettled.
+        // Coloured chips like the other rows: the person, the account, and
+        // settled / due / unsettled. The lent/borrowed chip is gone because
+        // the title now says it.
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Wrap(spacing: 6, runSpacing: 3, children: [
-            if (l.notes.isNotEmpty)
-              TintedPill(
-                  label: isLent
-                      ? l10n.transactions_lentTo(
-                          person?.name ?? l10n.transactions_unknown)
-                      : l10n.transactions_borrowedFrom(
-                          person?.name ?? l10n.transactions_unknown),
-                  color: personColor),
+            TintedPill(
+                label: person?.name ?? l10n.transactions_unknown,
+                color: personColor),
             if (acc != null)
               TintedPill(label: acc.name, color: Color(acc.colorValue)),
-            TintedPill(
-                label: isLent
-                    ? l10n.transactions_lent
-                    : l10n.transactions_borrowed,
-                color: amountColor),
             TintedPill(
                 label: l.isSettled
                     ? l10n.transactions_settled

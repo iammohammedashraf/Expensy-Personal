@@ -3619,6 +3619,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String transactions_splitCategories(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText فئة مقسّمة',
+      many: '$countText فئة مقسّمة',
+      few: '$countText فئات مقسّمة',
+      two: 'فئتان',
+      one: 'فئة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get transactions_repeatsBadge => 'متكرر';
 
   @override

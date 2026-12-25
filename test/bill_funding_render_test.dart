@@ -19,6 +19,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/widgets/ember_date_sheet.dart';
+import 'package:expensy/widgets/transactions/transaction_row.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -242,8 +243,13 @@ void main() {
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
       await captureFrame(tester, 'bill-ledger-$lang');
-      expect(find.text(bill.description), findsOneWidget,
+      // The row is named by its category now, not by the description it was
+      // typed with; the description lives inside the entry.
+      expect(find.text(app.categoryDisplayName(bill.categoryId)),
+          findsOneWidget,
           reason: 'one row for the bill, not three');
+      expect(find.text(bill.description), findsNothing,
+          reason: 'the description is not a title any more');
       expect(find.text('200.00 EGP'), findsNothing,
           reason: 'the inflow is folded into the bill');
 
@@ -326,7 +332,13 @@ void main() {
       final salary = app.transactions.firstWhere((t) => t.id == 'tx_salary');
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      await tester.tap(find.text(salary.description).first);
+      // Opened the way a person opens it: by tapping its row, which is named
+      // by its category now.
+      await tester.tap(find
+          .ancestor(
+              of: find.text(app.categoryDisplayName(salary.categoryId)),
+              matching: find.byType(TransactionRow))
+          .first);
       await settle(tester);
       expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
       expect(find.byType(AddTransactionScreen), findsNothing,
@@ -365,7 +377,11 @@ void main() {
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      await tester.tap(find.text(bill.description).first);
+      await tester.tap(find
+          .ancestor(
+              of: find.text(app.categoryDisplayName(bill.categoryId)),
+              matching: find.byType(TransactionRow))
+          .first);
       await settle(tester);
       expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
       expect(find.byKey(const Key('transactionDetailBill')), findsOneWidget,

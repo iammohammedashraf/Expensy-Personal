@@ -285,7 +285,9 @@ void main() {
       Numerals.setLanguageCode(lang);
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      final row = find.text('Metro');
+      // The row is named by its type now: a split has several categories and
+      // cannot be called by one of them, and its description is not a title.
+      final row = find.text(l10nOf(tester).chip_split);
       // The upcoming card above the ledger can push the row past the fold.
       await Scrollable.ensureVisible(tester.element(row), alignment: 0.65);
       await settle(tester);

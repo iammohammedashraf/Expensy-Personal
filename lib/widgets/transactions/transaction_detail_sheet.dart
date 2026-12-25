@@ -67,6 +67,34 @@ class _TransactionDetailCard extends StatelessWidget {
         ? (app.categoryById(cat.parentId!) ?? cat)
         : cat;
     final isIncome = t.type == 'income';
+    final isSplit = app.isTransactionSplit(t.id);
+    // The card is called what the row is called. He ruled that an entry is
+    // named by the category he filed it under, not by a description, a payee
+    // or a note - and the row and the card that opens from it cannot disagree
+    // about the name of the thing.
+    final cardTitle = t.isCorrection
+        ? l10n.correction_title
+        : t.isTransfer
+            ? l10n.transfer_transfer
+            : isSplit
+                ? l10n.chip_split
+                : mainCat != null
+                    ? app.categoryDisplayName(mainCat.id,
+                        fallback: mainCat.name)
+                    : (isIncome
+                        ? l10n.transactions_income
+                        : l10n.add_transaction_expense);
+    // What the entry said in its own words. It is not the title any more, but
+    // it is still the entry's content, so the card keeps it: the payee an
+    // import brought in, the merchant he typed before the form stopped asking.
+    // A transfer's "Transfer out" and a certificate's principal line are the
+    // app's own words, not his, and the card already says both.
+    final ownWords = t.description.trim();
+    final showOwnWords = ownWords.isNotEmpty &&
+        !t.isTransfer &&
+        !t.isCorrection &&
+        ownWords != cardTitle &&
+        !ownWords.startsWith('Certificate Principal:');
     final lines = app.billSharesFor(t.id);
     final ownShare = lines.isEmpty ? null : app.ownShareOf(t);
 
@@ -94,16 +122,7 @@ class _TransactionDetailCard extends StatelessWidget {
                         // description of its own, and its system category is
                         // an internal name. The card names it the same way the
                         // row does.
-                        t.isCorrection
-                            ? l10n.correction_title
-                            : t.isTransfer
-                            ? l10n.transfer_transfer
-                            : t.description.isEmpty
-                                ? (mainCat != null
-                                    ? app.categoryDisplayName(mainCat.id,
-                                        fallback: mainCat.name)
-                                    : t.type)
-                                : t.description,
+                        cardTitle,
                         style: const TextStyle(
                             color: Ember.text,
                             fontSize: 17,
@@ -111,6 +130,19 @@ class _TransactionDetailCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      // His own words about the entry, under its name: inside
+                      // the transaction, where he asked them to stay.
+                      if (showOwnWords)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            ownWords,
+                            style: const TextStyle(
+                                color: Ember.muted, fontSize: 12.5),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       const SizedBox(height: 4),
                       Text(
                         // A correction carries no sign, here or on its row:
@@ -164,7 +196,7 @@ class _TransactionDetailCard extends StatelessWidget {
                     // card was opened from.
                     if (!await showDeleteConfirm(
                       context,
-                      t.isTransfer ? l10n.transfer_transfer : t.description,
+                      cardTitle,
                       detail: (acc != null && toAcc != null)
                           ? AccountBlendPill(arrow: true, accounts: [
                               BlendedAccount(acc.name, Color(acc.colorValue)),
@@ -195,7 +227,12 @@ class _TransactionDetailCard extends StatelessWidget {
                     value: acc.name,
                     accent: Ember.accent,
                   ),
-                if (mainCat != null)
+                // The card's own name IS the category, so a category row
+                // here would print it twice. It stays only where it adds
+                // something the name does not: the transfer's locked category
+                // (which the app owns and he cannot change) and a correction's
+                // direction word.
+                if (mainCat != null && (t.isTransfer || t.isCorrection))
                   EmberRow(
                     // The transfer category is the app's own and cannot be
                     // swapped for another, so the card says so with the same
