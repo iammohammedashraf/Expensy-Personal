@@ -45,3 +45,32 @@ Between 24 and 25 December, pull requests 15, 16, 17, 20 and 21 were merged with
 ## When a head is red
 
 Read the description on `review/pr-agent` first. It names the state: `NOT-RUN`, `IN-PROGRESS`, `FAILED`, `PARTIAL-REVIEW`, `COVERAGE-UNKNOWN`, or `FINDINGS-OPEN` with the ids. Answer findings in one comment. If the review was partial, the fix is a smaller pull request or a reviewer that can read it, not a re-run.
+
+## The two ways a head looked reviewed on 25 December
+
+Both were found on the gate's first day, by reading run logs rather than check colours, and both are now closed. They are written down because the shape of the mistake will come back in another form.
+
+**A run that skipped.** Every push to an open pull request starts a PR Agent run. The action answers a push with `Skipping action: synchronize`, does nothing, and exits zero. The job's step reports success, the run reports success, and the gate published `review/pr-agent` success for head `4799857` of pull request 22 without a line of code having been read. The fix has two halves: the reviewer no longer triggers on `synchronize` at all, so a moved head simply has no run and the gate says `NOT-RUN`; and the gate reads the run log for `Skipping action:` and calls it `NOT-RUN` even if a run like that appears again.
+
+**A run that half-read.** The reviewer publishes whatever chunks succeeded and says so in its comment: "reviewed in 3 chunks ... 2 chunk(s) failed and are not covered". Until the coverage check, the gate counted that as a completed review and went green. Head `3faa263` of pull request 22 was green on a review of half its diff. The fix is the coverage count described above, and the live proof is head `324b085` of pull request 23: `review/pr-agent` red, description `the review did not read the whole diff: 4 chunk(s) failed, 2 file(s) clipped`.
+
+## What a disposition looks like
+
+Good:
+
+- "5053115404 - account_detail_screen.dart: not a defect, this head deletes both parameters from `transactionRowData`, so passing them would now be the error. Emulator tests at 3b263aa green, run 51743526038."
+- "Not a defect: it is a collection-if chain in the list literal at lines 129-141; the reviewer had the tail without the `if` that opens it."
+
+Not good, and the gate cannot tell the difference, which is why this section exists:
+
+- "acknowledged"
+- "will fix later" with no issue and no date
+- a reply on the thread that agrees with the finding and changes nothing
+
+The gate proves an answer exists. It does not prove the answer is right. That part is a person's job, and it is the part that keeps the gate from being a ritual.
+
+## At cut time
+
+A round that is red on `PARTIAL-REVIEW` should not be merged to make the cut. Either the round is split into pull requests that each fit one review, or the reviewer's model is one that can read the whole diff. Splitting is the cheaper of the two and it does not touch the record: one build, one work key, one changelog line per round, with the split living in the pull requests and not in the changelog.
+
+If a head must go in without a verdict, the pull request carries a comment saying so, naming what was checked by hand and naming the next real round as the proof. One head, said out loud. That is the difference between an exception and a habit.
