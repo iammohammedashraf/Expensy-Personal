@@ -67,7 +67,7 @@ void main() {
     final committed = app.cardCommitment('cc').stillToBeBilled;
     expect(committed, closeTo(200.98, 0.01));
     expect(app.getPickerDisplayBalance(card),
-        closeTo(card.availableCredit - committed, 0.01),
+        closeTo(card.availableCredit! - committed, 0.01),
         reason: 'the picker asks what is left, not what the limit is');
     expect(app.getPickerDisplayBalance(card), closeTo(4799.02, 0.01));
   });

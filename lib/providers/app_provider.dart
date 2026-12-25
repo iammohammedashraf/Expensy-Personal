@@ -1207,7 +1207,8 @@ class AppProvider extends ChangeNotifier {
   /// - All other accounts return their stored [Account.balance].
   double getPickerDisplayBalance(Account acc) {
     if (acc.isCredit && (acc.creditLimit ?? 0) > 0) {
-      final left = acc.availableCredit - cardCommitment(acc.id).stillToBeBilled;
+      final left =
+          (acc.availableCredit ?? 0) - cardCommitment(acc.id).stillToBeBilled;
       return left < 0 ? 0 : left;
     }
     return getEffectiveBalance(acc);
@@ -1317,7 +1318,10 @@ class AppProvider extends ChangeNotifier {
       if (a.isDebit) continue;
       if (!(a.isCard || a.isPaylater)) continue;
       if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
-      sum += convertToMain(a.availableCredit, a.currency);
+      // A paylater card is not a credit facility: what Fawry+ still allows is
+      // owed to a shop, not room a bank gave him, so it is not in this total.
+      if (!a.showsCreditAvailable) continue;
+      sum += convertToMain(a.availableCredit ?? 0, a.currency);
     }
     return sum;
   }
