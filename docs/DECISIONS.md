@@ -174,3 +174,45 @@ downstream depends on the extra group.
 **Supersedes** the comment the workflow carried until this date ("later builds of
 the same version land on the same release as new assets"), which described the
 behaviour that replaced 150's file.
+
+## D-007 - A round reaches main as reviewed pieces, and the record commit is exactly five files
+
+**Decided** by Mohamed, Dec 25, 2026, relayed the same morning, after the gate
+repair: the reviewer behind the pull-request gate cannot read a diff beyond
+roughly 150 to 200 changed lines. It split the diff, the chunks were
+rate-limited, and the gate counted a half-read review as a pass. It no longer
+does; a partial review is red, and it stays red on a round of six or seven
+thousand tokens.
+
+**The rule for a round.** A round reaches main as one or more pull requests of
+about 150 to 200 changed lines each, each reviewed whole on its own head, merged
+when green. A round corrected after review takes a fresh pull request rather
+than another push to the same one, because the gate cannot see a review of a
+head that has moved and is not taught to trust the reviewer's own account of
+what it read. A split follows surfaces, one screen's change with its own tests,
+never directories: a test rewrite reviewed without the change it tests is a
+weaker read than the two together, and the point of the split is a better read,
+not a smaller number.
+
+**What the split may not touch.** One build at the end of the day, one work key,
+one changelog line per round. The split lives in the pull requests, never in the
+record: a reader of the changelog sees one line for the round, as before.
+
+**The record commit.** A record-only commit goes straight to main immediately
+before the tag, and it is exactly these five files: `CHANGELOG.md`,
+`pubspec.yaml`, `android/app/build.gradle`, `lib/utils/app_version.dart`,
+`lib/generated/changelog.g.dart`. Nothing else, and no new file: a new file is a
+change nobody has seen before, which is what the exception must not cover.
+Anything else under `lib/` or `test/` goes through a pull request however small.
+If a future round needs a sixth file in the record commit, that is a question to
+Mohamed, not an addition to this list.
+
+**Why the two lib files count as record.** `app_version.dart` holds three
+constants and no logic, and `changelog.g.dart` is generated from `CHANGELOG.md`
+by `tool/changelog.dart`; neither carries behaviour, and the gate already fails
+when the generated file disagrees with the record.
+
+**Why the tag keeps the exception.** The record commit has to sit immediately
+before the tag so the tag cuts on the head that was built; a pull request round
+trip in between is one more chance for something else to merge and for the tag
+to cut on the wrong tree.
