@@ -7,6 +7,7 @@ import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/account_ledger.dart';
 import '../models/models.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
@@ -1375,20 +1376,5 @@ class AccountPeriodMath {
 /// partition: All, Income, Expense, and Money in / out - the last being what
 /// moved without being either, which is what a transfer is. Top-level so a
 /// test can hold the rule without building the screen.
-bool accountRowMatchesFilter(AppTransaction t, String filter) {
-  switch (filter) {
-    case 'income':
-      return t.type == 'income' && !t.isTransfer;
-    case 'expense':
-      return t.type == 'expense' && !t.isTransfer;
-    case 'dw':
-      // The chip and the period's figure carry one name, so they carry one
-      // set: a correction has its own section and its own figure, and is not
-      // money in or out.
-      return !t.isCorrection &&
-          (t.isTransfer ||
-              t.categoryId == 'sys_deposit' ||
-              t.categoryId == 'sys_withdraw');
-  }
-  return true;
-}
+bool accountRowMatchesFilter(AppTransaction t, String filter) =>
+    ledgerTxMatches(t, filter);
