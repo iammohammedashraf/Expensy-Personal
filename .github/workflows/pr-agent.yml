@@ -29,10 +29,16 @@ name: PR Agent
 # page, read 24 December 2026), so each of the three carries its own per-minute and per-day
 # bucket and a 429 on one moves to the next instead of ending the review. The free plan
 # allows 10 requests a minute, 100 requests a day and 8,000 tokens a minute for these
-# models; the per-minute token cap is the binding one, so `max_model_tokens` is 7,500 and a
-# larger diff is split into chunks rather than clipped. A 5,000 ceiling is what once made a
-# review come back "no source changes analyzed" while still reporting no findings, which
-# reads as a clean pass on code nobody read.
+# models; the per-minute token cap is the binding one, and it binds the batch, not the chunk:
+# the chunk runner dispatches every chunk at once. At a 7,500 ceiling the three chunks of a
+# large pull request asked for about 22,500 tokens in one minute against a budget of 8,000, so
+# one chunk was served and the other two died (the run on pull request 21 on 25 December
+# reviewed 1 of its 3 chunks). `max_model_tokens` is therefore 2,400: three chunks of 2,400 are
+# 7,200, inside one model's minute with room for anything else running then, and
+# `max_number_of_calls` stays at 3, so a large diff is read as three chunks of 2,400 rather
+# than clipped. A 5,000 ceiling is what once made a review come back "no source changes
+# analyzed" while still reporting no findings, which reads as a clean pass on code nobody
+# read.
 #
 # Why not Gemini: it was the first choice on koshari and it is not available at zero cost to
 # this account. Two keys from two different Google Cloud projects both answered 403 "The
@@ -129,10 +135,20 @@ jobs:
           CONFIG.NUM_RETRIES: "1"
           CONFIG.ENABLE_AUTO_APPROVAL: "false"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "131072"
-          CONFIG.MAX_MODEL_TOKENS: "7500"
+          # 2,400, not 7,500: the chunk runner sends every chunk at once, and three chunks of
+          # 7,500 asked for about 22,500 tokens in a minute that allows 8,000. Three chunks of
+          # 2,400 are 7,200, which fits with room to spare, so a large pull request is read in
+          # three chunks instead of one chunk plus two failures.
+          CONFIG.MAX_MODEL_TOKENS: "2400"
+          # gpt-oss spends reasoning tokens from the same completion budget and has already
+          # returned an empty response at finish_reason length on this repository. Low leaves
+          # the room for the review itself.
+          CONFIG.REASONING_EFFORT: "low"
           # Large pull requests are split into chunks that each fit the token ceiling above,
           # instead of one oversized prompt being cut down to nothing.
           PR_REVIEWER.ENABLE_LARGE_PR_CHUNKING: "true"
+          # Three chunks, the most that fit in one model's minute at the ceiling above.
+          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "3"
           # One comment per pull request, edited in place, and no "no major issues" noise on a
           # clean change.
           PR_REVIEWER.PERSISTENT_COMMENT: "true"
