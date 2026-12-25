@@ -88,9 +88,6 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  # GitHub Models: the reviewer asks the models endpoint with this same token. Without it the
-  # call is refused with a 403 that names the scope.
-  models: read
 
 concurrency:
   group: pr-agent-${{ github.event.pull_request.number || github.event.issue.number }}
@@ -138,17 +135,8 @@ jobs:
         uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # litellm's GitHub Models provider reads GITHUB_API_KEY. It is the workflow's own token:
-          # no new secret, no new account, nothing for anyone to paste.
-          GITHUB_API_KEY: ${{ github.token }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          # GitHub Models speaks the OpenAI protocol at its own host. litellm's "github"
-          # provider answers "GithubException - Connection error" from this runner, so the
-          # call goes through the openai provider with the host named explicitly.
-          CONFIG.MODEL: "openai/gpt-4.1"
-          OPENAI.API_BASE: "https://models.github.ai/inference"
-          OPENAI.KEY: ${{ github.token }}
-          CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-120b", "groq/openai/gpt-oss-20b"]'
+          CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-20b", "groq/qwen/qwen3.8-27b"]'
           # The default is 4 retries on the same model before a fallback is tried, which spends
           # a rate-limited bucket on repeats and waits out the minute it is trying to use. No
           # retry: a 429 moves straight to the next model, and the three-model chain is what
@@ -156,12 +144,12 @@ jobs:
           CONFIG.NUM_RETRIES: "0"
           CONFIG.ENABLE_AUTO_APPROVAL: "false"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "131072"
-          # 8,000 for the primary model, which is the size of a whole round: GitHub Models
-          # takes the whole diff in one call, so nothing is chunked and nothing is dropped. The
-          # Groq fallbacks behind it carry 8,000 tokens a minute each, which is one chunk of
-          # 5,000 and two of 2,400 if the chain has to take over; that path is the old, partial
-          # one, and the gate reports it as PARTIAL-REVIEW rather than passing it.
-          CONFIG.MAX_MODEL_TOKENS: "8000"
+          # 5,000: one chunk per model's minute on Groq's free plan, three chunks across the
+          # three-model chain. GitHub Models was tried at 8,000 on 25 December and its endpoint
+          # answered a review request with the literal body "OK", which is not a completion;
+          # see docs/gate/reviewer.md. Until a model that reads a whole round exists, a round
+          # that does not fit one chunk is red, and it is split rather than waved through.
+          CONFIG.MAX_MODEL_TOKENS: "5000"
           # gpt-oss spends reasoning tokens from the same completion budget and has already
           # returned an empty response at finish_reason length on this repository. Low leaves
           # the room for the review itself.

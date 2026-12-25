@@ -74,3 +74,9 @@ The gate proves an answer exists. It does not prove the answer is right. That pa
 A round that is red on `PARTIAL-REVIEW` should not be merged to make the cut. Either the round is split into pull requests that each fit one review, or the reviewer's model is one that can read the whole diff. Splitting is the cheaper of the two and it does not touch the record: one build, one work key, one changelog line per round, with the split living in the pull requests and not in the changelog.
 
 If a head must go in without a verdict, the pull request carries a comment saying so, naming what was checked by hand and naming the next real round as the proof. One head, said out loud. That is the difference between an exception and a habit.
+
+## GitHub Models, tried and refused
+
+25 December, on pull request 24, with the workflow's own token and `models: read` granted: `litellm` reached the host and the host answered a chat completion request with the literal body `OK`, content type `text/plain`. Not a completion, not an error: `OpenAIException - Empty or invalid response from LLM endpoint. Received: 'OK\r\n'`. The `github` provider answered `GithubException - Connection error` on the same runner. A request for a model that does not exist answers `OK` as well, so the endpoint is not validating the request at all.
+
+So there is no missing scope to ask the owner for: the permission is granted and the host still does not serve a review. Until that changes, the reviewer stays on Groq, and the fix for a round that does not fit one chunk is to split the round, not to wave it through.
