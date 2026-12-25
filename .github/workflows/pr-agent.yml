@@ -29,10 +29,18 @@ name: PR Agent
 # page, read 24 December 2026), so each of the three carries its own per-minute and per-day
 # bucket and a 429 on one moves to the next instead of ending the review. The free plan
 # allows 10 requests a minute, 100 requests a day and 8,000 tokens a minute for these
-# models; the per-minute token cap is the binding one, so `max_model_tokens` is 7,500 and a
-# larger diff is split into chunks rather than clipped. A 5,000 ceiling is what once made a
-# review come back "no source changes analyzed" while still reporting no findings, which
-# reads as a clean pass on code nobody read.
+# models; the per-minute token cap is the binding one, and it binds the batch, not the chunk:
+# the chunk runner dispatches every chunk at once. At a 7,500 ceiling the three chunks of a
+# large pull request asked for about 22,500 tokens in one minute against a budget of 8,000, so
+# one chunk was served and the other two died (the run on pull request 21 on 25 December
+# reviewed 1 of its 3 chunks). The ceiling is therefore 5,000, which is one chunk per model's
+# minute: the three-model chain covers a three-chunk review, one chunk on each model's own
+# bucket, and the review prompt costs about 2,500 tokens, so each chunk still carries about
+# 2,500 tokens of diff. A 2,400 ceiling was tried first and failed outright - the review prompt
+# alone is larger than that, so no model had input capacity left for a diff. A 5,000 ceiling is
+# also what once made a review come back "no source changes analyzed" while still reporting no
+# findings, which reads as a clean pass on code nobody read; that is why the partial-coverage
+# note in the reviewer's own comment matters more than its silence.
 #
 # Why not Gemini: it was the first choice on koshari and it is not available at zero cost to
 # this account. Two keys from two different Google Cloud projects both answered 403 "The
@@ -86,7 +94,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.event.comment.body || '', '/review') }}
 
 jobs:
-  review:
+  reviewer:
+    name: reviewer (PR Agent)
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.draft == false) ||
@@ -125,14 +134,28 @@ jobs:
           CONFIG.MODEL: "groq/openai/gpt-oss-120b"
           CONFIG.FALLBACK_MODELS: '["groq/openai/gpt-oss-20b", "groq/qwen/qwen3.8-27b"]'
           # The default is 4 retries on the same model before a fallback is tried, which spends
-          # a rate-limited bucket on repeats. One retry, then the next model.
-          CONFIG.NUM_RETRIES: "1"
+          # a rate-limited bucket on repeats and waits out the minute it is trying to use. No
+          # retry: a 429 moves straight to the next model, and the three-model chain is what
+          # carries a three-chunk review.
+          CONFIG.NUM_RETRIES: "0"
           CONFIG.ENABLE_AUTO_APPROVAL: "false"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "131072"
-          CONFIG.MAX_MODEL_TOKENS: "7500"
+          # 5,000, not 7,500: the chunk runner sends every chunk at once, and a model's free
+          # minute carries 8,000 tokens. At 7,500 a three-chunk review asked for about 22,500
+          # tokens in one minute and 2 of the 3 chunks died (pull request 21, 25 December). At
+          # 5,000 each model's minute carries exactly one chunk, so the three-model chain
+          # covers three chunks. The review prompt costs about 2,500 tokens, so each chunk
+          # carries about 2,500 tokens of diff.
+          CONFIG.MAX_MODEL_TOKENS: "5000"
+          # gpt-oss spends reasoning tokens from the same completion budget and has already
+          # returned an empty response at finish_reason length on this repository. Low leaves
+          # the room for the review itself.
+          CONFIG.REASONING_EFFORT: "low"
           # Large pull requests are split into chunks that each fit the token ceiling above,
           # instead of one oversized prompt being cut down to nothing.
           PR_REVIEWER.ENABLE_LARGE_PR_CHUNKING: "true"
+          # Three chunks, the most that fit in one model's minute at the ceiling above.
+          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "3"
           # One comment per pull request, edited in place, and no "no major issues" noise on a
           # clean change.
           PR_REVIEWER.PERSISTENT_COMMENT: "true"
@@ -143,8 +166,13 @@ jobs:
           # sends that issue's body to the model, which is more than the diff and metadata this
           # role is allowed to disclose.
           PR_REVIEWER.REQUIRE_TICKET_ANALYSIS_REVIEW: "false"
-          # Automatic runs issue /review only. No /describe, no /improve, and no push handling,
-          # so a head that moves does not buy a second pass by itself.
+          # A head that moves is NOT reviewed by this trigger: the action answers a synchronize
+          # event with "Skipping action: synchronize", and turning push handling on is worse than
+          # the gap it closes, because a push then runs /describe as well as /review and spends
+          # the minute's tokens before the review's own chunks are sent (25 December: 7,230 of
+          # 8,000 used by the describe calls, then both review chunks rate-limited). A moved
+          # head is reviewed by posting /review on the pull request, and the review gate now
+          # refuses a head whose only run skipped its review.
           GITHUB_ACTION_CONFIG.AUTO_REVIEW: "true"
           GITHUB_ACTION_CONFIG.AUTO_DESCRIBE: "false"
           GITHUB_ACTION_CONFIG.AUTO_IMPROVE: "false"
