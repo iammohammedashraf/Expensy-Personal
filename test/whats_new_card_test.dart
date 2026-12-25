@@ -307,7 +307,7 @@ void main() {
     }
   });
 
-  testWidgets('frames: from 151 the whole Footnote card is open',
+  testWidgets('frames: a card with more than one build opens all of them',
       (tester) async {
     SharedPreferences.setMockInitialValues({'whats_new_installed': true});
     await _loadFonts();
@@ -332,24 +332,38 @@ void main() {
           greaterThan(20000));
     }
 
-    // The build he was on before this round: the fee series and the instalment
-    // revamp both land after it, in one card.
-    const from = '1.22.9.0.151';
-    final card = cardSince(kAppVersion, from);
-    expect(card.sections.map((s) => s.version).toList(),
-        containsAll(<String>['1.22.10.1.153', '1.22.10.0.152']),
-        reason: 'the card he opens holds both builds of the round');
+    // The card itself, drawn with the subject that has more than one build in
+    // the record. It is drawn directly rather than through the sheet because
+    // the sheet opens on the card of whatever build is running, and this pins
+    // the rule for any card that grows a second build - not only the one that
+    // happened to be newest when the test was written.
+    final footnote = buildsOfCard('footnote');
+    expect(footnote.length, greaterThan(1),
+        reason: 'the card this pins has more than one build');
+    final sections = <CardSection>[
+      for (final e in footnote)
+        CardSection(e, kChangelogWorks[e.work]?.en ?? e.work,
+            kChangelogWorks[e.work]?.ar ?? e.work),
+    ];
 
     for (final lang in ['en', 'ar']) {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
       await tester.pumpWidget(_app(
-          WhatsNewScreen(key: ValueKey('from151-$lang'), rangeFrom: from),
+          Scaffold(
+            body: SingleChildScrollView(
+              child: CardWithSections(
+                cardName: 'Footnote',
+                sections: sections,
+                colour: const Color(0xFFFF6F5E),
+                isAr: lang == 'ar',
+              ),
+            ),
+          ),
           locale: Locale(lang)));
       await tester.pumpAndSettle();
-      // Both builds are open without a tap: the round's own line and the
-      // build that carried it are drawn in the same frame.
-      for (final s in card.sections) {
+      // Every build is open without a tap, first line to last.
+      for (final s in sections) {
         final first = lang == 'ar' && s.lines.first.titleAr.isNotEmpty
             ? s.lines.first.titleAr
             : s.lines.first.title;
@@ -357,19 +371,11 @@ void main() {
             ? s.lines.last.titleAr
             : s.lines.last.title;
         expect(find.text(first), findsOneWidget,
-            reason: '${s.version} opens with the card, $lang');
+            reason: '${s.entry.version} opens with the card, $lang');
         expect(find.text(last), findsOneWidget,
-            reason: '${s.version} reads to its last line, $lang');
+            reason: '${s.entry.version} reads to its last line, $lang');
       }
-      await shot('whats-new-from-151-$lang');
-      // The card is taller than the sheet, so the second frame is the same
-      // card read to its last line: the round's fixes, not only its top.
-      final tail = card.sections.last.lines.last;
-      final tailText =
-          lang == 'ar' && tail.titleAr.isNotEmpty ? tail.titleAr : tail.title;
-      await tester.ensureVisible(find.text(tailText));
-      await tester.pumpAndSettle();
-      await shot('whats-new-from-151-$lang-tail');
+      await shot('card-sections-open-$lang');
     }
   });
 }
