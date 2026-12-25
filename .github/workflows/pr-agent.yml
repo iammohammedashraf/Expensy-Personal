@@ -94,7 +94,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.event.comment.body || '', '/review') }}
 
 jobs:
-  review:
+  reviewer:
+    name: reviewer (PR Agent)
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.draft == false) ||

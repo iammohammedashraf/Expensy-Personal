@@ -15,6 +15,9 @@ name: Review gate
 #     ran. A run can conclude success while reviewing nothing: a push whose push handling is
 #     off, or a fork head the reviewer refuses, both end green having read no code. That is
 #     not evidence and does not pass this gate.
+#   - the review read the whole diff: its own log shows no failed chunk and no clipped file.
+#     The reviewer publishes a review it only half-read, and until 25 December this gate called
+#     that a pass. A head reviewed in part is red here, with the counts in the description.
 #   - every inline finding the reviewer posted on this head carries a disposition.
 #
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
@@ -79,7 +82,7 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import json, os, sys, urllib.error, urllib.parse, urllib.request
+          import io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
           API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
           TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -184,12 +187,55 @@ jobs:
               """
               jobs = get("/repos/%s/actions/runs/%s/jobs" % (REPO, run_id)).get("jobs") or []
               for job in jobs:
-                  if (job.get("name") or "") != "review":
-                      continue
                   for step in job.get("steps") or []:
                       if (step.get("name") or "") == "Review the pull request":
                           return step.get("conclusion") == "success"
               return False
+
+          def coverage(run_id):
+              """How much of the diff the review actually read, from its own run log.
+
+              The reviewer publishes its review even when chunks of it failed, and says so only
+              in the log and in its own comment. A review that read half the diff is not a
+              clean pass on the head, so this gate reads the log and counts what it dropped.
+              Returns (failed_chunks, clipped_files), or (None, None) when the log cannot be
+              read, which is reported rather than assumed either way.
+              """
+              req = urllib.request.Request(API + "/repos/%s/actions/runs/%s/logs" % (REPO, run_id))
+              req.add_header("Authorization", "Bearer " + TOKEN)
+              req.add_header("Accept", "application/vnd.github+json")
+              req.add_header("User-Agent", "qirsh-review-gate")
+
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, request, fp, code, msg, headers, newurl):
+                      return None
+
+              try:
+                  # The logs endpoint answers with a redirect to a signed storage URL. The token
+                  # is not followed there: the signed URL carries its own authorization, and a
+                  # redirect that re-sent our header would hand the token to that host.
+                  opener = urllib.request.build_opener(NoRedirect)
+                  try:
+                      with opener.open(req, timeout=60) as response:
+                          location = response.headers.get("Location") or ""
+                  except urllib.error.HTTPError as redirect:
+                      location = redirect.headers.get("Location") or ""
+                  if not location:
+                      print("The log of run %s was not behind a redirect; cannot fetch it." % run_id)
+                      return None, None
+                  with urllib.request.urlopen(location, timeout=60) as response:
+                      blob = response.read()
+                  text = ""
+                  with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                      for name in archive.namelist():
+                          if name.endswith(".txt"):
+                              text += archive.read(name).decode("utf-8", "replace")
+              except Exception as error:
+                  print("Could not read the log of run %s: %s" % (run_id, error))
+                  return None, None
+              failed = len(re.findall(r"Failed to review chunk \d+", text))
+              clipped = len(re.findall(r"Clipped large patch for file:", text))
+              return failed, clipped
 
           done = [r for r in runs
                   if r.get("status") == "completed" and r.get("conclusion") == "success"
@@ -216,14 +262,24 @@ jobs:
                          for author, body in notes):
                       continue
                   open_findings.append(fid)
-              if open_findings:
+              latest = max(done, key=lambda r: r.get("created_at") or "")
+              failed_chunks, clipped_files = coverage(latest.get("id"))
+              if failed_chunks is None:
+                  state, target = "COVERAGE-UNKNOWN", "failure"
+                  detail = ("the review's run log could not be read, so what it covered is "
+                            "unknown")
+              elif failed_chunks or clipped_files:
+                  state, target = "PARTIAL-REVIEW", "failure"
+                  detail = ("the review did not read the whole diff: %d chunk(s) failed, "
+                            "%d file(s) clipped" % (failed_chunks, clipped_files))
+              elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
                       len(open_findings), ", ".join(str(i) for i in open_findings))
               else:
                   state, target = "PRESENT", "success"
-                  detail = ("the reviewer ran on this head and every finding it posted here "
-                            "is dispositioned")
+                  detail = ("the reviewer ran on this head, read the whole diff, and every "
+                            "finding it posted here is dispositioned")
 
           # The head is re-read before anything is written: a push that landed while this ran
           # must not get a verdict about the head before it. That head's own review run starts
