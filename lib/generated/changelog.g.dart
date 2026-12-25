@@ -32,10 +32,10 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.2.156';
-const String kChangelogBuild = '156';
-const String kChangelogWork = 'weld';
-const String kChangelogVersionName = 'Weld';
+const String kChangelogVersion = '1.22.11.4.158';
+const String kChangelogBuild = '158';
+const String kChangelogWork = 'nametag';
+const String kChangelogVersionName = 'Nametag';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'weld': ChangelogWork('weld', 'Weld', 'لحام', '1.22.11.2.156'),
@@ -103,6 +103,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.4.158', '2026-12-25', 'nametag', 'nametag', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The row keeps its own title, and the category keeps its chip', 'The category\'s name stands in for the title only when the entry has no title of its own; the chip is back under the row, and the card that opens from it keeps its Category row', 'الصفّ يحتفظ بعنوانه، والفئة تحتفظ بشارتها', 'اسم الفئة يحلّ محلّ العنوان فقط حين لا يكون للقيد عنوان، والشارة عادت تحت الصفّ، والبطاقة التي تُفتح منه تحتفظ بسطر الفئة', null),
+  ]),
   ChangelogEntry('1.22.11.2.156', '2026-12-25', 'weld', 'weld', <ChangelogLine>[
     ChangelogLine('Fixed', 'A loan payment edit is one write', 'The old debit came back, the new one went out and the row was written as three separate writes, so a failure between them left the account holding the reversal and not the new debit. They commit together now, and the balance on screen is read back from the database after they do', 'تعديل دفعة السلفة كتابة واحدة', 'كان الخصم القديم يرجع والجديد يخرج والصفّ يُكتب في ثلاث كتابات منفصلة، فأي فشل بينها يترك الحساب حاملاً المرتجع وبلا الخصم الجديد. صارت تُثبَّت معاً، والرصيد على الشاشة يُقرأ من قاعدة البيانات بعدها', null),
   ]),
