@@ -46,18 +46,33 @@ void main() {
     fail('$what did not appear within ${timeout.inSeconds}s');
   }
 
-  /// Scrolls Home down until [finder] is on screen. Fails with the name of the
-  /// thing that was never there, which is a different answer from "it is
-  /// further down": a row that is missing after a full scroll is a screen that
-  /// did not render it, not a row that needs another flick.
+  /// Scrolls Home to the end of its list until [finder] is in the tree.
+  ///
+  /// The list is moved by its own position, not by a drag: a drag has to land
+  /// on a hit-testable point, and on the second test of a run the point under
+  /// the list's centre belongs to something else, so every drag missed and the
+  /// list never moved - which reads exactly like a screen that did not render
+  /// the row. jumpTo has no such dependency. A row that is still missing when
+  /// the list is at its end is a screen that did not render it, and that is
+  /// said out loud rather than left to look like a flick that fell short.
   Future<void> revealOnHome(WidgetTester tester, Finder finder, String what) async {
-    for (var i = 0; i < 15; i++) {
+    if (finder.evaluate().isNotEmpty) return;
+    final vertical = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    expect(vertical, findsWidgets,
+        reason: 'the home screen has no vertical list to scroll');
+    final position = tester.state<ScrollableState>(vertical.first).position;
+    for (var i = 0; i < 12; i++) {
+      if (position.pixels >= position.maxScrollExtent) break;
+      final next = position.pixels + 300;
+      position.jumpTo(
+          next > position.maxScrollExtent ? position.maxScrollExtent : next);
+      await tester.pump(const Duration(milliseconds: 150));
       if (finder.evaluate().isNotEmpty) return;
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
-      await tester.pump(const Duration(milliseconds: 200));
     }
     if (finder.evaluate().isEmpty) {
-      fail('$what is not on the home screen even after scrolling to the bottom');
+      fail('$what is not on the home screen even with its list scrolled to the '
+          'end (${position.maxScrollExtent.round()}px of content)');
     }
   }
 
@@ -118,6 +133,8 @@ void main() {
         date: DateTime.now(), currency: 'EGP'));
     await revealOnHome(tester, find.text('Test Bank'),
         'the account the walk created, on the home screen');
+    expect(p.accounts.any((a) => a.id == 'it_a1'), isTrue,
+        reason: 'the provider did not take the account the walk added');
     expect(p.accountById('it_a1')!.balance, 4750);
     await shot(tester, '02_home_with_data');
 
@@ -198,6 +215,8 @@ void main() {
         date: DateTime.now(), currency: 'EGP'));
     await revealOnHome(tester, find.text('Walk Bank'),
         'the account the walk created, on the home screen');
+    expect(p.accounts.any((a) => a.id == 'walk_a1'), isTrue,
+        reason: 'the provider did not take the account the walk added');
 
     expect(find.text('Walk Bank'), findsWidgets,
         reason: 'the home screen did not render the account it was given');
