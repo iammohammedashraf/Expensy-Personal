@@ -658,7 +658,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_borrowed => 'اقترضت';
 
   @override
-  String get transactions_noTransactions => 'مفيش معاملات';
+  String get transactions_noTransactions => 'لا توجد معاملات';
 
   @override
   String get transactions_tapPlusToAddOne => 'دوس على + تضيف واحدة';
@@ -3593,7 +3593,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$countText سجلات',
       two: 'سجلين',
       one: 'سجل واحد',
-      zero: 'مفيش سجلات',
+      zero: 'لا توجد سجلات',
     );
     return '$_temp0';
   }
@@ -6545,12 +6545,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String home_netChanged(String amount) {
-    return '$amount في الفترة دي';
+    return '$amount في هذه الفترة';
   }
 
   @override
   String home_netChangedToday(String amount) {
-    return '$amount النهارده';
+    return '$amount اليوم';
   }
 
   @override
@@ -6675,7 +6675,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_showResults => 'اعرض النتائج';
 
   @override
-  String get transactions_noFilters => 'مفيش فلاتر شغالة';
+  String get transactions_noFilters => 'لا توجد تصفية مطبقة';
 
   @override
   String get theming_title => 'الألوان';
