@@ -265,3 +265,7 @@ defects are carried in the next build rather than dropped.
 - Pull request 52, head 32fc5ae, merged 00:26:54Z: `review/pr-agent` failure, same description, 2 files clipped.
 
 **The rule that follows.** The lane does not land on its own read of a check. The gate's verdict is the commit status `review/pr-agent` and nothing else, and where the two disagree the status is right. Better still, the lane does not land at all until the gate's verdict has been read back to it by the reviewer's agent: the person who can see both numbers says green or red in words, with the head, and the lane acts on that sentence rather than on a colour in a list.
+
+**A fourth lesson: a verdict is only as good as the findings it is willing to raise.** Pull request 62, head ad2fa7e6, changed `account_detail_screen.dart` with no test behind it. The reviewer read the whole diff, wrote "No relevant tests" in its own guide table, raised nothing, and the gate published green. That is not the reviewer being generous; it is a hole. A code change with no test is the kind of thing this gate exists to catch, and tonight it looked straight at it and shrugged.
+
+The rule, which takes effect after the build rather than during a stack: `No relevant tests` on a change under `lib/` is a finding, not a note, and it carries an id and a disposition like any other. It is a change to the reviewer's instructions and it goes in its own pull request, in the stricter direction, which is the direction the owner has already ruled for.
