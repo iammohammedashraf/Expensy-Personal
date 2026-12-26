@@ -4,6 +4,7 @@ import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
+import '../utils/hidden_text.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/account_names.dart';
@@ -51,7 +52,7 @@ import '../utils/numerals.dart';
   }
 
 String _amt(AppProvider app, double v, String currency) =>
-    app.settings.hideBalance ? '• • •' : formatAmount(v, currency);
+    app.settings.hideBalance ? kHiddenAmount : formatAmount(v, currency);
 
 /// The figure without its currency: the header prints the code once at the
 /// top, so a sub-line does not repeat it.
@@ -778,7 +779,7 @@ class _AccountCard extends StatelessWidget {
             children: [
               hide
                   ? const Text(
-                      '• • •',
+                      kHiddenAmount,
                       style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
@@ -793,7 +794,7 @@ class _AccountCard extends StatelessWidget {
               if (moved)
                 Text(
                   '${l10n.accounts_movedThisMonth}  '
-                  '${hide ? '• • •' : signedAmount(net.abs(), acc.currency, net > 0 ? '+' : '-')}',
+                  '${hide ? kHiddenAmount : signedAmount(net.abs(), acc.currency, net > 0 ? '+' : '-')}',
                   key: const Key('accountMonthMove'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

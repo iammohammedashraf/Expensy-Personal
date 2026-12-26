@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import '../motion.dart';
 import 'package:provider/provider.dart';
+import '../../utils/hidden_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
@@ -150,7 +151,7 @@ class NetWorthCard extends StatelessWidget {
           const SizedBox(height: 10),
           hideBalance
               ? Text(
-                  '• • • • • •',
+                  kHiddenAmount,
                   style: TextStyle(
                     color: cs.onSurface,
                     fontSize: 34,
@@ -207,7 +208,7 @@ class NetWorthCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     hideBalance
-                        ? '• • •'
+                        ? kHiddenAmount
                         : flat
                             ? _quietLine(l10n,
                                 from: from, singleDay: singleDay)

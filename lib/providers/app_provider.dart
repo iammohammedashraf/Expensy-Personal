@@ -45,6 +45,7 @@ import '../services/backup_validator.dart';
 import 'package:sqflite/sqflite.dart' as sqflite show getDatabasesPath;
 import 'package:path/path.dart' as p;
 import 'package:expensy_saf/expensy_saf.dart';
+import '../utils/hidden_text.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
 import '../theme/theme_tints.dart';
@@ -820,7 +821,7 @@ class AppProvider extends ChangeNotifier {
       final accountsJson = jsonEncode(pinnedAccounts.map((a) => {
         'name': a.name,
         'balance': settings.hideBalance
-            ? '••••••'
+            ? kHiddenAmount
             : formatAmount(getEffectiveBalance(a), a.currency.isNotEmpty ? a.currency : settings.currency),
       }).toList());
       await writeHomeWidgetData(

@@ -5,6 +5,7 @@
 // simply absent from the list and can be added back from the gallery.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../utils/hidden_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 import '../../providers/aggregations.dart';
@@ -323,7 +324,7 @@ List<_Spec> _buildSpecs() {
     String plain(double v) => formatAmount(v, app.settings.currency);
     String fmt(double v) {
       first ??= v;
-      return hide ? '• • •' : plain(v);
+      return hide ? kHiddenAmount : plain(v);
     }
 
     var d = data(app, fmt);

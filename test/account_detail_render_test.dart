@@ -159,4 +159,47 @@ void main() {
       }
     });
   }
+
+  // The hidden-balance mask, in both languages: the dots carry no-break spaces
+  // so the mask is one token - a plain space lets it wrap in a narrow column
+  // and, in Arabic, lets bidi pull the dots apart.
+  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
+      .entries) {
+    testWidgets('the hidden mask is one token (${entry.key})', (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(entry.key);
+      Numerals.setLanguageCode(entry.key);
+      ServiceLocalizations.setLanguageCode(entry.key);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
+      tester.view.physicalSize = const Size(960, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      app.settings.hideBalance = true;
+      await tester.pumpWidget(
+          _app(app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
+      await settle(tester);
+
+      // Every mask on the page is the same string, and it is the no-break one.
+      final masks = <String>[];
+      for (final t in tester.widgetList<Text>(find.byType(Text))) {
+        final plain = t.data ?? t.textSpan?.toPlainText() ?? '';
+        if (plain.contains('•')) masks.add(plain);
+      }
+      expect(masks, isNotEmpty, reason: 'the page is hidden, so it masks');
+      for (final mask in masks) {
+        // Two dots with plain spaces between them is the defect: that pair can
+        // wrap, and in Arabic bidi can pull the dots apart.
+        expect(RegExp('• +•').hasMatch(mask), isFalse,
+            reason: 'the dots carry a plain space: "$mask"');
+      }
+      await captureFrame(tester, 'account-detail-hidden-${entry.key}');
+    });
+  }
 }

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
+import '../utils/hidden_text.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -204,7 +205,7 @@ class CardDetailScreen extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: hideBalance
                               ? const Text(
-                                  '• • •',
+                                  kHiddenAmount,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w900,
@@ -247,7 +248,7 @@ class CardDetailScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           hideBalance
                               ? Text(
-                                  '• • •',
+                                  kHiddenAmount,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
