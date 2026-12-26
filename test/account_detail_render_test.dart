@@ -159,4 +159,36 @@ void main() {
       }
     });
   }
+
+  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
+      .entries) {
+    testWidgets('the hidden mask is one token (${entry.key})', (tester) async {
+      await initializeDateFormatting(entry.key);
+      Numerals.setLanguageCode(entry.key);
+      ServiceLocalizations.setLanguageCode(entry.key);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
+      final app = await _seed();
+      app.settings.hideBalance = true;
+      await tester.pumpWidget(
+          _app(app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
+      await settle(tester);
+      final masks = <String>[];
+      for (final t in tester.widgetList<Text>(find.byType(Text))) {
+        final plain = t.data ?? t.textSpan?.toPlainText() ?? '';
+        if (plain.contains('\u2022')) masks.add(plain);
+      }
+      expect(masks, isNotEmpty);
+      for (final mask in masks) {
+        // Two dots with plain spaces between them can wrap, and bidi can pull
+        // them apart in Arabic; a composite line keeps the space round its
+        // arrow, which is not inside a mask.
+        expect(RegExp('\u2022 +\u2022').hasMatch(mask), isFalse,
+            reason: 'the dots carry a plain space: "$mask"');
+      }
+    });
+  }
 }
