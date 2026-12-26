@@ -242,3 +242,19 @@ chip, and the card stops printing the same name twice.
 **Two defects found after the fact.** The read of the head that shipped this
 evening also found a blank title in an untitled entry's delete confirm. Both
 defects are carried in the next build rather than dropped.
+
+## D-009 - Reviews run one at a time, and a head's size is measured against main as it is
+
+**Decided** by Mohamed, Dec 26, 2026, at 02:30, after four heads went red in fifteen minutes for reasons that had nothing to do with their code. Relayed the same night.
+
+**The reviewer has one minute's worth of tokens, shared.** Groq's free plan allows 8,000 tokens a minute per model, and every review on this repository draws from the same bucket. A review of a 5,000-token diff is two chunks of about 2,500 and fits. Two reviews in the same minute are 10,000 and do not: the second one's chunks are refused before they run, and the gate reads that as a partial review, which is red.
+
+**What that looked like.** Pull request 54's review, 00:22Z: `Limit 8000, Used 7326, Requested 3769` - the bucket already held 7,326 tokens when its first chunk asked for 3,769, because pull request 53 had been reviewed three minutes earlier. It raised nothing; the chunk never ran. Pull request 60, 00:31Z, the same content reopened: `Limit 8000, Used 4593, Requested 3765`, three chunks of 3,765 against 8,000.
+
+**A head's size is not a property of the branch.** Pull request 54's diff was 7,243 tokens at 00:22Z. The same branch, opened again as pull request 60 at 00:31Z, was 10,256 tokens, because pull request 51 had merged into main in between. The diff is the branch against whatever main is at that minute, so every merge grows every open head. Nobody can predict a review's size from the branch alone; it has to be measured against the main of the moment, before the review runs, and re-measured after any merge.
+
+**The rule.** A review runs alone. The lane opens one head, waits for its review to finish, and only then opens the next; a review in flight is a queue of one. A head whose measured diff is over about 5,000 tokens, or which has any single file over about 2,500 tokens of patch, is cut again rather than opened: the first is three chunks that cannot fit one minute, the second is a clipped file.
+
+**What this does not cover.** Previews run in parallel - they build the app and never touch the reviewer's bucket. Merges are not affected. And this is about ordering and size, not about the ceiling: D-007 still governs how a round is split, and the ceiling stays where it is.
+
+**Why it is written down.** Two heads reviewed in the same minute is a defect in how we queue, not in the diff, and it should be read as one rather than as a gate failure. The next session should not rediscover this at 2am.
