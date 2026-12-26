@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-path:
+  en: Own Path
+  ar: مسار خاص
+  opened: 1.22.11.16.171
 own-figure:
   en: Own Figure
   ar: رقم يملكه
@@ -301,6 +305,16 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.16.171] - 2026-12-26 · own-path
+
+### Fixed
+- **The device walk waits for the screen instead of asking it to settle.** The walk asked the app to come to rest, and the version dot on Home pulses for as long as it has something to say, so the first test sat for ten minutes and then failed - which is how this build's predecessor lost its device run. Every settle is a bounded wait for the widget the next step uses now, failing with its name when it is missing; Home is scrolled by its own list position, so a row below the fold is found instead of being mistaken for a row that was never drawn; and the account page is opened by tapping the row, which is what opens it; and each test converts its own surface before it captures, so the second test's pictures are not refused with the first test's answer.
+
+### Changed
+- **A release's record goes through its own pull request.** The record commit is made on a branch, reviewed by the same gate as everything else, merged, and only then is the tag pushed on the merged commit, so no release needs to step over main's protection. The owner's token is bound by it too.
+- **A card is written from the log's files as well as its subjects.** A head that touches the strings, or a screen that carries them, is a surface change whatever its title says, and the card names it - the third time in one day a card and its build disagreed is what made that a rule.
 
 
 ## [1.22.11.15.170] - 2026-12-26 · own-figure
@@ -1309,6 +1323,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-path:
+  en: Own Path
+  ar: مسار خاص
+  opened: 1.22.11.16.171
 own-run:
   en: Own Run
   ar: تشغيل خاص
@@ -1547,6 +1565,16 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.16.171] - 2026-12-26 · own-path
+
+### مصلح
+- **جولة الجهاز تنتظر الشاشة بدل أن تطلب منها أن تستقر.** كانت الجولة تطلب من التطبيق أن يسكن، ونقطة الإصدار على الرئيسية تنبض ما دام عندها ما تقوله، فجلس الاختبار الأول عشر دقائق ثم فشل - وهذا ما أضاع تشغيل الجهاز للبناء السابق. صار كل انتظار انتظارًا محدودًا للودجة التي تحتاجها الخطوة التالية، ويفشل باسمها إن غابت؛ والرئيسية تُمرَّر بموضع قائمتها نفسه، فيُوجد السطر الذي تحت الطية بدل أن يُحسب سطرًا لم يُرسم؛ وصفحة الحساب تُفتح بالضغط على السطر، وهو ما يفتحها؛ وكل اختبار يحوّل سطحه هو قبل أن يصوّر، فلا تُرفض صور الاختبار الثاني بجواب الاختبار الأول.
+
+### متغير
+- **سجل الإصدار يمرّ بطلب دمجه هو.** يُكتب commit السجل على فرع، ويُراجع بنفس البوابة، ويُدمج، ثم يُدفع الوسم على الـcommit المدموج، فلا يحتاج إصدار إلى تجاوز حماية main. وتوكن المالك ملتزم بها أيضًا.
+- **الكرت يُكتب من ملفات السجل كما يُكتب من عناوينه.** رأس يمسّ النصوص، أو شاشة تحملها، تغيير سطحي أيًّا قال عنوانه، والكرت يسمّيه - والمرة الثالثة في يوم واحد يختلف فيها كرت وبناؤه هي ما جعل ذلك قاعدة.
 
 
 ## [1.22.11.15.170] - 2026-12-26 · own-figure
