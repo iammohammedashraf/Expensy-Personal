@@ -15,6 +15,7 @@ import 'package:expensy/screens/card_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 
 import 'support/test_theme.dart';
+import 'support/figure_words.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -181,8 +182,7 @@ void main() {
 
     expect(find.text('Hand edits'), findsOneWidget,
         reason: 'the log says what it is');
-    // The label is one run with its figure, joined by no-break spaces.
-    expect(find.textContaining(RegExp(r'Balance[\s\u00A0]changes'),
+    expect(find.textContaining(figureWords('Balance changes'),
             findRichText: true),
         findsOneWidget,
         reason: 'the period figure keeps its name');
