@@ -314,6 +314,10 @@ clerk: 1.22.8.0.150
 - **A release keeps its own device proof and its own build slot.** The emulator and build workflows shared one concurrency group across every ref, so a run on main cancelled a run on a tag. Twice on 26 December a released build lost its device run and a run on a later commit was substituted for it, which is sound only while the later commit carries no app code. Both groups are scoped by ref now, and within a ref a newer commit still cancels the older one.
 
 
+### Changed
+- **This entry named five screens; the release carried four.** The position screen's wording was written and reviewed but its pull request was not merged before this build, so it is not in 1.22.11.14.168 and arrives in the next one. The four it did carry are accounts, settings, backup and the tail of the everyday copy. Corrected 26 December, after the merge list was read against the card.
+
+
 ## [1.22.11.13.167] - 2026-12-26 · plain-words
 
 ### Fixed
@@ -1541,6 +1545,10 @@ alloy: 1.22.6.0.146
 ### مصلح
 - **خمس شاشات أخرى تتكلم عربية فصحى: الحسابات، والإعدادات، والنسخ الاحتياطي، وشاشة المركز، وبقية النصوص اليومية.** ستة وأربعون نصًا، والقاعدة لم تُخرَق في واحد منها: لا رقم ولا فترة ولا فعل تغيّر معناه، تغيّر المستوى فقط. صار «كارت» «بطاقة» وتبعه المطابقة، و«جوّاه» «ضمنه»، وخرجت تراكيب «مفيش» و«اللي» و«ده» من هذه الشاشات.
 - **الإصدار يحتفظ بدليل جهازه وبمكانه في الطابور.** كان سير عمل المحاكي والبناء يتشاركان مجموعة تزامن واحدة عبر كل المراجع، فكان تشغيل على main يلغي تشغيلًا على وسم. مرتين في 26 ديسمبر فقد بيلد منشور تشغيله على الجهاز واستُبدل بتشغيل على commit لاحق، وهذا سليم فقط ما دام اللاحق لا يحمل كودًا. صارت المجموعتان مقيّدتين بالمرجع، وداخل المرجع يظل الأحدث يلغي الأقدم.
+
+
+### متغير
+- **ذكر هذا الإدخال خمس شاشات، وحمل الإصدار أربعًا.** نصوص شاشة المركز كُتبت ورُوجعت، لكن طلب الدمج الخاص بها لم يُدمج قبل هذا البيلد، فهي ليست في 1.22.11.14.168 وتصل في الإصدار التالي. الأربع التي حملها هي الحسابات، والإعدادات، والنسخ الاحتياطي، وبقية النصوص اليومية. صُحّح في 26 ديسمبر، بعد قراءة قائمة الدمج مقابل الكرت.
 
 
 ## [1.22.11.13.167] - 2026-12-26 · plain-words
