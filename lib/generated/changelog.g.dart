@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.7.161';
-const String kChangelogBuild = '161';
-const String kChangelogWork = 'credit-figure';
-const String kChangelogVersionName = 'Credit Figure';
+const String kChangelogVersion = '1.22.11.8.162';
+const String kChangelogBuild = '162';
+const String kChangelogWork = 'money-in-out';
+const String kChangelogVersionName = 'Money in / out';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'money-in-out': ChangelogWork('money-in-out', 'Money in / out', 'الداخل والخارج', '1.22.11.8.162'),
   'credit-figure': ChangelogWork('credit-figure', 'Credit Figure', 'رقم الائتمان', '1.22.11.5.159'),
   'weld': ChangelogWork('weld', 'Weld', 'لحام', '1.22.11.2.156'),
   'nametag': ChangelogWork('nametag', 'Nametag', 'بطاقة الاسم', '1.22.11.0.154'),
@@ -104,6 +105,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.8.162', '2026-12-26', 'money-in-out', 'money-in-out', <ChangelogLine>[
+    ChangelogLine('Added', 'The account list carries every operation', 'A lend, an instalment, a transfer, a correction and a change made by hand sit in the account\'s history with the transactions, in date order, and a row the schedule still owes waits on its due date as pending instead of appearing when it is paid. The four figures under the answer are the shortcuts to the chips that filter that list', 'قايمة الحساب بقت شايلة كل حركة', 'السلفة والقسط والتحويل والتصحيح والتغيير اليدوي بقوا في تاريخ الحساب مع العمليات، بترتيب التاريخ، والسطر اللي الجدول لسه مدينه بيقف على يوم استحقاقه «متوقع» بدل ما يظهر يوم ما يتدفع. والأربع أرقام اللي تحت الإجابة بقوا اختصارات للفلاتر اللي بتفلتر القايمة دي', null),
+    ChangelogLine('Fixed', 'The movements read in the screen\'s language', 'The block that holds them has its own heading, the minus sits with the number instead of in front of the line, and each row says what it was - money in, money out, a lend, a repayment - in every language', 'الحركات بتتكلم لغة الشاشة', 'البلوك اللي شايلها بقى ليه عنوان لوحده، والسالب بقى مع الرقم بدل ما يكون قدام السطر، وكل سطر بقى بيقول هو إيه - دخل، خرج، سلفة، سداد - في كل اللغات', null),
+    ChangelogLine('Fixed', 'The figures under the total add up to it', 'The total is what came in, minus what went out, plus what moved the balance without being either, plus the changes made by hand. Every row is in exactly one of the four figures, so the total and the figures beside it agree, and the money in / out figure counts the rows its chip shows', 'الأرقام اللي تحت الإجمالي بقت بتجمعه', 'الإجمالي هو اللي دخل ناقص اللي خرج زائد اللي حرّك الرصيد من غير ما يكون واحد منهم، زائد التغييرات اليدوية. كل سطر في واحد من الأربع أرقام بالظبط، فالإجمالي والأرقام اللي جنبه بقوا متفقين، ورقم الداخل والخارج بيعد السطور اللي الفلتر بتاعه بيعرضها', null),
+  ]),
   ChangelogEntry('1.22.11.7.161', '2026-12-26', 'credit-figure', 'credit-figure', <ChangelogLine>[
     ChangelogLine('Fixed', 'A paylater card owes what its plans will bill', 'Fawry+ and Valu keep their purchases in instalment plans, not in the account balance, so the card read "owed 0" and showed its whole limit as available. The owed figure is now what the card really owes, available is the limit less it, and the two totals above the cards are the sums of the faces beneath them - the third line that took the plans off twice is gone', 'كارت التقسيط بيدين باللي خططه لسه هتخصمه', 'فوري+ وفالي بيسيبوا مشترياته في خطط تقسيط، مش في رصيد الحساب، فالكارت كان بيقول «مستحق ٠» وبيعرض الحد كله كمتاح. رقم المستحق بقى اللي الكارت بيدينه فعلًا، والمتاح هو الحد ناقصه، والإجماليين اللي فوق الكروت بقوا مجموع الأوش اللي تحتهم - والسطر التالت اللي كان بيخصم الخطط مرتين اتشال', null),
   ]),
