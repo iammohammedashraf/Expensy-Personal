@@ -9883,6 +9883,12 @@ abstract class AppLocalizations {
   /// **'Linked gam3ya, loans & recurring'**
   String get accountDetail_linkedItems;
 
+  /// No description provided for @accountDetail_otherMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Other movements'**
+  String get accountDetail_otherMovements;
+
   /// No description provided for @accountDetail_filterAll.
   ///
   /// In en, this message translates to:

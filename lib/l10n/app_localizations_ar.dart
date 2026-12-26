@@ -5842,6 +5842,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountDetail_linkedItems => 'الجمعيات والقروض والمتكرر المرتبطة';
 
   @override
+  String get accountDetail_otherMovements => 'حركات أخرى';
+
+  @override
   String get accountDetail_filterAll => 'الكل';
 
   @override
