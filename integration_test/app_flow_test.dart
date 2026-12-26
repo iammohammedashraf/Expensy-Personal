@@ -8,11 +8,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<AppProvider> boot(WidgetTester tester) async {
+    // A fresh install starts on the language screen, and this test drives the
+    // provider rather than the screens, so every capture used to be that one
+    // onboarding frame. The app is put in the state a person is in after
+    // onboarding - before it starts, not by tapping through it - so the screen
+    // under each capture is the screen its name claims.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('settings',
+        jsonEncode({'onboarded': true, 'languageCode': 'en', 'currency': 'EGP'}));
     app.main();
     // A single pumpAndSettle can return before runApp has happened (no frames
     // scheduled yet), so pump until the app widget is actually in the tree.
@@ -29,13 +39,19 @@ void main() {
   }
 
   var converted = false;
+  // Every capture's bytes, so the test can hold that the three states are three
+  // pictures. Identical files were the whole defect: three names over one frame,
+  // and a run that passed because nothing compared them.
+  final shots = <String, List<int>>{};
   Future<void> shot(WidgetTester tester, String name) async {
     if (!converted) {
       await binding.convertFlutterSurfaceToImage();
       converted = true;
     }
     await tester.pumpAndSettle();
-    await binding.takeScreenshot(name);
+    final bytes = await binding.takeScreenshot(name);
+    shots[name] = bytes;
+    expect(bytes, isNotEmpty, reason: '$name came back empty');
   }
 
   testWidgets('launch, add data, loans, backup round trip', (tester) async {
@@ -86,6 +102,20 @@ void main() {
       await tester.tap(fab.first);
       await tester.pumpAndSettle(const Duration(seconds: 1));
       await shot(tester, '04_add_transaction');
+    }
+
+    // The assertion that stops this drifting back: a launch, a home screen with
+    // data, and a screen after a restore are three different pictures.
+    for (final pair in [
+      ['01_launch', '02_home_with_data'],
+      ['02_home_with_data', '03_after_restore'],
+      ['01_launch', '03_after_restore'],
+    ]) {
+      final a = shots[pair[0]], b = shots[pair[1]];
+      if (a == null || b == null) continue;
+      expect(a, isNot(equals(b)),
+          reason: '${pair[0]} and ${pair[1]} are the same picture: the capture '
+              'is not showing the state its name claims');
     }
   });
 }
