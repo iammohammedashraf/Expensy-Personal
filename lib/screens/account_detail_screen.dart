@@ -668,9 +668,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ]),
 
           // ── Linked gam3ya / loans / recurring ───────────────────────
+          // The movements that changed this balance without being rows - a
+          // lend, a loan payment, a savings move - belong to the same block:
+          // they are the same things, one list of them linked to this account.
+          // They used to sit under a second copy of this same heading.
           if (linkedGam3yas.isNotEmpty ||
               linkedLoans.isNotEmpty ||
-              linkedRecurring.isNotEmpty) ...[
+              linkedRecurring.isNotEmpty ||
+              movements.isNotEmpty) ...[
             const SizedBox(height: 18),
             _SectionLabel(text: l10n.accountDetail_linkedItems),
             ...linkedGam3yas.map((g) => _LinkTile(
@@ -705,6 +710,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                               recurring: r,
                               fmt: (v) => formatAmount(v, acc.currency)))),
                 )),
+            for (final m in movements)
+              _MovementRow(
+                movement: m,
+                currency: acc.currency,
+                hideAmount: hideBalance,
+              ),
           ],
 
           // ── Linked cards / account ──────────────────────────────────
@@ -761,18 +772,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 );
               },
             ),
-          ],
-
-          // ── Other movements ──────────────────────────────────────────
-          if (movements.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            _SectionLabel(text: l10n.accountDetail_linkedItems),
-            for (final m in movements)
-              _MovementRow(
-                movement: m,
-                currency: acc.currency,
-                hideAmount: hideBalance,
-              ),
           ],
 
           // ── Balances moved by hand ───────────────────────────────────
@@ -1396,8 +1395,10 @@ class _MovementRow extends StatelessWidget {
             )
           else
             EmberMoney(
-              '${isIncome ? '+' : '-'}'
-              '${formatAmount(movement.absAmount, currency)}',
+              // The sign is the number's, not the string's: a concatenated
+              // minus lands at the wrong end of the run in Arabic.
+              moneyAmount(movement.absAmount, currency,
+                  sign: isIncome ? '+' : '-'),
               size: 13,
               color: isIncome ? kSuccessColor : kDangerColor,
               weight: FontWeight.w800,
