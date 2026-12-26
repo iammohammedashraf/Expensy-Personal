@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/account_ledger.dart';
 import '../models/models.dart';
+import 'lended_person_screen.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
@@ -205,16 +206,49 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               false);
     }).toList();
 
+    // Rows that moved this account without ever being transactions: a lend, a
+    // gam3ya turn, a loan instalment. Each lives in its own table, so no
+    // transaction filter could have found it, and each is drawn here as its
+    // own row of the same list.
+    final lang = Localizations.localeOf(context).languageCode;
+    String nameOf(Iterable<String> names) =>
+        names.isEmpty ? '' : names.first;
+    final ledgerExtras = mergeLedgerRows(
+      accountId: acc.id,
+      transactions: const <AppTransaction>[],
+      lends: app.lended,
+      gam3yaPayments: app.gam3yaPayments,
+      loanPayments: app.loanPayments,
+      personName: (id) => app.personById(id)?.name ?? '',
+      gam3yaName: (id) =>
+          nameOf(app.gam3yas.where((g) => g.id == id).map((g) => g.name)),
+      loanName: (id) =>
+          nameOf(app.loans.where((l) => l.id == id).map((l) => l.name)),
+    ).where((r) {
+      if (from != null && r.date.isBefore(from)) return false;
+      if (to != null && r.date.isAfter(to.add(const Duration(days: 1)))) {
+        return false;
+      }
+      if (_query.trim().isNotEmpty &&
+          !r.label.toLowerCase().contains(_query.trim().toLowerCase())) {
+        return false;
+      }
+      return ledgerRowMatchesFilter(r, _filter);
+    }).toList();
+
     // What each day came to on this account. Computed from every row of the
     // day, including the transfer leg and the fee the list folds into another
     // row, so the header is the account's real movement and not the sum of the
     // rows that happen to be drawn.
     final dayTotals = AccountPeriodMath.dayNet(
-        app,
-        acc,
-        txs,
-        (d) => emberWeekdayDate(
-            d, Localizations.localeOf(context).languageCode));
+        app, acc, txs, (d) => emberWeekdayDate(d, lang));
+    // A lend, a turn and an instalment moved the balance on their own day, so
+    // the day's header carries them too - the header is what the day did to
+    // the account, not the sum of the rows that happen to be drawn.
+    for (final r in ledgerExtras) {
+      final day = emberWeekdayDate(r.date, lang);
+      dayTotals[day] = (dayTotals[day] ?? 0) + r.amount;
+    }
 
     final linkedGam3yas =
         app.gam3yas.where((g) => g.accountId == acc.id).toList();
@@ -854,7 +888,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             )
           else
             ..._buildHistory(context, app, l10n, shown, acc, hideBalance, pairs,
-                dayTotals,
+                dayTotals, ledgerExtras,
                 feesByTx, groupFeeTotal, groupFeeRow),
         ]),
         ),
@@ -915,6 +949,85 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
   }
 
+  /// One row that moved this account without being a transaction. It wears
+  /// the same row as everything else - the same shape, the same chips, the
+  /// same right-hand figure - because a person reading his account should not
+  /// have to learn a second row to read a lend.
+  Widget _extraRow(
+    BuildContext context,
+    AppProvider app,
+    AppLocalizations l10n,
+    LedgerRow r,
+    Account acc,
+    bool hideBalance,
+  ) {
+    final IconData icon;
+    final String kind;
+    switch (r.kind) {
+      case LedgerKind.lend:
+        icon = Icons.call_made_rounded;
+        kind = l10n.lended_lentMoney;
+      case LedgerKind.borrow:
+        icon = Icons.call_received_rounded;
+        kind = l10n.lended_lentMoney;
+      case LedgerKind.gam3yaTurn:
+        icon = Icons.groups_2_outlined;
+        kind = l10n.gam3ya_title;
+      case LedgerKind.loanInstalment:
+        icon = Icons.event_repeat_rounded;
+        kind = l10n.loans_title;
+      case LedgerKind.transaction:
+        icon = Icons.receipt_long_outlined;
+        kind = l10n.accountDetail_filterDw;
+    }
+    final amount = r.amount.abs();
+    final text = formatAmount(amount, r.currency.isEmpty ? acc.currency : r.currency);
+    return TransactionRow(
+      key: Key('accExtra_${r.id}'),
+      data: TransactionRowData(
+        title: r.label.isEmpty ? kind : r.label,
+        timeText: '',
+        amountText: (r.amount > 0 ? '+' : '-') + text,
+        isIncome: r.amount > 0,
+        isExpense: r.amount < 0,
+        leadingIcon: icon,
+        chips: [
+          TintedPill(label: kind, color: Color(acc.colorValue)),
+        ],
+      ),
+      isSelected: false,
+      selectionMode: false,
+      onTap: () => _openExtra(context, app, r),
+      onLongPress: () {},
+    );
+  }
+
+  /// A row that stands for something he can open opens it: a lend to its
+  /// person, a turn to its circle, an instalment to its loan.
+  void _openExtra(BuildContext context, AppProvider app, LedgerRow r) {
+    final id = r.id.split(':').last;
+    Widget? page;
+    switch (r.kind) {
+      case LedgerKind.lend:
+      case LedgerKind.borrow:
+        final money = app.lended.where((l) => l.id == id).firstOrNull;
+        final person = money == null ? null : app.personById(money.personId);
+        if (person != null) page = LendedPersonScreen(person: person);
+      case LedgerKind.gam3yaTurn:
+        final pay = app.gam3yaPayments.where((g) => g.id == id).firstOrNull;
+        if (pay != null) page = Gam3yaDetailScreen(gam3yaId: pay.gam3yaId);
+      case LedgerKind.loanInstalment:
+        final pay = app.loanPayments.where((p) => p.id == id).firstOrNull;
+        final loan =
+            pay == null ? null : app.loans.where((l) => l.id == pay.loanId).firstOrNull;
+        if (loan != null) page = LoanDetailScreen(loan: loan);
+      case LedgerKind.transaction:
+        break;
+    }
+    if (page == null) return;
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page!));
+  }
+
   List<Widget> _buildHistory(
     BuildContext context,
     AppProvider app,
@@ -924,6 +1037,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     bool hideBalance,
     Map<String, TransferPair> pairs,
     Map<String, double> dayTotals,
+    List<LedgerRow> extraRows,
     Map<String, List<AppTransaction>> feesByTx,
     Map<String, double> groupFeeTotal,
     Map<String, AppTransaction> groupFeeRow,
@@ -952,13 +1066,15 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     // through between them.
     final dayRows = <String, List<Widget>>{};
     final dayOrder = <String>[];
+    final dayDates = <String, DateTime>{};
+    final lang = Localizations.localeOf(context).languageCode;
     for (final t in txs) {
-      final day = emberWeekdayDate(
-          t.date, Localizations.localeOf(context).languageCode);
+      final day = emberWeekdayDate(t.date, lang);
       if (!dayRows.containsKey(day)) {
         dayRows[day] = <Widget>[];
         dayOrder.add(day);
       }
+      dayDates[day] = DateTime(t.date.year, t.date.month, t.date.day);
       // The same row the ledger uses: same shape, colours, chips and tabs.
       final fees = <AppTransaction>[
         ...(feesByTx[t.id] ?? const <AppTransaction>[]),
@@ -990,6 +1106,20 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         onLongPress: () => setState(() => _selected.add(t.id)),
       ));
     }
+    // A lend, a turn and an instalment sit in the same list as the
+    // transactions, each on its own day and under the same day headers.
+    for (final r in extraRows) {
+      final day = emberWeekdayDate(r.date, lang);
+      if (!dayRows.containsKey(day)) {
+        dayRows[day] = <Widget>[];
+        dayOrder.add(day);
+      }
+      dayDates[day] = DateTime(r.date.year, r.date.month, r.date.day);
+      dayRows[day]!.add(_extraRow(context, app, l10n, r, acc, hideBalance));
+    }
+    dayOrder.sort((a, b) =>
+        (dayDates[b] ?? DateTime(0)).compareTo(dayDates[a] ?? DateTime(0)));
+
     for (final day in dayOrder) {
       out.add(FintechContainedLedger(
         margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
