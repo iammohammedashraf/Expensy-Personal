@@ -104,6 +104,50 @@ void main() {
       await shot(tester, '04_add_transaction');
     }
 
+
+  // The screens, on the device. The widget tests mount screens directly in a
+  // harness with test fonts; this walks the real app the way a person does, so
+  // a fault in startup, routing or the provider's load shows up here and
+  // nowhere else. The assertions are about content, not pixels: a blank screen
+  // has bytes and differs from another blank screen, so "something was drawn"
+  // is not evidence that the right screen was drawn.
+  testWidgets('home and the account page render with their data, both languages',
+      (tester) async {
+    final p = await boot(tester);
+    await p.addAccount(Account(
+        id: 'walk_a1', name: 'Walk Bank', type: 'bank', balance: 5000,
+        colorValue: 0xFF2A9D8F));
+    await p.addTransaction(AppTransaction(
+        id: 'walk_t1', type: 'expense', amount: 250, description: 'Walk lunch',
+        accountId: 'walk_a1', categoryId: 'cw_general_misc',
+        date: DateTime.now(), currency: 'EGP'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Walk Bank'), findsWidgets,
+        reason: 'the home screen did not render the account it was given');
+    await shot(tester, 'walk_home_en');
+
+    await tester.tap(find.byKey(const ValueKey('accountCard_walk_a1')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Walk Bank'), findsWidgets,
+        reason: 'the account page did not render the account name');
+    expect(find.textContaining('Walk lunch'), findsWidgets,
+        reason: 'the account page did not render the transaction');
+    await shot(tester, 'walk_account_en');
+
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
+    await tester.pumpAndSettle();
+
+    p.updateSetting('languageCode', 'ar');
+    await tester.pumpAndSettle();
+    expect(find.text('Walk Bank'), findsWidgets,
+        reason: 'the Arabic home screen did not render the account');
+    await shot(tester, 'walk_home_ar');
+    expect(shots['walk_home_ar'], isNot(equals(shots['walk_home_en'])),
+        reason: 'the Arabic home screen is the English picture: the language '
+            'never applied, and a screenshot here would be a lie');
+  });
+
     // The assertion that stops this drifting back: a launch, a home screen with
     // data, and a screen after a restore are three different pictures.
     for (final pair in [
