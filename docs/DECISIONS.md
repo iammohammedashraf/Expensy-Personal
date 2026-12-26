@@ -242,3 +242,43 @@ chip, and the card stops printing the same name twice.
 **Two defects found after the fact.** The read of the head that shipped this
 evening also found a blank title in an untitled entry's delete confirm. Both
 defects are carried in the next build rather than dropped.
+
+## D-009 - The reviewer reads one chunk, and a partial read is never a pass
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after a day in
+which every head that mattered came back PARTIAL-REVIEW: the reviewer runs one
+chunk, and a coverage footer that names files it did not read is a PARTIAL-REVIEW
+that is not a pass.
+
+**The question.** The reviewer's chunk runner dispatches every chunk at once
+against a per-minute token budget of 8,000. That made a review a coin toss: a
+four-file head of 5,058 characters, about 1,400 tokens of diff, was split into
+three chunks and two of them died on a rate limit, and the required check
+reported "2 chunk(s) failed" on a change nobody had read in full. Three chunks
+at a 7,500 ceiling had asked for about 22,500 tokens in one minute on 25
+December.
+
+**The rule.** One chunk. The per-minute budget then carries about 7,500 tokens
+(2,500 of prompt plus up to 5,000 of diff). A head too big for that one call is
+honestly partial, with the files it left out named in the coverage footer, and
+the review gate reads that as PARTIAL-REVIEW. The head is split rather than
+merged, and nobody reads the green and stops at it.
+
+**The trade, written rather than implied.** At this budget a genuinely large
+pull request cannot be read whole. The answer to that is a bigger budget, not a
+bigger lie.
+
+**What this corrects.** The lesson is not that diffs must stay under 5,000
+tokens. The binding constraint was never the ceiling; it was whether a diff
+chunked at all. Three separate mechanisms each reported success while having
+read less than the whole: a clip that took a source file and left its test, a
+`/review` comment whose run publishes against the default branch's commit and so
+can never bind to a pull request head (a head is re-reviewed by closing and
+reopening the pull request, which is a `pull_request` event), and parallel
+chunks that died without failing the run.
+
+**Known and open.** The gate's clip count is `len(re.findall("Clipped large
+patch for file:", log))`: occurrences of a log line, not distinct files. A
+one-file diff reported "2 file(s) clipped", so the arithmetic in the
+description overstates. The presence of the line is still true evidence of a
+clip; the count is not. It gets its own head.
