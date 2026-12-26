@@ -104,6 +104,21 @@ void main() {
       await shot(tester, '04_add_transaction');
     }
 
+    // The assertion that stops this drifting back: a launch, a home screen with
+    // data, and a screen after a restore are three different pictures.
+    for (final pair in [
+      ['01_launch', '02_home_with_data'],
+      ['02_home_with_data', '03_after_restore'],
+      ['01_launch', '03_after_restore'],
+    ]) {
+      final a = shots[pair[0]], b = shots[pair[1]];
+      if (a == null || b == null) continue;
+      expect(a, isNot(equals(b)),
+          reason: '${pair[0]} and ${pair[1]} are the same picture: the capture '
+              'is not showing the state its name claims');
+    }
+  });
+
 
   // The screens, on the device. The widget tests mount screens directly in a
   // harness with test fonts; this walks the real app the way a person does, so
@@ -146,20 +161,5 @@ void main() {
     expect(shots['walk_home_ar'], isNot(equals(shots['walk_home_en'])),
         reason: 'the Arabic home screen is the English picture: the language '
             'never applied, and a screenshot here would be a lie');
-  });
-
-    // The assertion that stops this drifting back: a launch, a home screen with
-    // data, and a screen after a restore are three different pictures.
-    for (final pair in [
-      ['01_launch', '02_home_with_data'],
-      ['02_home_with_data', '03_after_restore'],
-      ['01_launch', '03_after_restore'],
-    ]) {
-      final a = shots[pair[0]], b = shots[pair[1]];
-      if (a == null || b == null) continue;
-      expect(a, isNot(equals(b)),
-          reason: '${pair[0]} and ${pair[1]} are the same picture: the capture '
-              'is not showing the state its name claims');
-    }
   });
 }
