@@ -399,3 +399,26 @@ the rule it belongs to. `tool/check_strings.py` landed this way on 26 December: 
 reviewer clipped it on four attempts at 4,268, 4,330, 4,687 and 4,637 diff tokens
 against a ceiling just under 4,200, and a 124-line tool file does not get smaller
 than its checks.
+## D-012 - The copy sweep is measured by reading, not by matching words
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after a count he was
+about to quote to a user turned out to be wrong by a factor of seven.
+
+**What happened.** The remaining colloquial Arabic in `app_ar.arb` was counted by
+matching a list of markers - مفيش, اللي, ده, مش, بتاع, زي, عشان and their
+neighbours - across every string. It reported about eighty strings left after the
+everyday screens and about seventy after that. Reading the same strings instead
+found nine: the markers match inside perfectly good MSA. المصروفات tripped on مش,
+الفاتورة on a substring, المستحق and المستبعد on اللي inside a different word, and
+"فاتح" on فات. A list of markers cannot tell العامية from الفصحى because the two
+share almost all of their letters.
+
+**The rule.** A copy surface is measured by reading its strings and saying which
+ones are colloquial, one at a time, and the count that goes to the user is the
+count after that read. A marker list may be used to *find candidates*, never to
+produce a number. When a count turns out wrong, the correction goes to the user
+with the reason, because a number he would have quoted is worse than no number.
+
+**What this does not change.** The sweep itself: one surface a head, the from-to
+table in the body, the seven mechanical checks green, and no figure, period or
+action moved. Only how the work left is counted.
