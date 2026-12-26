@@ -158,8 +158,8 @@ jobs:
           # Large pull requests are split into chunks that each fit the token ceiling above,
           # instead of one oversized prompt being cut down to nothing.
           PR_REVIEWER.ENABLE_LARGE_PR_CHUNKING: "true"
-          # Three chunks, the most that fit in one model's minute at the ceiling above.
-          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "3"
+          # One chunk: chunks are dispatched at once, so a second one is a rate-limit coin toss.
+          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "1"
           # One comment per pull request, edited in place, and no "no major issues" noise on a
           # clean change.
           PR_REVIEWER.PERSISTENT_COMMENT: "true"
