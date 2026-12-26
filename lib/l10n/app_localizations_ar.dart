@@ -762,7 +762,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categories_systemCannotDelete =>
-      'دي من فئات التطبيق الأساسية ومينفعش تتحذف';
+      'هذه من فئات التطبيق الأساسية ولا يمكن حذفها';
 
   @override
   String get picker_next => 'التالي';
@@ -4878,14 +4878,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_payoutNoTurn(String amount) {
-    return 'مبلغ القبض $amount، الدور مش متسجل';
+    return 'مبلغ القبض $amount، والدور لم يُسجَّل';
   }
 
   @override
   String get gam3ya_turnRow => 'دورك';
 
   @override
-  String get gam3ya_turnNotSet => 'مش متسجل لسه';
+  String get gam3ya_turnNotSet => 'لم يُسجَّل بعد';
 
   @override
   String gam3ya_turnValue(String month, String date) {
@@ -4898,7 +4898,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get gam3ya_turnUnsetHint => 'مش محسوب في التوقعات';
+  String get gam3ya_turnUnsetHint => 'غير محسوب في التوقعات';
 
   @override
   String gam3ya_payoutAmount(Object amount) {
@@ -5243,7 +5243,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get card_instalmentDownPosted =>
-      'المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.';
+      'خُصم المقدم من البطاقة بالفعل، فلا يمكن حذفه من الخطة.';
 
   @override
   String get card_instalmentSectionBuying => 'اللي هتشتريه';
@@ -6124,7 +6124,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get update_permission =>
-      'أندرويد عايز إذن واحد الأول: اسمح بالتثبيت من قرش في الشاشة اللي هتفتح. دي مرة واحدة، وهي بتاعة أندرويد مش التطبيق.';
+      'يحتاج أندرويد إلى إذن واحد أولًا: اسمح بالتثبيت من قرش في الشاشة التي ستفتح. يُطلب مرة واحدة فقط، وهو من أندرويد لا من التطبيق.';
 
   @override
   String get update_openSettings => 'افتح الإعدادات';
@@ -6518,7 +6518,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recurring_pausedNotice =>
-      'السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها';
+      'السلسلة المتوقفة مؤقتًا لا تُحسب في المستحق حتى تستأنفها';
 
   @override
   String more_budgetsSub(int count, String countText) {
@@ -6737,11 +6737,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bill_pill => 'تقاسم فاتورة';
 
   @override
-  String get bill_whoWasWith => 'مين كان معاك في الفاتورة';
+  String get bill_whoWasWith => 'من كان معك في الفاتورة';
 
   @override
   String get bill_hint =>
-      'نصيبهم مبيتحسبش على تكلفتك. اللي اتدفع بيدخل حساب، واللي لسه عليهم بيبقى دين عليهم.';
+      'نصيبهم لا يُحسب على تكلفتك. ما دُفع يُضاف إلى حساب، وما بقي عليهم يبقى دينًا عليهم.';
 
   @override
   String get bill_addPerson => 'ضيف حد';
