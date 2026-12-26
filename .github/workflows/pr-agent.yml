@@ -206,4 +206,6 @@ jobs:
         run: |
           echo "::notice title=The token line above::'Tokens: N, total tokens over limit: 5000' prints the model ceiling, not the line that was enforced."
           echo "A head is read whole only when prompt plus diff is under 3500: the 5000 ceiling minus a 1500-token output reserve."
+          echo "That total is the prompt plus the diff as the reviewer renders it - line numbers, three context lines either side of every hunk, a header per file - not the patch you see on GitHub."
+          echo "A many-hunk head pays that context once per hunk, so a copy head of a few hundred characters can come back partial while a Dart head three times its size goes through."
           echo "N over 3500 is pruned; a file whose own patch is over the remaining budget is clipped, and a pruned or clipped review is PARTIAL-REVIEW, not a pass."
