@@ -153,4 +153,76 @@ void main() {
       expectScriptsFitLocale(tester, locale);
     });
   }
+
+  // Five chips now: the fourth figure got the fourth figure's tap, so Balance
+  // changes is a chip beside the other four, and five do not fit the line the
+  // four were tuned to. The row wraps by itself instead of scrolling, so this
+  // is the surface he looks at most: eight frames, 390 and 320 wide, both
+  // languages, with All selected and again with Balance changes selected -
+  // because the selected chip is the one that has to stay whole wherever it
+  // lands, and it is the last of the five.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final lang = locale.languageCode;
+    for (final width in const [390.0, 320.0]) {
+      for (final selected in const ['all', 'bc']) {
+        testWidgets('the chips at ${width.toInt()} with $selected selected ($lang)',
+            (tester) async {
+          await loadTestFonts();
+          tester.view.physicalSize = Size(width * 3, 2400);
+          tester.view.devicePixelRatio = 3.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final app = seedFour();
+          addTearDown(app.dispose);
+          await tester.pumpWidget(RepaintBoundary(
+            key: shotKey,
+            child: ChangeNotifierProvider<AppProvider>.value(
+              value: app,
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: locale,
+                theme: testTheme(),
+                home: const AccountDetailScreen(accountId: 'a1'),
+              ),
+            ),
+          ));
+          await settle(tester, steps: 12);
+          expect(find.byKey(const ValueKey('accFilter_bc')), findsOneWidget,
+              reason: 'the Balance changes chip is not in the row at all');
+          // The row sits under the figures: at the narrow width it is below
+          // the fold, so the page is brought to it first or the frame is the
+          // figures' frame again. The first chip is asked for, so the page
+          // stops at the row's own start and the frame shows what he sees.
+          await tester.ensureVisible(find.byKey(const ValueKey('accFilter_all')));
+          await settle(tester, steps: 3);
+          if (selected != 'all') {
+            await tester.ensureVisible(
+                find.byKey(ValueKey('accFilter_$selected')));
+            await settle(tester, steps: 3);
+            await tester.tap(find.byKey(ValueKey('accFilter_$selected')));
+            await settle(tester, steps: 6);
+            // The list under the row changes when the chip is selected, and
+            // the page goes back to its top with it: the row is brought back
+            // into the frame so the frame shows the selected chip and what sits
+            // under it, which is the pair being judged.
+            await tester.ensureVisible(
+                find.byKey(ValueKey('accFilter_$selected')));
+            await settle(tester, steps: 3);
+          }
+          // Nothing is cut and nothing overflows: the last chip's own box has
+          // to sit inside the screen, whichever line the wrap put it on.
+          final last = tester.getRect(find.byKey(const ValueKey('accFilter_bc')));
+          expect(last.right, lessThanOrEqualTo(width + 0.5),
+              reason: 'the last chip runs off the right edge at $width wide: $last');
+          expect(last.left, greaterThanOrEqualTo(-0.5),
+              reason: 'the last chip runs off the left edge at $width wide: $last');
+          await captureFrame(tester, 'account-chips-$lang-${width.toInt()}-$selected',
+              onStage: find.byKey(const ValueKey('accFilter_bc')));
+          expectScriptsFitLocale(tester, locale);
+        });
+      }
+    }
+  }
 }

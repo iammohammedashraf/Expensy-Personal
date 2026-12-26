@@ -72,6 +72,13 @@ bool ledgerTxMatches(AppTransaction t, String filter) {
       // A correction has its own section and its own figure, and is not money
       // in or out.
       return !t.isCorrection && FinancialAggregations.isExcludedFromTotals(t);
+    case 'bc':
+      // Balance changes is a figure like the other three, so its tap shows
+      // what sums to it: the correction transactions. The movements that are
+      // not routed - a loan landing, a savings contribution - are the other
+      // half of the figure, and the section that draws them filters on the
+      // same chip.
+      return t.isCorrection;
     case 'all':
       return true;
   }

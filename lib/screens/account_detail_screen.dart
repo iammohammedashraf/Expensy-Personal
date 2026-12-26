@@ -52,6 +52,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   late final TapGestureRecognizer _incomeTap;
   late final TapGestureRecognizer _expenseTap;
   late final TapGestureRecognizer _movedTap;
+  late final TapGestureRecognizer _balanceTap;
 
   @override
   void initState() {
@@ -59,6 +60,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     _incomeTap = TapGestureRecognizer()..onTap = () => _showOnly('income');
     _expenseTap = TapGestureRecognizer()..onTap = () => _showOnly('expense');
     _movedTap = TapGestureRecognizer()..onTap = () => _showOnly('dw');
+    _balanceTap = TapGestureRecognizer()..onTap = () => _showOnly('bc');
   }
 
   @override
@@ -66,6 +68,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     _incomeTap.dispose();
     _expenseTap.dispose();
     _movedTap.dispose();
+    _balanceTap.dispose();
     super.dispose();
   }
 
@@ -146,6 +149,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             (from == null || !m.date.isBefore(from)) &&
             (to == null || !m.date.isAfter(to.add(const Duration(days: 1)))))
         .toList();
+
+    final shownMovements = _filter == 'bc'
+        ? [
+            for (final m in movements)
+              if (!AccountPeriodMath._isRouted(m)) m
+          ]
+        : movements;
 
     final sums = _sumsFor(app, acc, from, to);
     final inSum = sums.income;
@@ -614,17 +624,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
                       ],
-                      // No tap, and not for the old reason: the other three
-                      // filter the list below, and this figure's rows are the
-                      // corrections, which have their own section further down.
-                      // A fourth tap that jumped to a section instead of
-                      // filtering would be a different gesture wearing the same
-                      // clothes, so this one explains itself where it stands.
+                      // The fourth figure gets the fourth figure's treatment:
+                      // a tap that shows the rows summing to it. Half of them
+                      // are correction transactions in the list below, the
+                      // other half are the movements that are not routed, and
+                      // the chip filters both.
                       if (balanceChanges.abs() >= 0.005) ...[
                         TextSpan(
-                            text: '  ·\u00A0${l10n.balanceChanges_title.replaceAll(' ', '\u00A0')}\u00A0'),
+                            text: '  ·\u00A0${l10n.balanceChanges_title.replaceAll(' ', '\u00A0')}\u00A0',
+                            recognizer: _balanceTap),
                         TextSpan(
                           text: hideBalance ? kHiddenAmount : bare(balanceChanges),
+                          recognizer: _balanceTap,
                           style: const TextStyle(
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
@@ -776,10 +787,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ],
 
           // ── Other movements ──────────────────────────────────────────
-          if (movements.isNotEmpty) ...[
+          // Under Balance changes the section carries only the movements that
+          // figure counts: a loan landing and a savings contribution are
+          // balance changes, a loan instalment and a lend are the moved
+          // figure's. Every other chip leaves the section as it was.
+          if (shownMovements.isNotEmpty) ...[
             const SizedBox(height: 18),
             _SectionLabel(text: l10n.accountDetail_otherMovements),
-            for (final m in movements)
+            for (final m in shownMovements)
               _MovementRow(
                 movement: m,
                 currency: acc.currency,
@@ -827,20 +842,31 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               ),
             ],
           ),
-          // One row of filters. Four chips wrapped onto a second line, and a
-          // wrapped row reads as two groups of controls; the row scrolls
-          // instead, so it stays one control at any width and any language.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final f in const ['all', 'income', 'expense', 'dw']) ...[
-                  if (f != 'all') const SizedBox(width: 8),
-                  ChoiceChip(
+          // The filters, one line while they fit and two when they do not.
+          //
+          // Four chips were tuned to fit one line and five do not: at 390 wide
+          // the fifth was cut mid-word in both languages, which reads as broken
+          // rather than as "swipe me". Shortening a label was the other way and
+          // it does not work either - All, Income, Expense and Money in / out
+          // already come to about 379 of the 390, so the fifth would still have
+          // to steal from the label that says what the figure means.
+          //
+          // So the row wraps, and it wraps by itself: one line on a wide screen,
+          // a second when the width runs out, the same order either way. A Wrap
+          // and not a scroller, because a chip sliced at the edge is the one
+          // outcome that reads as a fault. The active chip is on whichever line
+          // it lands on, fully drawn, with the row's own gap and radius.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final f in const ['all', 'income', 'expense', 'dw', 'bc'])
+                ChoiceChip(
                     key: ValueKey('accFilter_$f'),
                     showCheckmark: false,
-                    // Four chips on one line: the density and the label padding
-                    // are what let the longest of them fit in both languages.
+                    // The density and the label padding are what let the
+                    // longest chip read at this size in both languages; the
+                    // wrap above is what lets five of them live in the row.
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -864,13 +890,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                             ? l10n.accounts_income
                             : f == 'expense'
                                 ? l10n.accounts_expense
-                                : l10n.accountDetail_filterDw),
+                                : f == 'dw'
+                                    ? l10n.accountDetail_filterDw
+                                    : l10n.balanceChanges_title),
                     selected: _filter == f,
                     onSelected: (_) => setState(() => _filter = f),
                   ),
-                ],
-              ],
-            ),
+            ],
           ),
           const SizedBox(height: 8),
           TextField(
@@ -1580,6 +1606,9 @@ bool accountRowMatchesFilter(AppTransaction t, String filter,
   // the balance is context, and no figure on the page counts it. Their taps
   // listed it, so the list under a figure could hold a row the figure had left
   // out.
-  if ((filter == 'income' || filter == 'expense') && !movedHere) return false;
+  if ((filter == 'income' || filter == 'expense' || filter == 'bc') &&
+      !movedHere) {
+    return false;
+  }
   return ledgerTxMatches(t, filter);
 }

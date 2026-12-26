@@ -155,6 +155,35 @@ void main() {
     expect(find.text('Groceries'), findsNothing);
   });
 
+  testWidgets('tapping the balance changes figure shows what moved the balance',
+      (tester) async {
+    provider.transactions.add(AppTransaction(
+      id: 't4',
+      type: 'correction',
+      amount: 150,
+      description: 'Reconcile',
+      accountId: 'a1',
+      categoryId: 'sys_deposit',
+      date: DateTime(2026, 12, 21),
+    ));
+    await open(tester);
+    expect(count(tester), '4');
+
+    await tapFigure(tester, figureWords('Balance changes'));
+    await settle(tester);
+    expect(count(tester), '1');
+    // The one row left is the correction itself, by its own key: the figure
+    // sums corrections, so the list under it must be those rows and not some
+    // other single row that happened to survive the filter.
+    expect(find.byKey(const Key('accTx_t4')), findsOneWidget);
+    expect(find.byKey(const Key('accTx_t1')), findsNothing);
+    expect(find.byKey(const Key('accTx_t2')), findsNothing);
+
+    await tapFigure(tester, figureWords('Balance changes'));
+    await settle(tester);
+    expect(count(tester), '4');
+  });
+
   testWidgets('the same tap twice puts the whole list back', (tester) async {
     await open(tester);
     await tapFigure(tester, figureWords('Income'));
