@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+not-credit:
+  en: Not Credit
+  ar: مش ائتمان
+  opened: 1.22.11.11.165
 fee-chip:
   en: Fee Chip
   ar: شريحة الرسوم
@@ -277,6 +281,14 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.11.165] - 2026-12-26 · not-credit
+
+### Fixed
+- **The deck stops calling a paylater card's room credit.** The Cards tab's header named its right figure "Credit available" whatever the deck held, and that figure sums the room on every card it counts, a Fawry card's included. A deck holding nothing but a paylater card read OWED beside CREDIT AVAILABLE: a shop's facility under a bank's word. The header says Credit available only when every card in the deck is a credit card, and says Available otherwise; the card's own tile and its page say the word the deck says. The Arabic never had the fault, because it said the room and not the credit, and it keeps its two words.
+
+
 
 
 ## [1.22.11.10.164] - 2026-12-26 · fee-chip
@@ -589,6 +601,7 @@ clerk: 1.22.8.0.150
 - **The instalments title sits on the block's axis.** The title was centred on the space left between the back arrow and the far edge, so the month, the figure and the plan count sat on an axis of their own. Both are on the screen's axis now, and a long title truncates evenly on both sides.
 - **Arabic stops borrowing the English code.** The settings chip said EGP while every figure on the same screen said ج.م; it says ج.م now. The instalments remaining line no longer puts a nominative count after a preposition, so "فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان" reads in every plural form the language has.
 - **The Past band follows an edit.** It reloaded on how many rows the ledger held, so an amount edited in place, a split changed, a category renamed or exchange rates arriving after the first paint left it on the old figures while the Trends sheet was already right. It reloads on the rows themselves now, which is the test the sheet always used.
+- **An imported category keeps the name the file carried.** A foreign category whose name matches one of ours maps to it and takes the app's own language; one we do not know is kept exactly as it arrived, with a map-it action on the review screen, rather than translated, guessed at or dropped.
 
 
 ## [1.22.2.0.134] - 2026-12-23 · one-door
@@ -1228,6 +1241,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+not-credit:
+  en: Not Credit
+  ar: مش ائتمان
+  opened: 1.22.11.11.165
 one-build:
   en: One Build
   ar: بيلد واحد
@@ -1446,6 +1463,14 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.11.165] - 2026-12-26 · not-credit
+
+### مصلح
+- **الرف ما بقاش يسمّي المتاح على بطاقة دفع آجل «ائتمان».** عنوان تاب البطاقات كان بيسمّي الرقم اللي على اليمين «المتاح من الحد» مهما كان اللي في الرف، والرقم ده بيجمع المتاح على كل بطاقة بيعدّها، بطاقة فوري معاهم. رف فيه بطاقة دفع آجل بس كان بيقرا المستحق جنب «متاح من الحد»، يعني تسهيل محل تحت اسم بنك. العنوان بقى يقول «متاح من الحد» بس لما كل بطاقة في الرف تكون بطاقة ائتمان، وغير كده بيقول «المتاح»؛ وكارت البطاقة وصفحتها بيقولوا نفس الكلمة اللي الرف بيقولها. والعربي ما كانش فيه العيب أصلاً لأنه كان بيقول المتاح مش الائتمان، وفضل بكلمتيه.
+
+
 
 
 ## [1.22.11.10.164] - 2026-12-26 · fee-chip
@@ -1758,6 +1783,7 @@ alloy: 1.22.6.0.146
 - **عنوان التقسيط بقى على محور البلوك.** العنوان كان متوسّط في المساحة اللي بين سهم الرجوع والطرف التاني، فالشهر والرقم وعدد الخطط كانوا على محور تاني. الاتنين بقوا على محور الشاشة، والعنوان الطويل بيتقص من الناحيتين بالتساوي.
 - **العربي بقى ما بيستلفش كود العملة من الإنجليزي.** شيب الإعدادات كان بيقول EGP وكل رقم على نفس الشاشة بيقول ج.م؛ بقى بيقول ج.م. وسطر المتبقي في التقسيط ما بقاش يحط عدد مرفوع بعد حرف جر، فـ«فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان» بيتقرا صح مع كل صيغ الجمع.
 - **شريط اللي فات بقى يتابع التعديل.** كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه، أو تغيير تقسيمة، أو إعادة تسمية تصنيف، أو أسعار صرف بتوصل بعد أول رسم، كانت بتسيبه على الأرقام القديمة وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها، وهو الاختبار اللي الشيت كان بيستخدمه من الأول.
+- **التصنيف المستورد بيحتفظ بالاسم اللي في الملف.** تصنيف جاي من ملف واسمه مطابق لواحد من تصنيفاتنا بيتطابق معاه وبياخد لغة التطبيق؛ واللي مش عارفينه بيفضل زي ما جه بالظبط، وجنبه إجراء يربطه من شاشة المراجعة، بدل ما يترجم أو يتخمّن أو يتشال.
 
 
 ## [1.22.2.0.134] - 2026-12-23 · one-door
