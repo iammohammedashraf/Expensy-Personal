@@ -9,6 +9,7 @@
 // test can hold it without building a screen.
 
 import '../models/models.dart';
+import '../providers/aggregations.dart';
 
 /// What kind of event a row is. The transactions table keeps its own meaning;
 /// the other kinds are read from their own tables and drawn as their own rows.
@@ -63,12 +64,14 @@ bool ledgerTxMatches(AppTransaction t, String filter) {
       return t.type == 'expense' && !t.isTransfer;
     case 'dw':
       // The chip and the period's figure carry one name, so they carry one
-      // set: a correction has its own section and its own figure, and is not
-      // money in or out.
-      return !t.isCorrection &&
-          (t.isTransfer ||
-              t.categoryId == 'sys_deposit' ||
-              t.categoryId == 'sys_withdraw');
+      // set, and the figure counts every row that moved the balance without
+      // being income or spending: a transfer, a deposit or withdrawal, a
+      // certificate purchase, a neutral flow. Listing only the transfers and
+      // the two system categories left five neutral categories and every
+      // investment row inside the figure and absent from the list under it.
+      // A correction has its own section and its own figure, and is not money
+      // in or out.
+      return !t.isCorrection && FinancialAggregations.isExcludedFromTotals(t);
     case 'all':
       return true;
   }

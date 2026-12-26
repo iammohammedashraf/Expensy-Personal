@@ -190,7 +190,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           transactionIds: feeTxIds, transferGroupIds: feeGroupIds)) {
         return false;
       }
-      if (_filter != 'all' && !accountRowMatchesFilter(t, _filter)) {
+      if (_filter != 'all' &&
+          !accountRowMatchesFilter(t, _filter,
+              movedHere: AccountPeriodMath.movesBalance(app, acc, t))) {
         return false;
       }
       // The second leg and the fee row of a paired transfer are drawn as part
@@ -612,6 +614,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
                       ],
+                      // No tap, and not for the old reason: the other three
+                      // filter the list below, and this figure's rows are the
+                      // corrections, which have their own section further down.
+                      // A fourth tap that jumped to a section instead of
+                      // filtering would be a different gesture wearing the same
+                      // clothes, so this one explains itself where it stands.
                       if (balanceChanges.abs() >= 0.005) ...[
                         TextSpan(
                             text: '  ·\u00A0${l10n.balanceChanges_title.replaceAll(' ', '\u00A0')}\u00A0'),
@@ -1565,5 +1573,13 @@ class AccountPeriodMath {
 /// partition: All, Income, Expense, and Money in / out - the last being what
 /// moved without being either, which is what a transfer is. Top-level so a
 /// test can hold the rule without building the screen.
-bool accountRowMatchesFilter(AppTransaction t, String filter) =>
-    ledgerTxMatches(t, filter);
+bool accountRowMatchesFilter(AppTransaction t, String filter,
+        {bool movedHere = true}) {
+  // Income and Expense count only the rows whose money moved on this account -
+  // a row recorded through it while the money moved in the account that holds
+  // the balance is context, and no figure on the page counts it. Their taps
+  // listed it, so the list under a figure could hold a row the figure had left
+  // out.
+  if ((filter == 'income' || filter == 'expense') && !movedHere) return false;
+  return ledgerTxMatches(t, filter);
+}
