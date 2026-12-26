@@ -153,4 +153,57 @@ void main() {
       expectScriptsFitLocale(tester, locale);
     });
   }
+
+  // Five chips now: the fourth figure got the fourth figure's tap, so Balance
+  // changes is a chip beside the other four. Four chips were tuned to fit one
+  // line in both languages; this frame is the proof that the fifth still does,
+  // at the width the other frames use and at the narrow one.
+  for (final entry in const [
+    ('en', Locale('en'), Size(1170, 2000)),
+    ('ar', Locale('ar'), Size(1170, 2000)),
+    ('en320', Locale('en'), Size(960, 2400)),
+    ('ar320', Locale('ar'), Size(960, 2400)),
+  ]) {
+    final tag = entry.$1;
+    final locale = entry.$2;
+    final size = entry.$3;
+
+    testWidgets('the chip row with five chips ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = seedFour();
+      addTearDown(app.dispose);
+      await tester.pumpWidget(RepaintBoundary(
+        key: shotKey,
+        child: ChangeNotifierProvider<AppProvider>.value(
+          value: app,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: testTheme(),
+            home: const AccountDetailScreen(accountId: 'a1'),
+          ),
+        ),
+      ));
+      await settle(tester, steps: 12);
+      expect(find.byKey(const ValueKey('accFilter_bc')), findsOneWidget,
+          reason: 'the Balance changes chip is not in the row at all');
+      // The row sits under the figures, which are under the card: at the
+      // narrow width it is below the fold, so it is brought into view before
+      // the frame or the picture would be the figures' picture again. The
+      // first chip is the one asked for, so the row is left at its own start
+      // and the frame shows what he sees before he swipes it, not where a
+      // scroller happened to leave it.
+      await tester.ensureVisible(find.byKey(const ValueKey('accFilter_all')));
+      await settle(tester, steps: 4);
+      await captureFrame(tester, 'account-chips-$tag',
+          onStage: find.byKey(const ValueKey('accFilter_bc')));
+      expectScriptsFitLocale(tester, locale);
+    });
+  }
 }
