@@ -13,6 +13,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 
 import 'support/test_theme.dart';
+import 'support/figure_words.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -104,7 +105,13 @@ void main() {
       of: find.byKey(const Key('accFigures')),
       matching: find.byType(RichText),
     ));
-    final plain = paragraph.text.toPlainText();
+    // The needle is looked for in the span the screen builds, not in the
+    // paragraph's plain text: the two carry the same characters in the same
+    // order, one for one, so the offsets the boxes are read at still line up.
+    final plain = tester
+        .widget<Text>(find.byKey(const Key('accFigures')))
+        .textSpan!
+        .toPlainText();
     final at = plain.indexOf(needle);
     expect(at, greaterThanOrEqualTo(0),
         reason: 'the line does not carry "$needle": $plain');
@@ -121,7 +128,7 @@ void main() {
     await open(tester);
     expect(count(tester), '3');
 
-    await tapFigure(tester, 'Income');
+    await tapFigure(tester, figureWords('Income'));
     await settle(tester);
     expect(count(tester), '1');
     expect(find.text('Salary'), findsOneWidget);
@@ -131,7 +138,7 @@ void main() {
   testWidgets('tapping the expense figure shows the spending rows',
       (tester) async {
     await open(tester);
-    await tapFigure(tester, 'Expense');
+    await tapFigure(tester, figureWords('Expense'));
     await settle(tester);
     expect(count(tester), '1');
     expect(find.text('Groceries'), findsOneWidget);
@@ -141,7 +148,7 @@ void main() {
   testWidgets('tapping the money in / out figure shows what moved',
       (tester) async {
     await open(tester);
-    await tapFigure(tester, 'Money in / out');
+    await tapFigure(tester, figureWords('Money in / out'));
     await settle(tester);
     expect(count(tester), '1');
     expect(find.text('Salary'), findsNothing);
@@ -150,10 +157,10 @@ void main() {
 
   testWidgets('the same tap twice puts the whole list back', (tester) async {
     await open(tester);
-    await tapFigure(tester, 'Income');
+    await tapFigure(tester, figureWords('Income'));
     await settle(tester);
     expect(count(tester), '1');
-    await tapFigure(tester, 'Income');
+    await tapFigure(tester, figureWords('Income'));
     await settle(tester);
     expect(count(tester), '3');
   });

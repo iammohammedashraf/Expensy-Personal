@@ -16,6 +16,7 @@ import 'package:expensy/screens/account_detail_screen.dart';
 
 
 import 'support/test_theme.dart';
+import 'support/figure_words.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,7 +144,13 @@ void main() {
       of: find.byKey(const Key('accFigures')),
       matching: find.byType(RichText),
     ));
-    final plain = paragraph.text.toPlainText();
+    // The needle is looked for in the span the screen builds, not in the
+    // paragraph's plain text: the two carry the same characters in the same
+    // order, one for one, so the offsets the boxes are read at still line up.
+    final plain = tester
+        .widget<Text>(find.byKey(const Key('accFigures')))
+        .textSpan!
+        .toPlainText();
     final at = plain.indexOf(needle);
     expect(at, greaterThanOrEqualTo(0), reason: 'no "$needle" in: $plain');
     final box = paragraph
@@ -168,7 +175,7 @@ void main() {
     await open(tester);
     final l10n = AppLocalizations.of(
         tester.element(find.byType(AccountDetailScreen)))!;
-    await tapFigure(tester, l10n.accountDetail_filterDw);
+    await tapFigure(tester, figureWords(l10n.accountDetail_filterDw));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('accExtra_lend:l1')), findsOneWidget);
@@ -181,7 +188,7 @@ void main() {
     await open(tester);
     final l10n = AppLocalizations.of(
         tester.element(find.byType(AccountDetailScreen)))!;
-    await tapFigure(tester, l10n.accounts_income);
+    await tapFigure(tester, figureWords(l10n.accounts_income));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Salary'), findsOneWidget);
