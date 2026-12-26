@@ -270,4 +270,54 @@ void main() {
         app, bank, const <AppTransaction>[], (d) => '${d.year}-${d.month}');
     expect(totals, isEmpty);
   });
+
+  // The seam the gate found: a tapped figure opened a list that did not add up
+  // to it. The moved figure counts every row that moved the balance without
+  // being income or spending, so the chip has to show those same rows.
+  test('the moved figure and its list carry the same rows', () {
+    final day = DateTime(2026, 12, 22);
+    final transfer = tx('t', 'expense', 480.00, day, group: 'g1');
+    final deposit = tx('d', 'income', 5.00, day, categoryId: 'sys_deposit');
+    // A neutral flow the chip used to leave out, and a certificate purchase.
+    final gam3ya = tx('gm', 'expense', 200.00, day,
+        categoryId: 'sys_gam3ya_contribution');
+    final cert = AppTransaction(
+        id: 'cert',
+        type: 'expense',
+        amount: 1000,
+        description: 'cert',
+        accountId: 'cib',
+        categoryId: 'sys_investment',
+        date: day);
+    final spend = tx('e', 'expense', 29.00, day);
+    final rows = [transfer, deposit, gam3ya, cert, spend];
+
+    final sums = AccountPeriodMath.periodSums(app, bank, rows, const []);
+    expect(sums.moved, closeTo(-480 + 5 - 200 - 1000, 0.001),
+        reason: 'the figure counts the neutral flow and the certificate');
+
+    final listed = rows.where((t) => accountRowMatchesFilter(t, 'dw')).toList();
+    final listedTotal = listed.fold<double>(
+        0, (s, t) => s + (t.type == 'income' ? t.amount : -t.amount));
+    expect(listedTotal, closeTo(sums.moved, 0.001),
+        reason: 'what the chip lists is what the figure says');
+    expect(listed.map((t) => t.id), containsAll(['gm', 'cert']));
+    expect(listed.map((t) => t.id), isNot(contains('e')),
+        reason: 'spending is not money in or out');
+  });
+
+  test('income lists only the rows its figure counted', () {
+    // The page lists a row recorded through this account even when its money
+    // moved in the account that holds the balance; no figure counts it, so its
+    // tap must not list it either. The caller passes movesBalance, which needs
+    // the database, so the contract is what is held here.
+    final day = DateTime(2026, 12, 22);
+    final here = tx('i', 'income', 10.00, day);
+    expect(accountRowMatchesFilter(here, 'income', movedHere: false), isFalse,
+        reason: 'a row whose money moved elsewhere is not this figure');
+    expect(accountRowMatchesFilter(here, 'income', movedHere: true), isTrue);
+    expect(accountRowMatchesFilter(here, 'expense', movedHere: false), isFalse);
+    expect(accountRowMatchesFilter(here, 'all', movedHere: false), isTrue,
+        reason: 'the full list still shows it, as context');
+  });
 }
