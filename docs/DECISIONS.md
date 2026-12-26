@@ -422,3 +422,24 @@ with the reason, because a number he would have quoted is worse than no number.
 **What this does not change.** The sweep itself: one surface a head, the from-to
 table in the body, the seven mechanical checks green, and no figure, period or
 action moved. Only how the work left is counted.
+
+## D-014 - The published changelog entries keep the register they were written in
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, at the end of the copy
+sweep, when the what's-new card's live strings moved to MSA and the question came up
+of what to do with the 109 Arabic entries already published.
+
+**The rule.** The card's live strings are app UI and follow the app's MSA rule. The
+published entries are a historical record and keep the register they were written in.
+The change of voice is visible at the version it happened - colloquial before 167,
+plain MSA from it - rather than spread backwards over the archive.
+
+**Why.** Each entry is a record of what that release said at the time; rewriting the
+archive to match today's voice makes it a record nobody ever read. He has read most of
+them, and a card that silently changes words he remembers is a small lie about
+something he can check. A product's voice changing on a known date is the truth about
+what happened; a corpus that was always this way is not.
+
+**What this does not cover.** A live string that is still colloquial anywhere in the
+app is a defect of the app's voice, not of the record, and is swept as ordinary copy
+work.
