@@ -327,3 +327,63 @@ mechanisms each reported success while having read less than the whole.
     minutes on a preview is slow, not broken, and merging past it lands an
     unbuildable commit. Twenty minutes with no progress means the run is queued
     behind another, which has its own answer.
+
+## D-011 - A string-only head is reviewed by its table and a mechanical check
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after the copy sweep
+spent a day proving that a translation head cannot pass a review that reads diffs.
+
+**The question.** Every copy head came back PARTIAL-REVIEW, and never because of a
+finding. The reviewer's one chunk carries about 5,000 tokens of diff and the head
+that failed carried 5,729: nine Arabic strings in the ARB and the same nine in the
+generated localizations, 6,144 characters. It clipped the ARB, published "no major
+issues detected" over a file it had not read, and the gate - rightly - refused the
+head. Slicing smaller works and costs a review and a twelve-minute preview per five
+strings; seventy-one strings that way is a day of ceremony around a language fix.
+
+**The measurement, where heads get sized.** The limit is the reviewer's logged
+token total, and 3,500 is the line to work to. Arabic costs about 1.6 tokens per
+character against Dart and 2 per byte, and a copy head is many small hunks - one per
+string, in the ARB and again in the generated file - so it pays the reviewer's
+context overhead once per string where a Dart head pays it once. An Arabic ARB head
+is read whole at about 2,400 characters: four or five strings. Sizing a copy head by
+characters alone, or by changed lines, overstates what fits by a factor of two.
+
+**The rule.** A head is string-only when its diff touches nothing but the ARB files
+and their generated localizations - no Dart logic, no layout, no key added or
+removed. A string-only head may carry a whole surface in one head, and it is
+reviewed by two things instead of by the diff reader:
+
+1. **The mechanical check**, `tool/check_strings.py`, published as the status
+   `strings/mechanical` by the `String-only check` workflow. It proves that every
+   ARB in the diff parses; that no key was added or removed; that every placeholder
+   a changed string had it still has, with the same name and the same number of
+   uses; that every placeholder keeps its form, because a plural rewritten as a
+   plain placeholder keeps the name and loses its branches; that every plural in an
+   Arabic string carries the branches Arabic needs - one, two, few, many, other,
+   with `=1` and `=2` accepted as the exact forms this project writes; that no key
+   is repeated and no Arabic value is empty where English has text. The seventh
+   check, that the generated file matches `flutter gen-l10n`, is the required
+   `preview` check, which runs it on every head.
+2. **The table, read by a person.** The head's body carries every string from -> to,
+   and Mohamed reads it and answers the same day. An Arabic string is something a
+   person judges; a token-dense diff is not something the reviewer can see.
+
+**The verdict.** On such a head the gate publishes success as `STRING-ONLY`, and
+the description says what was reviewed: placeholders and keys intact by
+`strings/mechanical`, reviewed by its from-to table, not by the diff reader. If the
+reviewer also ran and posted a finding, the finding still counts and the head is
+`FINDINGS-OPEN` as before. A string-only head whose mechanical check is red, or
+whose diff reaches outside the strings, gets the ordinary path and the ordinary
+verdict: PARTIAL-REVIEW is still not a pass for it.
+
+**What this does not cover.** A head that adds a key is not string-only, even when
+the only file it touches is an ARB: a new key is a change nobody has seen, and the
+review that would catch its use is the diff reviewer's. When it is unclear which
+side a head is on, it is not string-only.
+
+**Why not fix the reviewer instead.** A bigger token budget would read the copy head
+and would also make every other review more expensive and slower; the reviewer's
+model is not the tool for judging whether Arabic reads well, and the person who
+owns the wording is. The mechanical check covers the ways a copy change actually
+breaks something, and the table covers the rest.

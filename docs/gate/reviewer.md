@@ -14,7 +14,18 @@ What stands between a branch and `main`, what it proves, and how to answer it. W
 2. **The review read the whole diff.** The gate reads the reviewer's own run log and counts `Failed to review chunk N` and `Clipped large patch for file`. Either one is `PARTIAL-REVIEW`, red, with the counts in the description. A log it cannot read is `COVERAGE-UNKNOWN`, also red: unknown is not clean.
 3. **Every finding on this head has a written disposition.** A finding belongs to the head it was posted on. Fixing the code and pushing buys a new review on the new head, and the old finding stops counting, which is the ordinary way a finding is answered.
 
-The states are `NOT-RUN`, `IN-PROGRESS`, `FAILED`, `PARTIAL-REVIEW`, `COVERAGE-UNKNOWN` and `FINDINGS-OPEN`. Read the description first: it names the state and, for findings, the ids.
+The states are `NOT-RUN`, `IN-PROGRESS`, `FAILED`, `PARTIAL-REVIEW`, `COVERAGE-UNKNOWN`, `FINDINGS-OPEN` and `STRING-ONLY`. Read the description first: it names the state and, for findings, the ids.
+
+## String-only heads
+
+A copy head cannot be read by this reviewer, and it is not a defect in the head. Arabic costs about 1.6 tokens a character against Dart, and a copy head is many small hunks - one per string, in the ARB and again in the generated file - so it pays the reviewer's context overhead once per string where a Dart head pays it once. An Arabic ARB head is read whole at about 2,400 characters, four or five strings; the nine-string head that opened this question carried 5,729 tokens against a 5,000 ceiling and the ARB was clipped.
+
+So a head whose diff touches nothing but `lib/l10n/*.arb` and their generated `app_localizations*.dart` is reviewed by two other things, and the gate publishes `STRING-ONLY` when both hold:
+
+1. `tool/check_strings.py`, run by the `String-only check` workflow and published as `strings/mechanical`: every ARB parses, no key added or removed, every placeholder kept with the same name and the same number of uses, every placeholder keeps its form, every plural carries Arabic's branches (one, two, few, many, other; `=1` and `=2` accepted), no duplicate key, no empty Arabic value where English has text.
+2. The from-to table in the head's body, read by the person who owns the wording.
+
+The generated file matching `flutter gen-l10n` is the required `preview` check's job, and it runs on every head. A finding the reviewer posts on a string-only head still counts: the head is `FINDINGS-OPEN` until it is dispositioned. A head that touches Dart, layout or logic is not string-only, and it gets the ordinary verdict, PARTIAL-REVIEW included. See `docs/DECISIONS.md` D-011.
 
 ## Dispositions
 
