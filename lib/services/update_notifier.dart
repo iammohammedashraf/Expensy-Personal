@@ -41,8 +41,13 @@ abstract class UpdateAnnouncer {
 
   Future<bool> hasPermission();
 
-  /// The one system ask for POST_NOTIFICATIONS. False when he says no.
-  Future<bool> requestPermission();
+  /// The one system ask for POST_NOTIFICATIONS.
+  ///
+  /// False when he says no, true when he allows it, and null when the system
+  /// gave no answer at all: no plugin to ask, an error, or a dialog that never
+  /// drew. A null is not a refusal, and the caller must not spend the one ask
+  /// on it.
+  Future<bool?> requestPermission();
 
   Future<void> show({
     required String title,
@@ -109,11 +114,13 @@ class PluginUpdateAnnouncer implements UpdateAnnouncer {
   }
 
   @override
-  Future<bool> requestPermission() async {
+  Future<bool?> requestPermission() async {
     try {
-      return await _android?.requestNotificationsPermission() ?? false;
+      // A null from the plugin is a platform that cannot ask, not a person
+      // saying no, so it stays null all the way out.
+      return await _android?.requestNotificationsPermission();
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -263,13 +270,16 @@ class UpdateNotifier {
   Future<UpdateNoticeResult> run({
     UpdateCheck? answer,
     bool canAsk = true,
+    bool force = false,
   }) async {
     if (!kSelfUpdaterEnabled) {
       _trace('self updater is off, nothing to do');
       return const UpdateNoticeResult();
     }
     _trace(answer == null ? 'asking the feed' : 'answer handed in');
-    final check = answer ?? await service.check();
+    // force asks the feed even inside the window: the caller has its own
+    // throttle and a person looking at the app is worth one request.
+    final check = answer ?? await service.check(manual: force);
     final release = check.release;
     _trace('asking SharedPreferences');
     final prefs = await SharedPreferences.getInstance();
@@ -299,9 +309,13 @@ class UpdateNotifier {
     var allowed = await announcer.hasPermission();
     _trace('hasPermission returned $allowed');
     if (!allowed && canAsk && !(prefs.getBool(askedKey) ?? false)) {
-      // The one ask, spent the first time there is something to tell him.
-      await prefs.setBool(askedKey, true);
-      allowed = await announcer.requestPermission();
+      final answer = await announcer.requestPermission();
+      if (answer != null) {
+        // Spent by an answer, not by the asking: a dialog that never drew, a
+        // back-press or a mis-tap leaves the next launch free to ask again.
+        await prefs.setBool(askedKey, true);
+        allowed = answer;
+      }
     }
     if (!allowed) {
       // No notice. The version is not marked as announced, so the next run
@@ -334,6 +348,23 @@ class UpdateNotifier {
     await _adoptSavedLanguage();
     await initialize();
     return run(canAsk: false);
+  }
+
+  /// Whether the shade will take a notice now. The settings row reads this.
+  Future<bool> noticesAllowed() async {
+    await initialize();
+    return announcer.hasPermission();
+  }
+
+  /// The ask, reached from Settings. A granted answer posts the notice for a
+  /// build that is already waiting.
+  Future<bool?> askForNotices() async {
+    await initialize();
+    final answer = await announcer.requestPermission();
+    if (answer == true) {
+      await run(force: true);
+    }
+    return answer;
   }
 
   Future<void> _adoptSavedLanguage() async {
