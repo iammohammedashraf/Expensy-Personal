@@ -299,3 +299,13 @@ Pull request 76 is the case. Its head d2e446b was reviewed, the gate raised a fi
 **The margin, which is the part worth keeping.** Pull request 77 was pushed at 07:26:56, its preview started at 07:27:24 - preview runs on a push, the reviewer does not - the pull request opened at 07:36:03, the reviewer finished at 07:36:50 and its verdict was published at 07:37:04, the preview completed green at 07:43:13, and the merge landed at 07:43:42. Twenty-nine seconds behind the preview.
 
 It was green, so nothing came of it. But twenty-nine seconds is not a margin: a preview a minute slower would have carried a suite the reviewer cannot see into main and into a release. On this class of defect the preview is not a formality to run alongside the merge - it is the whole gate, and the reviewer's green says nothing about it.
+
+**An eighth lesson: a clip is a fact about one file's patch, not about the review's honesty.** When a single file's patch is over the reviewer's ceiling, PR-Agent drops that file from the diff and says so: `pr_agent.algo.pr_processing:clip_single_patch:517 - Clipped large patch for file: <path>`. It logs that line twice per review, once in each phase, in the same millisecond.
+
+Pull request 78, head 5a7c058, run 51922422947: two identical lines, both at 08:34:23.000, both naming `test/instalment_plan_readback_test.dart`. Pull request 79, head 76d6b59, run 51922901622: two identical lines, both at 08:38:55.795, both naming `test/instalment_sheet_widget_test.dart`. One file each.
+
+The gate counts lines - `re.findall(r"Clipped large patch for file:", text)` - so it published "2 file(s) clipped" for a single file, twice in one morning. The verdict was right and the number was not: a reader of that description would take it for two files dropped, and would go looking for the second.
+
+**The rule.** A clip means that file's patch was over the ceiling and that file's review cannot be trusted. The remedy is a smaller patch for that file - less commentary, fewer lines - not a different head, and never a test split to satisfy a token budget. Pull request 80 is the proof of the remedy: the same test at 66 added lines, 2,830 characters of patch, `Tokens: 2996, total tokens under limit: 5000, returning full diff`, and `review/pr-agent` green saying the reviewer read the whole diff.
+
+**And the instrument.** A gate that reports a count instead of a name hides exactly the fact the reader needs. The description should name the clipped files, once each. That is a change to `review-gate.yml`, small and in the stricter direction, and it goes in its own pull request proven against that pull request's own head, like every other change to the gate.
