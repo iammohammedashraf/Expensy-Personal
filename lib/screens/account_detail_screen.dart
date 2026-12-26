@@ -153,7 +153,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final balanceChanges = sums.balanceChanges;
     // What the balance did over the period: what came in, minus what went out,
     // plus what moved it without being either.
-    final net = inSum - outSum + balanceChanges + sums.routed;
+    final net = inSum - outSum + moved;
 
     // The period before this one, so the figure above has a scale beside it.
     // All Time has nothing before it and shows no comparison.
@@ -165,7 +165,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         : _sumsFor(app, acc, prevFrom, prevTo);
     final prevNet = prevSums == null
         ? null
-        : prevSums.income - prevSums.expense + prevSums.balanceChanges + prevSums.routed;
+        : prevSums.income - prevSums.expense + prevSums.moved;
     final prevLabel = (prevFrom == null || prevTo == null)
         ? null
         : '${AppDate('d MMM').format(prevFrom)} - '
