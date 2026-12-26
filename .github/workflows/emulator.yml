@@ -14,13 +14,16 @@ permissions:
   contents: read
   actions: read
 
-# Scoped by ref: a run on main must not cancel a run on a tag. Twice on 26 December a
+# Scoped by the triggering build's branch, not by github.ref: this workflow runs from
+# `workflow_run`, and on that event github.ref is always the default branch, so scoping by
+# it would put a tag's run and main's run in the same group and change nothing. The first
+# version of this fix did exactly that. Twice on 26 December a
 # release lost its device proof that way and a run on a later commit was substituted for
 # it - true while the later commit carried no app code, and a silent lie the first time one
 # does. Within a ref, cancel-in-progress stays: a newer commit on main should still cancel
 # the older one, which is what it is for.
 concurrency:
-  group: emulator-tests-${{ github.ref }}
+  group: emulator-tests-${{ github.event.workflow_run.head_branch || github.ref }}
   cancel-in-progress: true
 
 jobs:
