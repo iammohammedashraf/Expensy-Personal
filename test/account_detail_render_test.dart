@@ -16,6 +16,9 @@ import 'package:expensy/providers/app_provider.dart';
 import 'support/capture.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -99,6 +102,61 @@ void main() {
       expect(chipRect.right, lessThanOrEqualTo(390));
       expect(deposits.hitTestable(), findsOneWidget);
       await captureFrame(tester, 'account-detail-filters-${entry.key}');
+    });
+  }
+
+  // #62 changed this block with no test behind it: its own heading, and the
+  // minus the number carries rather than the string.
+  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
+      .entries) {
+    testWidgets('the movements block has its own heading (${entry.key})',
+        (tester) async {
+      await initializeDateFormatting(entry.key);
+      Numerals.setLanguageCode(entry.key);
+      ServiceLocalizations.setLanguageCode(entry.key);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      // A contribution out of the account is a movement with a minus.
+      await app.addSavingsGoal(SavingsGoal(
+          id: 'goal_1',
+          name: 'Laptop',
+          targetAmount: 20000,
+          currency: 'EGP',
+          colorValue: 0xFF00897B,
+          createdAt: DateTime(2026, 1, 1)));
+      await app.contributeToGoal(
+          goalId: 'goal_1', fromAccountId: 'acc_cib', amount: 5000);
+      expect(app.accountMovements('acc_cib'), hasLength(1));
+
+      await tester.pumpWidget(
+          _app(app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
+      await settle(tester);
+      final l10n = AppLocalizations.of(
+          tester.element(find.byType(AccountDetailScreen)))!;
+      expect(find.text(l10n.accountDetail_otherMovements), findsOneWidget);
+      expect(find.text(l10n.accountDetail_linkedItems), findsNothing);
+
+      // Figures are drawn through spans, so the words come from the span.
+      final expected = moneyAmount(5000, 'EGP', sign: '-');
+      final words = <String>[];
+      for (final t in tester.widgetList<Text>(find.byType(Text))) {
+        final plain = t.data ?? t.textSpan?.toPlainText() ?? '';
+        if (plain.isNotEmpty) words.add(plain);
+      }
+      expect(words, contains(expected));
+      for (final word in words) {
+        expect(word.endsWith('-'), isFalse,
+            reason: 'a concatenated minus lands at the wrong end: "$word"');
+      }
     });
   }
 }
