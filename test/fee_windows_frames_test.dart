@@ -218,10 +218,8 @@ void main() {
       ));
       await tester.tap(find.text('open'));
       await settle(tester, steps: 24);
-      // The fee appears with a down payment: there is no transaction without
-      // one for it to live inside. The sheet grew three sections and a pinned
-      // strip, so the row sits below the fold on this screen size: it is
-      // brought into view first, or the tap lands on nothing.
+      // A down payment is still entered the same way; the fee no longer waits
+      // on it, because the chip is always on the amount card.
       final downRow = find.byKey(const Key('instalmentDown'));
       await tester.ensureVisible(downRow);
       await settle(tester, steps: 8);
@@ -232,12 +230,11 @@ void main() {
       // The text sheet's own action hands the value back to the form.
       await tester.tap(find.byType(EmberSaveButton).last);
       await settle(tester, steps: 20);
-      // The fee line sits under the fields, so the frame has to be scrolled to
-      // it: a picture of the top of the form proves nothing about the fee.
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));
-      await settle(tester, steps: 10);
+      // The fee is the chip inside the amount card now, on screen before
+      // anything is entered: there is nothing to scroll to and nothing to
+      // wait for. Staged on the chip, which is the control that carries it.
       await captureFrame(tester, 'fee-instalment-$tag',
-          onStage: find.byKey(const Key('instalmentFee')));
+          onStage: find.byKey(const Key('instalmentFeeChip')));
     });
 
     testWidgets('the fee on a skipped row turned paid ($tag)', (tester) async {
