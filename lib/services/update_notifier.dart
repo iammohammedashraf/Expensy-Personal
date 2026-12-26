@@ -41,8 +41,10 @@ abstract class UpdateAnnouncer {
 
   Future<bool> hasPermission();
 
-  /// The one system ask for POST_NOTIFICATIONS. False when he says no.
-  Future<bool> requestPermission();
+  /// The one system ask for POST_NOTIFICATIONS. False for no, true for yes,
+  /// and null when the system gave no answer at all - no plugin, an error, or
+  /// a dialog that never drew. A null is not a refusal.
+  Future<bool?> requestPermission();
 
   Future<void> show({
     required String title,
@@ -109,11 +111,11 @@ class PluginUpdateAnnouncer implements UpdateAnnouncer {
   }
 
   @override
-  Future<bool> requestPermission() async {
+  Future<bool?> requestPermission() async {
     try {
-      return await _android?.requestNotificationsPermission() ?? false;
+      return await _android?.requestNotificationsPermission();
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -302,9 +304,12 @@ class UpdateNotifier {
     var allowed = await announcer.hasPermission();
     _trace('hasPermission returned $allowed');
     if (!allowed && canAsk && !(prefs.getBool(askedKey) ?? false)) {
-      // The one ask, spent the first time there is something to tell him.
-      await prefs.setBool(askedKey, true);
-      allowed = await announcer.requestPermission();
+      final answer = await announcer.requestPermission();
+      if (answer != null) {
+        // Spent by an answer, not by the asking.
+        await prefs.setBool(askedKey, true);
+        allowed = answer;
+      }
     }
     if (!allowed) {
       // No notice. The version is not marked as announced, so the next run
