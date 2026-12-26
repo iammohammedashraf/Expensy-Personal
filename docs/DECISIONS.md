@@ -434,6 +434,27 @@ group on `github.event.workflow_run.head_branch`. A workflow triggered by `push`
 have this problem: there `github.ref` is the pushed ref, which is why the build half of
 the same change worked and the emulator half did not.
 
+## D-014 - The published changelog entries keep the register they were written in
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, at the end of the copy
+sweep, when the what's-new card's live strings moved to MSA and the question came up
+of what to do with the 109 Arabic entries already published.
+
+**The rule.** The card's live strings are app UI and follow the app's MSA rule. The
+published entries are a historical record and keep the register they were written in.
+The change of voice is visible at the version it happened - colloquial before 167,
+plain MSA from it - rather than spread backwards over the archive.
+
+**Why.** Each entry is a record of what that release said at the time; rewriting the
+archive to match today's voice makes it a record nobody ever read. He has read most of
+them, and a card that silently changes words he remembers is a small lie about
+something he can check. A product's voice changing on a known date is the truth about
+what happened; a corpus that was always this way is not.
+
+**What this does not cover.** A live string that is still colloquial anywhere in the
+app is a defect of the app's voice, not of the record, and is swept as ordinary copy
+work.
+
 ## D-015 - A release note may not claim a device run before it has completed
 
 **Decided** by Mohamed through the main agent, Dec 26, 2026, after two published
@@ -455,3 +476,91 @@ and a body that says why are not the same thing.
 review that read the test and not the source, and was reported as a pass; and a card
 that claimed a run it had not had. Each was a claim published before the evidence
 existed, and each looked correct at the time it was made.
+
+## D-016 - A comment-triggered review can never satisfy the gate
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after #137 and #138 both
+stalled on a reviewer that had run and a gate that could not see it.
+
+**What happens.** The gate binds a review to a head by asking GitHub for runs of
+`pr-agent.yml` whose `head_sha` is the pull request's head, and keeping those whose
+review step actually ran (`review-gate.yml`, the `runs = [...]` line). A run started by
+an `issue_comment` event executes on the default branch, so its `head_sha` is the
+default branch's head and never the pull request's. The gate therefore finds no run,
+and publishes `failure` with the description "no PR Agent run names this head" - on a
+head that was reviewed, by a review the gate itself asked for.
+
+**Why it matters.** `/review` was documented in `pr-agent.yml` as the way to re-ask.
+It is not a way to pass the gate. It produces a review nobody can bind to a head, so
+the cycle it was meant to rescue is the cycle it wastes. Twice on 26 December: #137 on
+c74e85b2 and #138 on 99525d00.
+
+**What does work.** Only a run started by the `pull_request` event carries the pull
+request's head as its `head_sha`: `opened`, `reopened`, `ready_for_review` or
+`synchronize`. Closing and reopening the pull request is the reliable way to get one,
+because `reopened` fires on the head as it stands. Re-running the existing run would
+also do it, and is not available: the build token has no `actions:write` (the dispatch
+endpoint answers 403).
+
+**If someone fixes it rather than living with it.** The reviewer should publish its
+verdict on the head it actually read - a check-run or a status posted on that sha
+through the API - and the gate should accept that as the review of the head. That works
+from any trigger. Until it exists, the record should say plainly that `/review` is not
+a way to satisfy the gate, so nobody spends another cycle on it.
+
+**What it does not change.** The gate's refusal was correct in both cases. It refused
+to pass a head no bindable review named, which is what it is for; the fault is in the
+path that offered a review the gate could not use.
+
+## D-017 - A guard is proven both ways, or it is decoration
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, on the guard that came out
+of the device walk's nested test.
+
+**The rule.** A test that exists to catch a fault has to be shown failing on the fault
+and passing on the fix, in the same session, with the failure naming the thing it
+caught. A test that has only ever passed is a claim about the test, not about the code.
+
+**The rule in one line.** The guard has to be shown failing against the bug it was written
+for, not only passing against the fix; a guard that has only ever been seen green is
+untested, whatever colour it reports.
+
+**The example.** `test/integration_test_shape_test.dart` (#141) reads the device walk and
+reports the brace depth of every test in it. Against main as it stood before #139 it
+fails and names line 114, which was the live fault; against main with #139 merged it
+passes. Both runs are in the pull request. That is the shape to copy.
+
+**The failure it replaces.** A guard that cannot be false, plus a test asserting
+something always true, is worse than nothing: it buys a green check and no coverage, and
+it makes the next reader believe the surface is watched.
+
+## D-018 - A red verdict blocks the head it names, and nothing routes around it
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after an accounting of the
+day's 56 merges turned up one that went in red.
+
+**The rule.** A red `review/pr-agent` verdict on a head blocks that head. There is no
+stated-read path around it, no "I read it myself" exception, and no merge that may land
+once its own verdict has gone red. If a head cannot be read whole, the head gets smaller
+or the reviewer gets fixed (D-016); the verdict is not overruled. A merge after its own
+red verdict is the exact failure the gate exists to prevent.
+
+**The example.** #116, `tool/check_strings.py`: verdict published 14:49:58 as
+PARTIAL-REVIEW, "the review did not read the whole diff: 0 chunk(s) failed, 4 file(s)
+clipped"; merged 14:51:19, eighty-one seconds later. It was merged before this rule was
+stated, and it is the reason the rule is stated. The file is the mechanical check that
+stands behind every string-only head, so the one piece of machinery whose whole job is to
+be the reviewer for copy heads went in on a review the gate had refused. It is not
+reverted: it is proved instead, by showing it failing on a wrong string and passing on a
+right one (D-017), which is the evidence a review of it could not have given.
+
+**What is not a breach.** The three midnight merges - #50, which had no verdict at all,
+and #51 and #52, which were red - were made before the gate worked on 26 December. They
+are recorded as before the gate rather than as exceptions to it, and they are the last
+heads in this repository that may be described that way.
+
+**What the day's count also showed.** Seventeen of the 56 merges had a review in which
+the reviewer fell back to a smaller model. All seventeen were green on coverage, but
+nothing in the verdict said which model had done the reading. From this date the gate
+names a fallback in its own verdict line, at the front, so a head passed by a fallback
+model looks different at a glance from one passed by the configured model.
