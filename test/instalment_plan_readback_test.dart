@@ -17,6 +17,8 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/recurring_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
+import 'package:expensy/widgets/entry_fee_sheet.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 void main() {
@@ -371,5 +373,38 @@ void main() {
     expect(find.text('Create plan'), findsNothing);
     expect(find.textContaining('40'), findsWidgets,
         reason: 'the plan it opened is the plan: its extra fee is on the sheet');
+  });
+
+  testWidgets('the fee chips are on the sheet before they carry a value',
+      (tester) async {
+    // Nothing set: no down payment, no fee. The chips must still be there, and
+    // tapping one must open its sheet - a control you can only reach once it
+    // has a value is a control nobody can reach.
+    await pump(tester, plan());
+    expect(find.byKey(const Key('instalmentFeeChip')), findsOneWidget);
+    expect(find.byKey(const Key('instalmentAdvanceChip')), findsOneWidget);
+
+    // The callback the chip is wired to, invoked directly: the frame proves
+    // the chip is on screen and tappable, this proves the tap opens the sheet.
+    tester
+        .widget<EntryFeeChip>(find.byKey(const Key('instalmentFeeChip')))
+        .onTap!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.byKey(const Key('feeSheetHero')), findsOneWidget,
+        reason: 'the chip opens the fee sheet');
+  });
+
+  testWidgets('the keypad is the dark one the entry screens draw',
+      (tester) async {
+    await pump(tester, plan());
+    await tester.ensureVisible(find.byType(EntryAmountHero));
+    await tester.tap(find.byType(EntryAmountHero));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final keypad = tester.widget<AppNumericKeypad>(find.byType(AppNumericKeypad));
+    expect(keypad.ember, isTrue,
+        reason: 'the sheet draws the transaction screen\'s keypad, not the '
+            'coloured one it had');
   });
 }
