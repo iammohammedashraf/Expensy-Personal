@@ -153,7 +153,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final balanceChanges = sums.balanceChanges;
     // What the balance did over the period: what came in, minus what went out,
     // plus what moved it without being either.
-    final net = inSum - outSum + balanceChanges;
+    final net = inSum - outSum + balanceChanges + sums.routed;
 
     // The period before this one, so the figure above has a scale beside it.
     // All Time has nothing before it and shows no comparison.
@@ -165,7 +165,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         : _sumsFor(app, acc, prevFrom, prevTo);
     final prevNet = prevSums == null
         ? null
-        : prevSums.income - prevSums.expense + prevSums.balanceChanges;
+        : prevSums.income -
+            prevSums.expense +
+            prevSums.balanceChanges +
+            prevSums.routed;
     final prevLabel = (prevFrom == null || prevTo == null)
         ? null
         : '${AppDate('d MMM').format(prevFrom)} - '
@@ -909,8 +912,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   /// income, expense, the moved figure, or a correction. A row that moves the
   /// balance cannot be absent from all of them, which is why the moved figure
   /// takes the neutral rows too and not only the paired transfers.
-  ({double income, double expense, double moved, double balanceChanges})
-      _sumsFor(AppProvider app, Account acc, DateTime? from, DateTime? to) {
+  ({
+    double income,
+    double expense,
+    double moved,
+    double balanceChanges,
+    double routed,
+  }) _sumsFor(AppProvider app, Account acc, DateTime? from, DateTime? to) {
     bool inRange(DateTime d) =>
         (from == null || !d.isBefore(from)) &&
         (to == null || !d.isAfter(to.add(const Duration(days: 1))));
@@ -1435,12 +1443,22 @@ class AccountPeriodMath {
   /// The period's four figures over the rows and movements that touched the
   /// account. One place, so the period line and the period before it cannot
   /// drift apart, and so a test can hold the arithmetic without the screen.
-  static ({double income, double expense, double moved, double balanceChanges})
-      periodSums(AppProvider app, Account acc, Iterable<AppTransaction> txs,
-          Iterable<AccountMovement> movements) {
+  static ({
+    double income,
+    double expense,
+    double moved,
+    double balanceChanges,
+    double routed,
+  }) periodSums(AppProvider app, Account acc, Iterable<AppTransaction> txs,
+      Iterable<AccountMovement> movements) {
     var income = 0.0;
     var expense = 0.0;
     var balanceChanges = 0.0;
+    // Movements whose money is a row of the list under money in / out: a lend
+    // and a loan instalment. The chip and the figure carry one name, so the
+    // figure counts them - and the period's own total still counts them once,
+    // because [routed] is added back where the total is built.
+    var routed = 0.0;
     // Only the rows whose money moved on this account. A row can be listed
     // here because it was recorded through this account while its money moved
     // in the account that holds the balance: it is context, and no figure on
@@ -1468,13 +1486,19 @@ class AccountPeriodMath {
       }
     }
     for (final m in movements) {
-      balanceChanges += m.amount;
+      if (m.kind == AccountMovementKind.lending ||
+          m.kind == AccountMovementKind.loanPayment) {
+        routed += m.amount;
+      } else {
+        balanceChanges += m.amount;
+      }
     }
     return (
       income: income,
       expense: expense,
-      moved: movedMoney(app, acc, counted),
-      balanceChanges: balanceChanges
+      moved: movedMoney(app, acc, counted) + routed,
+      balanceChanges: balanceChanges,
+      routed: routed,
     );
   }
 
