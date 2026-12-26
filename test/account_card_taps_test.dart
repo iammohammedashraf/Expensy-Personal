@@ -104,7 +104,11 @@ void main() {
       of: find.byKey(const Key('accFigures')),
       matching: find.byType(RichText),
     ));
-    final plain = paragraph.text.toPlainText();
+    // The line keeps each label and its figure on one run with no-break
+    // spaces, so the words a reader sees are not the bytes: swap them back
+    // to ordinary spaces before looking for the needle. One character for
+    // one, so the offsets the boxes are read at stay right.
+    final plain = paragraph.text.toPlainText().replaceAll('\u00A0', ' ');
     final at = plain.indexOf(needle);
     expect(at, greaterThanOrEqualTo(0),
         reason: 'the line does not carry "$needle": $plain');

@@ -181,7 +181,9 @@ void main() {
 
     expect(find.text('Hand edits'), findsOneWidget,
         reason: 'the log says what it is');
-    expect(find.textContaining('Balance changes', findRichText: true),
+    // The label is one run with its figure, joined by no-break spaces.
+    expect(find.textContaining(RegExp(r'Balance[\s\u00A0]changes'),
+            findRichText: true),
         findsOneWidget,
         reason: 'the period figure keeps its name');
   });
