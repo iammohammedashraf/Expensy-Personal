@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.15.169';
-const String kChangelogBuild = '169';
-const String kChangelogWork = 'own-run';
-const String kChangelogVersionName = 'Own Run';
+const String kChangelogVersion = '1.22.11.15.170';
+const String kChangelogBuild = '170';
+const String kChangelogWork = 'own-figure';
+const String kChangelogVersionName = 'Own Figure';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'own-figure': ChangelogWork('own-figure', 'Own Figure', 'رقم يملكه', '1.22.11.15.170'),
   'own-run': ChangelogWork('own-run', 'Own Run', 'تشغيل خاص', '1.22.11.15.169'),
   'plain-screens': ChangelogWork('plain-screens', 'Plain Screens', 'شاشات فصيحة', '1.22.11.14.168'),
   'plain-words': ChangelogWork('plain-words', 'Plain Words', 'كلام واضح', '1.22.11.13.167'),
@@ -112,6 +113,12 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.15.170', '2026-12-26', 'own-figure', 'own-figure', <ChangelogLine>[
+    ChangelogLine('Fixed', 'Balance changes is a figure he can tap', 'The fourth figure under the account\'s answer opens the list that sums to it: the correction transactions and the movements that are not routed, with the chip row carrying Balance changes beside the other four. It was the one figure with no tap, and the reason written beside it answered the wrong question', '«تغييرات الرصيد» صار رقمًا يمكن الضغط عليه', 'الرقم الرابع تحت جواب الحساب يفتح القائمة التي تجمع إليه: معاملات التصحيح والحركات غير الموجَّهة، ويحمل صف الأزرار «تغييرات الرصيد» بجانب الأربعة الأخرى. كان الرقم الوحيد بلا ضغط، والسبب المكتوب بجانبه كان جوابًا على سؤال آخر', null),
+    ChangelogLine('Fixed', 'The device walk\'s tests run again', 'The first test closed before the second was declared, so since 167 the emulator had been throwing "Can\'t call test() once tests have begun running" while every upgrade check before it passed. A test now reads that file and fails if any test is declared inside another, so the same mistake cannot reach an emulator again', 'اختبارات الجولة على الجهاز تعمل من جديد', 'الاختبار الأول كان يُغلق قبل إعلان الثاني، فمنذ 167 كان المحاكي يرمي «Can\'t call test() once tests have begun running» بينما كل فحوص الترقية قبله كانت تنجح. وصار اختبار يقرأ ذلك الملف ويفشل إذا أُعلن اختبار داخل آخر، فلا يصل الخطأ نفسه إلى محاكٍ مرة أخرى', null),
+    ChangelogLine('Changed', 'The account page\'s filters wrap instead of scrolling', 'Five chips do not fit the line four were tuned to, and a chip sliced at the edge reads as broken: the row takes a second line when the width runs out, the same order and the same gap, and the selected chip is drawn whole wherever it lands', 'مرشّحات صفحة الحساب تصطفّ في سطر ثانٍ بدل أن تُمرَّر', 'خمسة أزرار لا تتسع في السطر الذي ضُبطت له أربعة، والزر المقطوع عند الحافة يُقرأ كعطل: الصف يأخذ سطرًا ثانيًا حين تضيق المساحة، بالترتيب نفسه والفراغ نفسه، والزر المختار يُرسم كاملًا أينما وقع', null),
+    ChangelogLine('Changed', 'The record of two earlier builds says what they carried', '1.22.11.14.168\'s entry names the four screens it actually carried, and 1.22.10.0.152\'s says it shipped the rule that an imported category keeps the name the file gave it until he maps it', 'سجل بناءين سابقين يقول ما حملاه', 'صار سطر 1.22.11.14.168 يسمّي الشاشات الأربع التي حملها فعلًا، وسطر 1.22.10.0.152 يقول إنه حمل قاعدة أن التصنيف المستورد يبقى بالاسم الذي جاء به حتى يربطه', null),
+  ]),
   ChangelogEntry('1.22.11.15.169', '2026-12-26', 'own-run', 'own-run', <ChangelogLine>[
     ChangelogLine('Fixed', 'The what\'s-new card\'s own words are plain Arabic too', 'Four strings in the card he reads after every update: the first tour line\'s يعني became يدل على, both mentions of حركة الفلوس became حركة الأموال so the button and the body agree, and the line that says the changelog holds every version says يضم instead of فيه. The other twenty-six strings on that card were already MSA and are untouched, and the entries already published keep the register they were written in', 'كلمات كرت «ما الجديد» صارت عربية فصحى أيضًا', 'أربعة نصوص في الكرت الذي يقرأه بعد كل تحديث: «يعني» في أول سطر من الجولة صارت «يدل على»، وذكرا «حركة الفلوس» صارا «حركة الأموال» حتى يتفق الزر مع النص، وسطر أن سجل التغييرات يحوي كل النسخ صار «يضم» بدل «فيه». والنصوص الستة والعشرون الأخرى في الكرت كانت فصحى ولم تُمسّ، والإصدارات المنشورة قبل ذلك تحتفظ بالمستوى الذي كُتبت به', null),
     ChangelogLine('Fixed', 'The count labels count the way Arabic counts', 'The card count and the account count carried one and other only, so a count of two read 2 كروت and a count of eleven read 11 كروت. They carry zero, one, two, few, many and other now, and a test renders each at 0, 1, 2, 3, 7 and 11 and asserts what each reads', 'عدّادا البطاقات والحسابات يعدّان كما تعدّ العربية', 'كانا يحملان «واحد» و«غير ذلك» فقط، فكان العدد اثنين يُقرأ «2 كروت» والعدد أحد عشر يُقرأ «11 كروت». صارا يحملان صفر وواحد واثنين وقليل وكثير وغير ذلك، واختبار يعرض كلاً منهما عند 0 و1 و2 و3 و7 و11 ويتحقق مما يُقرأ', null),

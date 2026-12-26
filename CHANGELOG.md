@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-figure:
+  en: Own Figure
+  ar: رقم يملكه
+  opened: 1.22.11.15.170
 own-run:
   en: Own Run
   ar: تشغيل خاص
@@ -297,6 +301,17 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.15.170] - 2026-12-26 · own-figure
+
+### Fixed
+- **Balance changes is a figure he can tap.** The fourth figure under the account's answer opens the list that sums to it: the correction transactions and the movements that are not routed, with the chip row carrying Balance changes beside the other four. It was the one figure with no tap, and the reason written beside it answered the wrong question.
+- **The device walk's tests run again.** The first test closed before the second was declared, so since 167 the emulator had been throwing "Can't call test() once tests have begun running" while every upgrade check before it passed. A test now reads that file and fails if any test is declared inside another, so the same mistake cannot reach an emulator again.
+
+### Changed
+- **The account page's filters wrap instead of scrolling.** Five chips do not fit the line four were tuned to, and a chip sliced at the edge reads as broken: the row takes a second line when the width runs out, the same order and the same gap, and the selected chip is drawn whole wherever it lands.
+- **The record of two earlier builds says what they carried.** 1.22.11.14.168's entry names the four screens it actually carried, and 1.22.10.0.152's says it shipped the rule that an imported category keeps the name the file gave it until he maps it.
 
 
 ## [1.22.11.15.169] - 2026-12-26 · own-run
@@ -1531,6 +1546,17 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.15.170] - 2026-12-26 · own-figure
+
+### مصلح
+- **«تغييرات الرصيد» صار رقمًا يمكن الضغط عليه.** الرقم الرابع تحت جواب الحساب يفتح القائمة التي تجمع إليه: معاملات التصحيح والحركات غير الموجَّهة، ويحمل صف الأزرار «تغييرات الرصيد» بجانب الأربعة الأخرى. كان الرقم الوحيد بلا ضغط، والسبب المكتوب بجانبه كان جوابًا على سؤال آخر.
+- **اختبارات الجولة على الجهاز تعمل من جديد.** الاختبار الأول كان يُغلق قبل إعلان الثاني، فمنذ 167 كان المحاكي يرمي «Can't call test() once tests have begun running» بينما كل فحوص الترقية قبله كانت تنجح. وصار اختبار يقرأ ذلك الملف ويفشل إذا أُعلن اختبار داخل آخر، فلا يصل الخطأ نفسه إلى محاكٍ مرة أخرى.
+
+### متغير
+- **مرشّحات صفحة الحساب تصطفّ في سطر ثانٍ بدل أن تُمرَّر.** خمسة أزرار لا تتسع في السطر الذي ضُبطت له أربعة، والزر المقطوع عند الحافة يُقرأ كعطل: الصف يأخذ سطرًا ثانيًا حين تضيق المساحة، بالترتيب نفسه والفراغ نفسه، والزر المختار يُرسم كاملًا أينما وقع.
+- **سجل بناءين سابقين يقول ما حملاه.** صار سطر 1.22.11.14.168 يسمّي الشاشات الأربع التي حملها فعلًا، وسطر 1.22.10.0.152 يقول إنه حمل قاعدة أن التصنيف المستورد يبقى بالاسم الذي جاء به حتى يربطه.
 
 
 ## [1.22.11.15.169] - 2026-12-26 · own-run
