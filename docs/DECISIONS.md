@@ -533,3 +533,34 @@ passes. Both runs are in the pull request. That is the shape to copy.
 **The failure it replaces.** A guard that cannot be false, plus a test asserting
 something always true, is worse than nothing: it buys a green check and no coverage, and
 it makes the next reader believe the surface is watched.
+
+## D-018 - A red verdict blocks the head it names, and nothing routes around it
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after an accounting of the
+day's 56 merges turned up one that went in red.
+
+**The rule.** A red `review/pr-agent` verdict on a head blocks that head. There is no
+stated-read path around it, no "I read it myself" exception, and no merge that may land
+once its own verdict has gone red. If a head cannot be read whole, the head gets smaller
+or the reviewer gets fixed (D-016); the verdict is not overruled. A merge after its own
+red verdict is the exact failure the gate exists to prevent.
+
+**The example.** #116, `tool/check_strings.py`: verdict published 14:49:58 as
+PARTIAL-REVIEW, "the review did not read the whole diff: 0 chunk(s) failed, 4 file(s)
+clipped"; merged 14:51:19, eighty-one seconds later. It was merged before this rule was
+stated, and it is the reason the rule is stated. The file is the mechanical check that
+stands behind every string-only head, so the one piece of machinery whose whole job is to
+be the reviewer for copy heads went in on a review the gate had refused. It is not
+reverted: it is proved instead, by showing it failing on a wrong string and passing on a
+right one (D-017), which is the evidence a review of it could not have given.
+
+**What is not a breach.** The three midnight merges - #50, which had no verdict at all,
+and #51 and #52, which were red - were made before the gate worked on 26 December. They
+are recorded as before the gate rather than as exceptions to it, and they are the last
+heads in this repository that may be described that way.
+
+**What the day's count also showed.** Seventeen of the 56 merges had a review in which
+the reviewer fell back to a smaller model. All seventeen were green on coverage, but
+nothing in the verdict said which model had done the reading. From this date the gate
+names a fallback in its own verdict line, at the front, so a head passed by a fallback
+model looks different at a glance from one passed by the configured model.
