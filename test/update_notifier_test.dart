@@ -35,6 +35,8 @@ class _RecordingAnnouncer implements UpdateAnnouncer {
 
   bool permitted;
   bool grantOnAsk;
+  /// A system that never answers: no dialog drew, or the plugin threw.
+  bool noAnswer = false;
   bool launched = false;
   int asks = 0;
   int cancels = 0;
@@ -53,8 +55,9 @@ class _RecordingAnnouncer implements UpdateAnnouncer {
   Future<bool> hasPermission() async => permitted;
 
   @override
-  Future<bool> requestPermission() async {
+  Future<bool?> requestPermission() async {
     asks++;
+    if (noAnswer) return null;
     permitted = grantOnAsk;
     return grantOnAsk;
   }
@@ -265,5 +268,30 @@ void main() {
     expect(calls, 1);
     expect(first.release?.version, _newer);
     expect(second.release?.version, _newer);
+  });
+
+  test('an ask the system never answered is not spent', () async {
+    final a = _RecordingAnnouncer(permitted: false)..noAnswer = true;
+    final n = _notifier(_newer, a);
+    final first = await n.run();
+    final second = await n.run();
+    expect(first.needsPermission, isTrue);
+    expect(second.needsPermission, isTrue);
+    expect(a.asks, 2,
+        reason: 'a dialog that never drew must leave the next launch free to '
+            'ask again; spending the ask on it silences the notice for good');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(UpdateNotifier.askedKey), isNull,
+        reason: 'nothing was answered, so nothing is spent');
+  });
+
+  test('a refusal spends the one ask', () async {
+    final a = _RecordingAnnouncer(permitted: false, grantOnAsk: false);
+    final n = _notifier(_newer, a);
+    await n.run();
+    await n.run();
+    expect(a.asks, 1, reason: 'a person said no; the app does not ask twice');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(UpdateNotifier.askedKey), isTrue);
   });
 }

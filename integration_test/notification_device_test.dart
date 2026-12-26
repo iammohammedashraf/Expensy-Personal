@@ -55,22 +55,13 @@ void main() {
     });
     debugPrint('QIRSH_STEP test: notifier.initialize returned');
 
-    // The app asks the system for POST_NOTIFICATIONS from its own launch
-    // check, and that dialog is answered from outside this process: the
-    // harness grants the permission or taps Allow. Asking a second time from
-    // here would sit behind the first request and never come back, so wait for
-    // the answer instead of racing it. This is the hang that cost two runs.
-    var allowed = await notifier.announcer.hasPermission();
-    final permissionDeadline = DateTime.now().add(const Duration(minutes: 2));
-    while (!allowed && DateTime.now().isBefore(permissionDeadline)) {
-      await tester.pump(const Duration(milliseconds: 500));
-      allowed = await notifier.announcer.hasPermission();
-    }
-    debugPrint('QIRSH_STEP test: notifications allowed=$allowed');
-    expect(allowed, isTrue,
-        reason: 'the device reports notifications disabled: the harness grants '
-            'POST_NOTIFICATIONS and answers the system dialog, so a false here '
-            'means the grant did not reach the app');
+    // Nothing grants POST_NOTIFICATIONS here: the harness revokes it first, so
+    // the run below reaches the app's own ask and the dialog is answered from
+    // outside this process. A run that never asks fails the harness.
+    debugPrint('QIRSH_STEP test: ask expected from the run below');
+    expect(await notifier.announcer.hasPermission(), isFalse,
+        reason: 'the harness leaves the permission ungranted so the ask is '
+            'the thing under test');
 
     debugPrint('QIRSH_STEP test: handing the answer to notifier.run');
     final result = await notifier.run(
@@ -91,10 +82,11 @@ void main() {
     debugPrint('QIRSH_STEP test: notifier.run returned '
         'posted=${result.posted} needsPermission=${result.needsPermission}');
 
-    // Path one: the post itself. If the permission is missing the notifier
-    // says so instead of posting, and the harness reads that here.
+    // Path one: the ask and the post. needsPermission true here means the run
+    // finished without the dialog being answered, which the harness also fails
+    // on: no dialog is the app not offering the ask.
     expect(result.needsPermission, isFalse,
-        reason: 'the harness grants POST_NOTIFICATIONS before this runs');
+        reason: 'the ask was offered and answered, so the notice posts');
     expect(result.posted, isTrue,
         reason: 'the notice was posted (posted=${result.posted}, '
             'needsPermission=${result.needsPermission}, '

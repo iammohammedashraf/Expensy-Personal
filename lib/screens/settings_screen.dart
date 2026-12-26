@@ -26,6 +26,8 @@ import '../widgets/motion.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../services/app_lock.dart';
+import '../services/update_notifier.dart';
+import '../utils/snackbar.dart';
 import '../services/auto_backup_service.dart';
 import 'lock_screen.dart';
 import '../widgets/version_sheet.dart';
@@ -61,6 +63,38 @@ class _SettingsBodyState extends State<SettingsBody> {
   /// One reminder family. The switch is the whole control: a family that is
   /// off schedules nothing, and the provider reschedules every family when one
   /// of them moves, so turning one off clears what it had queued.
+  /// The update notice, with the one thing the app could not do: ask again.
+  /// Without a row here a refusal or a missed dialog silenced it for good.
+  Widget _updateNoticesRow(AppLocalizations l10n, ColorScheme cs) {
+    return FutureBuilder<bool>(
+      future: UpdateNotifier.instance.noticesAllowed(),
+      builder: (context, snap) {
+        final allowed = snap.data ?? true;
+        return ListTile(
+          key: const Key('openUpdateNotices'),
+          leading: Icon(Icons.system_update_alt_rounded, color: cs.primary),
+          title: Text(l10n.update_title,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          // The muted state is the point of the row: without it the app goes
+          // quiet about a notice it cannot post, and nothing says why.
+          subtitle: allowed ? null : Text(l10n.settings_testNotificationBlocked),
+          trailing: allowed ? null : const Icon(Icons.chevron_right_rounded),
+          onTap: allowed
+              ? null
+              : () async {
+                  final answer = await UpdateNotifier.instance.askForNotices();
+                  if (!context.mounted) return;
+                  if (answer != true) {
+                    showAppSnackbar(
+                        context, l10n.recurring_notificationPermissionDenied);
+                  }
+                  setState(() {});
+                },
+        );
+      },
+    );
+  }
+
   Widget _familyRow({
     required String settingKey,
     required String label,
@@ -667,6 +701,8 @@ class _SettingsBodyState extends State<SettingsBody> {
                         app.updateSetting('budgetAlertsEnabled', v);
                       },
                     ),
+                    const Divider(height: 1, indent: 56),
+                    _updateNoticesRow(l10n, cs),
                     const Divider(height: 1, indent: 56),
                     SwitchListTile.adaptive(
                       secondary:
