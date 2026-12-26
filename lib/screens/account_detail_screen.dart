@@ -1342,12 +1342,16 @@ class _MovementRow extends StatelessWidget {
       AccountMovementKind.savingsWithdrawal => Icons.savings_outlined,
       AccountMovementKind.lending => Icons.handshake_outlined,
     };
+    // The words are the app's, not the row's: a movement drawn inside an
+    // Arabic screen read "Loan payment" in English.
+    final l10n = AppLocalizations.of(context)!;
     final kindLabel = switch (movement.kind) {
-      AccountMovementKind.loan => 'Loan received',
-      AccountMovementKind.loanPayment => 'Loan payment',
-      AccountMovementKind.savingsContribution => 'Savings contribution',
-      AccountMovementKind.savingsWithdrawal => 'Savings withdrawal',
-      AccountMovementKind.lending => isIncome ? 'Borrowed' : 'Lent',
+      AccountMovementKind.loan => l10n.loans_title,
+      AccountMovementKind.loanPayment => l10n.backup_loanPayments,
+      AccountMovementKind.savingsContribution => l10n.savings_contribute,
+      AccountMovementKind.savingsWithdrawal => l10n.savings_withdraw,
+      AccountMovementKind.lending =>
+        isIncome ? l10n.debts_borrowed : l10n.debts_lent,
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -1375,7 +1379,8 @@ class _MovementRow extends StatelessWidget {
                       fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '$kindLabel · ${AppDate('d MMM yyyy').format(movement.date)}',
+                  '$kindLabel · '
+                  '${emberWeekdayDate(movement.date, Localizations.localeOf(context).languageCode)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
