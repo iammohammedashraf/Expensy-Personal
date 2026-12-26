@@ -239,7 +239,13 @@ jobs:
               if re.search(r"Skipping action: \w+", text):
                   return -1, 0
               failed = len(re.findall(r"Failed to review chunk \d+", text))
-              clipped = len(re.findall(r"Clipped large patch for file:", text))
+              # The line is written once per attempt, and the fallback chain re-packs the diff
+              # on each attempt, so counting the lines counts the same file twice. A one-file
+              # diff reported "2 file(s) clipped" on 26 December. Count the names when the line
+              # carries them, and say "clip(s)" rather than "file(s)" when it does not.
+              clipped_names = set(re.findall(r"Clipped large patch for file: *(\S+)", text))
+              clipped = len(clipped_names) if clipped_names else len(
+                  re.findall(r"Clipped large patch for file:", text))
               return failed, clipped
 
           done = [r for r in runs
@@ -279,7 +285,7 @@ jobs:
               elif failed_chunks or clipped_files:
                   state, target = "PARTIAL-REVIEW", "failure"
                   detail = ("the review did not read the whole diff: %d chunk(s) failed, "
-                            "%d file(s) clipped" % (failed_chunks, clipped_files))
+                            "%d clip(s)" % (failed_chunks, clipped_files))
               elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
