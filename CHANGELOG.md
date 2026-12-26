@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+fee-chip:
+  en: Fee Chip
+  ar: شريحة الرسوم
+  opened: 1.22.11.10.164
 promised:
   en: Promised
   ar: اللي اتوعد
@@ -273,6 +277,15 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.10.164] - 2026-12-26 · fee-chip
+
+### Fixed
+- **The fees are back inside the amount card.** The extra fee and the advance fees are the small chip under the amount again, the same chip the Enter Transaction screen draws, on screen before either carries a value. They had become rows that only appeared once one of them had a value, and the only way to give one a value was to tap it, so on a new plan neither could be reached. The advance fees are his own field, with its own line and its own account, and it was lost in the same block; it came back with the extra fee.
+- **The plan's keypad is the entry screens' keypad.** The sheet now draws the dark keys with white glyphs and the equals key alone in the card's colour, the keypad the Enter Transaction screen draws, instead of filling every operator key with colour.
+
+
 
 
 ## [1.22.11.9.163] - 2026-12-26 · promised
@@ -1433,6 +1446,15 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.10.164] - 2026-12-26 · fee-chip
+
+### مصلح
+- **الرسوم رجعت جوه كارت المبلغ.** الرسوم الإضافية والرسوم المدفوعة مقدمًا رجعوا شريحة صغيرة تحت المبلغ، نفس الشريحة اللي شاشة إدخال المعاملة بترسمها، وظاهرين قبل ما يكون فيهم أي رقم. كانوا بقوا سطور مش بتظهر غير لما يكون فيهم قيمة، والطريقة الوحيدة إنك تحط قيمة كانت إنك تدوس عليهم، فخطة جديدة مكانش ينفع توصلهم. والرسوم المدفوعة مقدمًا دي خانته هو، ليها سطرها وحسابها، وضاعت في نفس البلوك؛ رجعت مع الرسوم الإضافية.
+- **كيبورد الخطة بقى كيبورد شاشات الإدخال.** الشيت بقى بيرسم المفاتيح الغامقة والكتابة البيضا ومفتاح اليساوي لوحده بلون الكارت، زي كيبورد شاشة إدخال المعاملة، بدل ما كل مفاتيح العمليات كانت متلوّنة.
+
+
 
 
 ## [1.22.11.9.163] - 2026-12-26 · promised

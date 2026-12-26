@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.9.163';
-const String kChangelogBuild = '163';
-const String kChangelogWork = 'promised';
-const String kChangelogVersionName = 'Promised';
+const String kChangelogVersion = '1.22.11.10.164';
+const String kChangelogBuild = '164';
+const String kChangelogWork = 'fee-chip';
+const String kChangelogVersionName = 'Fee Chip';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'fee-chip': ChangelogWork('fee-chip', 'Fee Chip', 'شريحة الرسوم', '1.22.11.10.164'),
   'promised': ChangelogWork('promised', 'Promised', 'اللي اتوعد', '1.22.11.9.163'),
   'money-in-out': ChangelogWork('money-in-out', 'Money in / out', 'الداخل والخارج', '1.22.11.8.162'),
   'credit-figure': ChangelogWork('credit-figure', 'Credit Figure', 'رقم الائتمان', '1.22.11.5.159'),
@@ -106,6 +107,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.10.164', '2026-12-26', 'fee-chip', 'fee-chip', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The fees are back inside the amount card', 'The extra fee and the advance fees are the small chip under the amount again, the same chip the Enter Transaction screen draws, on screen before either carries a value. They had become rows that only appeared once one of them had a value, and the only way to give one a value was to tap it, so on a new plan neither could be reached. The advance fees are his own field, with its own line and its own account, and it was lost in the same block; it came back with the extra fee', 'الرسوم رجعت جوه كارت المبلغ', 'الرسوم الإضافية والرسوم المدفوعة مقدمًا رجعوا شريحة صغيرة تحت المبلغ، نفس الشريحة اللي شاشة إدخال المعاملة بترسمها، وظاهرين قبل ما يكون فيهم أي رقم. كانوا بقوا سطور مش بتظهر غير لما يكون فيهم قيمة، والطريقة الوحيدة إنك تحط قيمة كانت إنك تدوس عليهم، فخطة جديدة مكانش ينفع توصلهم. والرسوم المدفوعة مقدمًا دي خانته هو، ليها سطرها وحسابها، وضاعت في نفس البلوك؛ رجعت مع الرسوم الإضافية', null),
+    ChangelogLine('Fixed', 'The plan\'s keypad is the entry screens\' keypad', 'The sheet now draws the dark keys with white glyphs and the equals key alone in the card\'s colour, the keypad the Enter Transaction screen draws, instead of filling every operator key with colour', 'كيبورد الخطة بقى كيبورد شاشات الإدخال', 'الشيت بقى بيرسم المفاتيح الغامقة والكتابة البيضا ومفتاح اليساوي لوحده بلون الكارت، زي كيبورد شاشة إدخال المعاملة، بدل ما كل مفاتيح العمليات كانت متلوّنة', null),
+  ]),
   ChangelogEntry('1.22.11.9.163', '2026-12-26', 'promised', 'promised', <ChangelogLine>[
     ChangelogLine('Fixed', 'The instalment plan says what it is', 'Opening a plan from its own page now reads "Edit instalment plan" with "Save plan" under it; before, the title and the button both said new-purchase words over the plan\'s own total, months and fees. That is the defect he reported on 25 Dec', 'خطة التقسيط بقت بتقول هي إيه', 'لما يفتح خطة من صفحتها بقى مكتوب «تعديل خطة التقسيط» وتحتها «حفظ الخطة»؛ قبل كده العنوان والزرار الاتنين كانوا بكلام الشراء الجديد فوق إجمالي الخطة وشهورها ورسومها. ده العيب اللي قال عليه يوم ٢٥ ديسمبر', null),
     ChangelogLine('Fixed', 'Each figure stays with its label', 'The line under the account\'s answer now holds a label and its figure together and puts the dot at the start of the unit it introduces, so the Arabic line no longer splits a label in half and no line ends on a dot', 'كل رقم بقى مع اسمه', 'السطر اللي تحت إجابة الحساب بقى بيمسك الاسم ورقمه مع بعض، والنقطة بقت في أول الوحدة اللي هي بتاعتها، فالسطر العربي مش بقى بيقطع اسم نصين ولا سطر بينتهي بنقطة', null),
