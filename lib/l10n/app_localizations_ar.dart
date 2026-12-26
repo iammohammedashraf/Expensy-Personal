@@ -771,15 +771,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_integrityTitle => 'سلامة البيانات';
 
   @override
-  String get backup_integritySub =>
-      'افحص السجلات اللي بتشاور على حاجة مش موجودة';
+  String get backup_integritySub => 'افحص السجلات التي تشير إلى شيء غير موجود';
 
   @override
-  String get backup_integrityClean => 'مفيش أي سجل بيشاور على حاجة مش موجودة.';
+  String get backup_integrityClean => 'لا يوجد أي سجل يشير إلى شيء غير موجود.';
 
   @override
   String backup_integrityFound(Object count) {
-    return '$count رابط بيشاور على سجل مش موجود';
+    return '$count رابط يشير إلى سجل غير موجود';
   }
 
   @override
