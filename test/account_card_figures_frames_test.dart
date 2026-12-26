@@ -61,6 +61,26 @@ void main() {
     return app;
   }
 
+
+  /// Every figure the line can carry, so the longest label is on it: an income,
+  /// a spending, a transfer that moved the balance and a change made by hand.
+  AppProvider seedFour() {
+    final app = seed();
+    app.transactions = [
+      ...app.transactions,
+      AppTransaction(
+        id: 't4',
+        type: 'correction',
+        amount: 250,
+        description: 'Edited by hand',
+        accountId: 'a1',
+        categoryId: 'sys_deposit',
+        date: DateTime(2026, 12, 17),
+      ),
+    ];
+    return app;
+  }
+
   for (final entry in const [('en', Locale('en')), ('ar', Locale('ar'))]) {
     final tag = entry.$1;
     final locale = entry.$2;
@@ -90,6 +110,45 @@ void main() {
       await settle(tester, steps: 12);
       expect(find.byKey(const Key('accFigures')), findsOneWidget);
       await captureFrame(tester, 'account-figures-$tag',
+          onStage: find.byKey(const Key('accFigures')));
+      expectScriptsFitLocale(tester, locale);
+    });
+  }
+
+  // The same line at the narrowest width a phone still uses, with every figure
+  // on it. At 320 a label used to end a line with its figure on the next one,
+  // and the dot between two figures could be the last thing on a line. The pair
+  // is one run now and the dot starts the unit it belongs to, so this frame is
+  // the proof that the block reads as pairs and not as a paragraph of pieces.
+  for (final entry in const [('en', Locale('en')), ('ar', Locale('ar'))]) {
+    final tag = entry.$1;
+    final locale = entry.$2;
+
+    testWidgets('the figures at 320 wide, every one of them ($tag)',
+        (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(960, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = seedFour();
+      addTearDown(app.dispose);
+      await tester.pumpWidget(RepaintBoundary(
+        key: shotKey,
+        child: ChangeNotifierProvider<AppProvider>.value(
+          value: app,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: locale,
+            theme: testTheme(),
+            home: const AccountDetailScreen(accountId: 'a1'),
+          ),
+        ),
+      ));
+      await settle(tester, steps: 12);
+      await captureFrame(tester, 'account-figures-320-$tag',
           onStage: find.byKey(const Key('accFigures')));
       expectScriptsFitLocale(tester, locale);
     });

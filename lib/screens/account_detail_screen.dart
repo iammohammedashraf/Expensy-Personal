@@ -578,7 +578,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     ),
                     children: [
                       TextSpan(
-                          text: '${l10n.accounts_income} ',
+                          text: '${l10n.accounts_income.replaceAll(' ', '\u00A0')}\u00A0',
                           recognizer: _incomeTap),
                       TextSpan(
                         text: hideBalance ? '• • •' : bare(inSum),
@@ -587,7 +587,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                             color: kSuccessColor, fontWeight: FontWeight.w800),
                       ),
                       TextSpan(
-                          text: '   ·   ${l10n.accounts_expense} ',
+                          text: '  ·\u00A0${l10n.accounts_expense.replaceAll(' ', '\u00A0')}\u00A0',
                           recognizer: _expenseTap),
                       TextSpan(
                         text: hideBalance ? '• • •' : bare(outSum),
@@ -600,7 +600,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       // transfers it used to, so it carries the chip's name.
                       if (moved != 0) ...[
                         TextSpan(
-                            text: '   ·   ${l10n.accountDetail_filterDw} ',
+                            text: '  ·\u00A0${l10n.accountDetail_filterDw.replaceAll(' ', '\u00A0')}\u00A0',
                             recognizer: _movedTap),
                         TextSpan(
                           text: hideBalance
@@ -613,7 +613,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       ],
                       if (balanceChanges.abs() >= 0.005) ...[
                         TextSpan(
-                            text: '   ·   ${l10n.balanceChanges_title} '),
+                            text: '  ·\u00A0${l10n.balanceChanges_title.replaceAll(' ', '\u00A0')}\u00A0'),
                         TextSpan(
                           text: hideBalance ? '• • •' : bare(balanceChanges),
                           style: const TextStyle(
