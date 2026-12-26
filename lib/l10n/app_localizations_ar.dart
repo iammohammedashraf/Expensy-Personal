@@ -5857,7 +5857,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountDetail_filterAll => 'الكل';
 
   @override
-  String get accountDetail_filterDw => 'إيداعات وسحوبات';
+  String get accountDetail_filterDw => 'داخل وخارج';
 
   @override
   String get accountDetail_search => 'ابحث في المعاملات';

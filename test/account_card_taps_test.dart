@@ -104,7 +104,9 @@ void main() {
       of: find.byKey(const Key('accFigures')),
       matching: find.byType(RichText),
     ));
-    final plain = paragraph.text.toPlainText();
+    // The line holds each label to its figure with no-break spaces, so the
+    // words a test looks for are compared with those folded to spaces.
+    final plain = paragraph.text.toPlainText().replaceAll('\u00A0', ' ');
     final at = plain.indexOf(needle);
     expect(at, greaterThanOrEqualTo(0),
         reason: 'the line does not carry "$needle": $plain');

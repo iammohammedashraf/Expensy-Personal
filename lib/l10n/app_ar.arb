@@ -2026,7 +2026,7 @@
   "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
   "accountDetail_otherMovements": "حركات أخرى",
   "accountDetail_filterAll": "الكل",
-  "accountDetail_filterDw": "إيداعات وسحوبات",
+  "accountDetail_filterDw": "داخل وخارج",
   "accountDetail_search": "ابحث في المعاملات",
   "lended_payment_repay": "سداد دين",
   "lended_payment_receive": "استلام دفعة",

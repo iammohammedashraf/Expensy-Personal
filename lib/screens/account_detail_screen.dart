@@ -68,6 +68,33 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     super.dispose();
   }
 
+  /// One figure of the summary line: its label and its value held together
+  /// with no-break spaces, so a wrapped line never leaves a figure on one line
+  /// and its words on another, and never breaks a label mid-phrase - the
+  /// Arabic label once ended a line with "إيداعات" and began the next with
+  /// "وسحوبات", which read as a fourth category with a stray figure beside it.
+  List<InlineSpan> _figureSpans({
+    required String label,
+    required String value,
+    required Color color,
+    GestureRecognizer? tap,
+  }) {
+    final held = label.trim().replaceAll(' ', '\u00A0');
+    return <InlineSpan>[
+      TextSpan(text: '$held\u00A0', recognizer: tap),
+      TextSpan(
+        text: value,
+        recognizer: tap,
+        style: TextStyle(color: color, fontWeight: FontWeight.w800),
+      ),
+    ];
+  }
+
+  /// The dot between two figures. The space before it is the line's only
+  /// breakable space, so a wrap starts the next figure with its dot rather
+  /// than leaving the dot alone at the end of the line above.
+  static const TextSpan _figureDot = TextSpan(text: ' \u00B7\u00A0');
+
   /// One chip, from the figure that carries its name.
   void _showOnly(String filter) {
     if (!mounted) return;
@@ -577,47 +604,39 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       color: Ember.muted,
                     ),
                     children: [
-                      TextSpan(
-                          text: '${l10n.accounts_income} ',
-                          recognizer: _incomeTap),
-                      TextSpan(
-                        text: hideBalance ? '• • •' : bare(inSum),
-                        recognizer: _incomeTap,
-                        style: const TextStyle(
-                            color: kSuccessColor, fontWeight: FontWeight.w800),
+                      ..._figureSpans(
+                        label: l10n.accounts_income,
+                        value: hideBalance ? '• • •' : bare(inSum),
+                        color: kSuccessColor,
+                        tap: _incomeTap,
                       ),
-                      TextSpan(
-                          text: '   ·   ${l10n.accounts_expense} ',
-                          recognizer: _expenseTap),
-                      TextSpan(
-                        text: hideBalance ? '• • •' : bare(outSum),
-                        recognizer: _expenseTap,
-                        style: const TextStyle(
-                            color: kDangerColor, fontWeight: FontWeight.w800),
+                      _figureDot,
+                      ..._figureSpans(
+                        label: l10n.accounts_expense,
+                        value: hideBalance ? '• • •' : bare(outSum),
+                        color: kDangerColor,
+                        tap: _expenseTap,
                       ),
                       // The figure carries every row that moved money without
                       // being income or spending, not only the paired
                       // transfers it used to, so it carries the chip's name.
                       if (moved != 0) ...[
-                        TextSpan(
-                            text: '   ·   ${l10n.accountDetail_filterDw} ',
-                            recognizer: _movedTap),
-                        TextSpan(
-                          text: hideBalance
+                        _figureDot,
+                        ..._figureSpans(
+                          label: l10n.accountDetail_filterDw,
+                          value: hideBalance
                               ? '• • •'
                               : (moved > 0 ? '+' : '') + bare(moved),
-                          recognizer: _movedTap,
-                          style: const TextStyle(
-                              color: Ember.text, fontWeight: FontWeight.w800),
+                          color: Ember.text,
+                          tap: _movedTap,
                         ),
                       ],
                       if (balanceChanges.abs() >= 0.005) ...[
-                        TextSpan(
-                            text: '   ·   ${l10n.balanceChanges_title} '),
-                        TextSpan(
-                          text: hideBalance ? '• • •' : bare(balanceChanges),
-                          style: const TextStyle(
-                              color: Ember.text, fontWeight: FontWeight.w800),
+                        _figureDot,
+                        ..._figureSpans(
+                          label: l10n.balanceChanges_title,
+                          value: hideBalance ? '• • •' : bare(balanceChanges),
+                          color: Ember.text,
                         ),
                       ],
                     ],
