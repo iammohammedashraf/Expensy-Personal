@@ -138,4 +138,70 @@ void main() {
         DateTime(plan.nextDate.year, plan.nextDate.month, plan.nextDate.day);
     expect(nextDay.isBefore(shown), isFalse);
   });
+
+  testWidgets('a fee typed through the chip is kept, and kept on reopen',
+      (tester) async {
+    Future<void> pumpSheet(RecurringPayment? existing) async {
+      await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+              body: SingleChildScrollView(
+                  child: InstalmentPurchaseSheet(
+                      card: provider.accounts.single, existing: existing))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSheet(null);
+    await typeRow(tester, 'instalmentName', 'Watch');
+    await typeTotal(tester, '12000');
+    await typeRow(tester, 'instalmentMonths', '12');
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+    final created = provider.recurring.single;
+    expect(created.amount, 1000);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpSheet(created);
+    await tester.tap(find
+        .descendant(
+            of: find.byKey(const Key('instalmentFeeChip')),
+            matching: find.byType(GestureDetector))
+        .first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('feeSheetHero')));
+    await tester.pumpAndSettle();
+    final pad = find.byKey(const Key('feeSheetKeypad'));
+    for (final d in <String>['2', '5', '0']) {
+      await tester.tap(find.descendant(of: pad, matching: find.text(d)));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('feeSheetDone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    final saved = provider.recurring.single;
+    expect(saved.extraFeeAmount, 250);
+    expect(saved.amount, created.amount, reason: 'a fee is cash today');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpSheet(saved);
+    expect(find.textContaining('250'), findsWidgets);
+    await tester.pump(const Duration(seconds: 2));
+  });
 }
