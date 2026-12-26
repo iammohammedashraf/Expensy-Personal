@@ -93,16 +93,12 @@ tap_node() { # $1 = text or resource id to look for, $2 = name for the dump
   set -- $b
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) >/dev/null 2>&1
 }
-# The permission a person would grant in the dialog. Granted here so an app
-# that starts already allowed posts without a dialog, and read back so that a
-# failure names the state instead of only saying it did not post. When the
-# grant does not reach the app (a fresh install resets it), the loop below
-# answers the dialog the way a person would: the app asks once, at launch, and
-# a dialog nobody answers is the hang that cost the first two runs.
-adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 \
-  && note "POST_NOTIFICATIONS granted for the check" \
-  || note "CHECK: POST_NOTIFICATIONS could not be granted"
-adb shell appops set "$PKG" POST_NOTIFICATION allow >/dev/null 2>&1 || true
+# NOT granted. A check that starts already allowed proves the post and never the
+# ask, so the permission is revoked and the app is left to ask for it. The loop
+# below answers the dialog the way a person would.
+adb shell pm revoke "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell appops set "$PKG" POST_NOTIFICATION default >/dev/null 2>&1 || true
+note "POST_NOTIFICATIONS left ungranted: the app asks for it"
 {
   echo "== notification permission at start"
   adb shell dumpsys package "$PKG" 2>/dev/null | grep -iE 'POST_NOTIFICATION|install permissions|runtime permissions' | sed 's/^ *//' | head -12
@@ -122,17 +118,9 @@ ANSWERED=0
 for i in $(seq 1 90); do
   if grep -q "QIRSH_NOTICE_POSTED" "$OUT/notice_drive.log"; then POSTED=1; break; fi
   if ! kill -0 "$DRIVE_PID" 2>/dev/null; then break; fi
-  # The drive installs the app again before it launches it, and a fresh
-  # install comes back without the permission the grant above gave the
-  # previous one. So the grant is repeated while the driver starts: the test
-  # waits for it, and the app posts on the same allowance a person would give.
-  if [ "$i" -le 30 ] && [ $(( i % 3 )) -eq 1 ]; then
-    adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-    adb shell appops set "$PKG" POST_NOTIFICATION allow >/dev/null 2>&1 || true
-  fi
-  # The app's one system ask, answered the way a person answers it. Only while
-  # the driver is still starting: after that a dump would only cost time.
-  if [ "$ANSWERED" = "0" ] && [ "$i" -le 30 ] && tap_node 'permission_allow_button' notice_ui; then
+  # The app's one ask, answered the way a person would. Nothing in this run
+  # grants the permission.
+  if [ "$ANSWERED" = "0" ] && [ "$i" -le 75 ] && tap_node 'permission_allow_button' notice_ui; then
     ANSWERED=1
     note "answered the notification permission dialog the way a person would"
     sleep 2
