@@ -909,7 +909,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   /// income, expense, the moved figure, or a correction. A row that moves the
   /// balance cannot be absent from all of them, which is why the moved figure
   /// takes the neutral rows too and not only the paired transfers.
-  ({double income, double expense, double moved, double balanceChanges})
+  ({double income, double expense, double moved, double balanceChanges, double routed})
       _sumsFor(AppProvider app, Account acc, DateTime? from, DateTime? to) {
     bool inRange(DateTime d) =>
         (from == null || !d.isBefore(from)) &&
@@ -1443,7 +1443,7 @@ class AccountPeriodMath {
   /// The period's four figures over the rows and movements that touched the
   /// account. One place, so the period line and the period before it cannot
   /// drift apart, and so a test can hold the arithmetic without the screen.
-  static ({double income, double expense, double moved, double balanceChanges})
+  static ({double income, double expense, double moved, double balanceChanges, double routed})
       periodSums(AppProvider app, Account acc, Iterable<AppTransaction> txs,
           Iterable<AccountMovement> movements) {
     var income = 0.0;
@@ -1478,13 +1478,19 @@ class AccountPeriodMath {
     for (final m in movements) {
       balanceChanges += m.amount;
     }
+    final routed = movements.where(_isRouted).fold(0.0, (s, m) => s + m.amount);
     return (
       income: income,
       expense: expense,
       moved: movedMoney(app, acc, counted),
-      balanceChanges: balanceChanges
+      balanceChanges: balanceChanges,
+      routed: routed
     );
   }
+
+  static bool _isRouted(AccountMovement m) =>
+      m.kind == AccountMovementKind.lending ||
+      m.kind == AccountMovementKind.loanPayment;
 
   /// Whether [t] moved the balance this account holds. A row is listed on the
   /// account it was recorded through as well as the one that holds the balance,
