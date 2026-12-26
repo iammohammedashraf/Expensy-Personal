@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.12.166';
-const String kChangelogBuild = '166';
-const String kChangelogWork = 'one-mask';
-const String kChangelogVersionName = 'One Mask';
+const String kChangelogVersion = '1.22.11.13.167';
+const String kChangelogBuild = '167';
+const String kChangelogWork = 'plain-words';
+const String kChangelogVersionName = 'Plain Words';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'plain-words': ChangelogWork('plain-words', 'Plain Words', 'كلام واضح', '1.22.11.13.167'),
   'one-mask': ChangelogWork('one-mask', 'One Mask', 'إخفاء واحد', '1.22.11.12.166'),
   'not-credit': ChangelogWork('not-credit', 'Not Credit', 'مش ائتمان', '1.22.11.11.165'),
   'fee-chip': ChangelogWork('fee-chip', 'Fee Chip', 'شريحة الرسوم', '1.22.11.10.164'),
@@ -109,6 +110,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.13.167', '2026-12-26', 'plain-words', 'plain-words', <ChangelogLine>[
+    ChangelogLine('Fixed', 'Four everyday surfaces speak plain Arabic: the update card, the version sheet, the transactions list and the Home net-worth lines', 'Not the whole app - these four. Their words move from Egyptian colloquial to plain MSA and every figure, every period and every action stays exactly where it was: the empty transactions list, the zero-count day row, the no-filters line, the net-change caption under the Home figure in all four of its periods, and the line that says the net has not moved. The other ten languages are untouched, and the Arabic plural branches are kept as Arabic counts them', 'أربع شاشات يومية تتكلم عربية فصحى: كرت التحديث، وورقة الإصدار، وقائمة المعاملات، وسطور صافي الثروة في الرئيسية', 'ليست التطبيق كله، بل هذه الأربع. انتقلت كلماتها من العامية المصرية إلى الفصحى، وبقي كل رقم وكل فترة وكل فعل في مكانه: قائمة المعاملات الفارغة، وسطر اليوم الذي عدده صفر، وسطر «لا توجد تصفية مطبقة»، وسطر تغيّر الصافي تحت رقم الرئيسية في فتراته الأربع، والسطر الذي يقول إن الصافي لم يتغيّر. واللغات العشر الأخرى لم تُمسّ، وفروع الجمع العربية باقية كما تعدّ العربية', null),
+    ChangelogLine('Fixed', 'The emulator walk proves the screens it walks', 'The walk seeds a lend, a turn and a transaction and asserts that the home and account surfaces show them, in Arabic as well as English, instead of only opening the screens. This build is its first run on a device, and so is the next line\'s', 'جولة المحاكي تُثبت الشاشات التي تمشي عليها', 'الجولة تزرع قرضًا وسلفة ومعاملة وتتحقق من أن الرئيسية وشاشة الحساب تعرضانها، بالعربية كما بالإنجليزية، بدلًا من أن تفتح الشاشات فقط. هذا البيلد أول تشغيل لها على جهاز، وكذلك السطر التالي', null),
+    ChangelogLine('Fixed', 'The three screenshots are the app\'s own screens', 'The emulator used to publish the language chooser three times: it photographed the first screen the app draws, which is the chooser, before onboarding was ever marked done. It marks onboarding done before the app starts now, and it fails unless the three frames differ from each other byte for byte, so the next time a screenshot is the wrong screen it is red rather than attached', 'الصور الثلاث صارت شاشات التطبيق نفسها', 'كان المحاكي ينشر شاشة اختيار اللغة ثلاث مرات: كان يصوّر أول شاشة يرسمها التطبيق، وهي الاختيار، قبل أن يُعلَّم التهيئة الأولى كمنتهية. صار يعلّمها قبل أن يبدأ التطبيق، ويفشل إن لم تختلف الصور الثلاث بعضها عن بعض بايتًا ببايت، فإذا جاءت صورة لشاشة خطأ صار ذلك أحمر لا مرفقًا', null),
+  ]),
   ChangelogEntry('1.22.11.12.166', '2026-12-26', 'one-mask', 'one-mask', <ChangelogLine>[
     ChangelogLine('Fixed', 'The hidden balance is one mask', 'The dots that stand in for a hidden amount are held together with no-break spaces, so the mask can no longer wrap in a narrow column and bidi cannot pull the dots apart in Arabic. Every place that prints it prints the same one', 'الرقم المخفي بقى قناع واحد', 'النقط اللي بتقف مكان المبلغ المخفي بقت ماسكة في بعضها بمسافات مش بتنكسر، فالقناع ما بقاش ينكسر في عمود ضيق والعربي ما بقاش يفرّق النقط. وكل مكان بيطبعها بيطبع نفس الواحدة', null),
     ChangelogLine('Fixed', 'The update notice arrives without opening the app', 'The check ran every six hours behind a battery constraint and the app\'s own window was six hours too, so a build that landed while Qirsh was closed could sit unannounced for a day. It runs hourly now, it checks when he comes back to the app, and the one permission ask is spent by an answer rather than by the asking, so a missed dialog no longer silences the notice for good. Settings has a row that says when the notice is muted and asks from there', 'إشعار التحديث بيوصل من غير ما تفتح التطبيق', 'الفحص كان كل ست ساعات ورا شرط البطارية، ونافذة التطبيق نفسها كانت ست ساعات، فبيلد ينزل والتطبيق مقفول كان ممكن يقعد يوم من غير ما حد يقول. بقى كل ساعة، وبيفحص لما ترجع للتطبيق، والسؤال الواحد للصلاحية بقى بيتصرف لما حد يرد عليه مش لما يتسأل، فدالوج ضاع ما بقاش يسكّت الإشعار للأبد. وفي الإعدادات سطر بيقول لما الإشعار مقفول وبيسأل من هناك', null),

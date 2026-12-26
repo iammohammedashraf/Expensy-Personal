@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plain-words:
+  en: Plain Words
+  ar: كلام واضح
+  opened: 1.22.11.13.167
 one-mask:
   en: One Mask
   ar: إخفاء واحد
@@ -285,6 +289,14 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.13.167] - 2026-12-26 · plain-words
+
+### Fixed
+- **Four everyday surfaces speak plain Arabic: the update card, the version sheet, the transactions list and the Home net-worth lines.** Not the whole app - these four. Their words move from Egyptian colloquial to plain MSA and every figure, every period and every action stays exactly where it was: the empty transactions list, the zero-count day row, the no-filters line, the net-change caption under the Home figure in all four of its periods, and the line that says the net has not moved. The other ten languages are untouched, and the Arabic plural branches are kept as Arabic counts them.
+- **The emulator walk proves the screens it walks.** The walk seeds a lend, a turn and a transaction and asserts that the home and account surfaces show them, in Arabic as well as English, instead of only opening the screens. This build is its first run on a device, and so is the next line's.
+- **The three screenshots are the app's own screens.** The emulator used to publish the language chooser three times: it photographed the first screen the app draws, which is the chooser, before onboarding was ever marked done. It marks onboarding done before the app starts now, and it fails unless the three frames differ from each other byte for byte, so the next time a screenshot is the wrong screen it is red rather than attached.
 
 
 ## [1.22.11.12.166] - 2026-12-26 · one-mask
@@ -1253,6 +1265,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plain-words:
+  en: Plain Words
+  ar: كلام واضح
+  opened: 1.22.11.13.167
 one-mask:
   en: One Mask
   ar: إخفاء واحد
@@ -1479,6 +1495,14 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.13.167] - 2026-12-26 · plain-words
+
+### مصلح
+- **أربع شاشات يومية تتكلم عربية فصحى: كرت التحديث، وورقة الإصدار، وقائمة المعاملات، وسطور صافي الثروة في الرئيسية.** ليست التطبيق كله، بل هذه الأربع. انتقلت كلماتها من العامية المصرية إلى الفصحى، وبقي كل رقم وكل فترة وكل فعل في مكانه: قائمة المعاملات الفارغة، وسطر اليوم الذي عدده صفر، وسطر «لا توجد تصفية مطبقة»، وسطر تغيّر الصافي تحت رقم الرئيسية في فتراته الأربع، والسطر الذي يقول إن الصافي لم يتغيّر. واللغات العشر الأخرى لم تُمسّ، وفروع الجمع العربية باقية كما تعدّ العربية.
+- **جولة المحاكي تُثبت الشاشات التي تمشي عليها.** الجولة تزرع قرضًا وسلفة ومعاملة وتتحقق من أن الرئيسية وشاشة الحساب تعرضانها، بالعربية كما بالإنجليزية، بدلًا من أن تفتح الشاشات فقط. هذا البيلد أول تشغيل لها على جهاز، وكذلك السطر التالي.
+- **الصور الثلاث صارت شاشات التطبيق نفسها.** كان المحاكي ينشر شاشة اختيار اللغة ثلاث مرات: كان يصوّر أول شاشة يرسمها التطبيق، وهي الاختيار، قبل أن يُعلَّم التهيئة الأولى كمنتهية. صار يعلّمها قبل أن يبدأ التطبيق، ويفشل إن لم تختلف الصور الثلاث بعضها عن بعض بايتًا ببايت، فإذا جاءت صورة لشاشة خطأ صار ذلك أحمر لا مرفقًا.
 
 
 ## [1.22.11.12.166] - 2026-12-26 · one-mask
