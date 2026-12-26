@@ -84,7 +84,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_digitsSub =>
-      'الأرقام العربية تتبع لغة التطبيق. شغّل ده عشان يكتب 123 في كل مكان.';
+      'الأرقام العربية تتبع لغة التطبيق. شغّل هذا الخيار ليكتب 123 في كل مكان.';
 
   @override
   String get settings_digitsAuto => 'لغة التطبيق';
@@ -6408,7 +6408,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_trash => 'المهملات';
 
   @override
-  String get settings_trashEmptySub => 'العناصر المحذوفة بتستنى هنا';
+  String get settings_trashEmptySub => 'العناصر المحذوفة تنتظر هنا';
 
   @override
   String settings_trashCount(int count, String countText) {
@@ -6425,7 +6425,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_whatsNew => 'الجديد';
 
   @override
-  String get settings_whatsNewSub => 'اللي اتغير في النسخة دي';
+  String get settings_whatsNewSub => 'ما تغيّر في هذه النسخة';
 
   @override
   String get settings_changelog => 'سجل التغييرات';
@@ -6440,7 +6440,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String settings_activityLogSub(String hours) {
-    return 'كل اللي اتغير في آخر $hours ساعة';
+    return 'كل ما تغيّر في آخر $hours ساعة';
   }
 
   @override
@@ -7201,7 +7201,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكير عند استحقاق أي دفعة متكررة';
 
   @override
-  String get settings_remindersLended => 'الفلوس اللي ليك وعليك';
+  String get settings_remindersLended => 'المستحق لك والمستحق عليك';
 
   @override
   String get settings_remindersLendedSub => 'تذكير عند استحقاق السداد';
@@ -7225,7 +7225,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_testNotificationSub =>
-      'يتأكد إن الإشعارات شغالة على الموبايل';
+      'يتأكد أن الإشعارات تعمل على الهاتف';
 
   @override
   String get settings_testNotificationSent => 'اتبعت إشعار دلوقتي';
@@ -7296,7 +7296,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_defaultPeriod => 'الفترة الافتراضية';
 
   @override
-  String get settings_defaultPeriodSub => 'الفترة اللي التطبيق يفتح عليها';
+  String get settings_defaultPeriodSub => 'الفترة التي يفتح عليها التطبيق';
 
   @override
   String settings_ratesUpdated(String when) {
@@ -7317,11 +7317,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String settings_backupStateOn(String when) {
-    return 'شغال · آخر نسخة $when';
+    return 'يعمل · آخر نسخة $when';
   }
 
   @override
-  String get settings_ageToday => 'النهارده';
+  String get settings_ageToday => 'اليوم';
 
   @override
   String get settings_ageYesterday => 'امبارح';
@@ -7356,7 +7356,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_trashAutoSub =>
-      'العناصر الأقدم من المدة اللي تحت بتتمسح نهائياً';
+      'العناصر الأقدم من المدة أدناه تُمسح نهائياً';
 
   @override
   String get cashew_alreadyImportedTitle => 'هذا الملف سبق استيراده';
@@ -7577,7 +7577,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appLockRecovery =>
-      'الرقم السري مفيش طريقة ترجعه. القفل مش بيتكتب في النسخة الاحتياطية، فإعادة التثبيت واسترجاع نسخة بيرجع التطبيق مفتوح.';
+      'لا توجد طريقة لاستعادة الرقم السري. القفل لا يُكتب في النسخة الاحتياطية، فإعادة التثبيت واسترجاع نسخة يُرجع التطبيق مفتوحاً.';
 
   @override
   String get settings_textSizeSmall => 'صغير';
@@ -7589,10 +7589,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_textSizeLarge => 'كبير';
 
   @override
-  String get settings_periodAsLeft => 'زي ما سبتها';
+  String get settings_periodAsLeft => 'كما تركتها';
 
   @override
-  String get settings_periodThisMonth => 'الشهر ده';
+  String get settings_periodThisMonth => 'هذا الشهر';
 
   @override
   String settings_periodLast30(String count) {
