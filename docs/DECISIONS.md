@@ -648,3 +648,32 @@ it merges - which lets the record and the tag disagree while the PR waits - or a
 that names the release job as a bypass actor and nothing else. Neither is chosen here;
 this entry records the hole and the one use it has, so that the next reader knows the
 difference between the gate holding and the branch enforcing.
+
+## D-022 - A card is written from the log, and the log's files count as well as its subjects
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after a card and its build
+disagreed for the third time in one day.
+
+**The rule.** A release card is written from the range
+`git log <previous tag>..<record commit>`. That range is read for the files it touches as
+well as the subjects it lists. A head that touches `lib/l10n` or a screen file that
+carries strings is a surface change whatever its title says, and the card names it. A
+commit can be in the range, and in the APK, while its subject says nothing about the
+screen it carries.
+
+**What it produced.** Three cards today named something other than what the build
+carried. 1.22.11.14.168's named five screens and carried four, because the position
+screen's pull request merged at 18:10, after that build's cut. 1.22.10.0.152's named the
+fees work and not the imported-category rule it shipped. 1.22.11.15.170's was silent
+about the position screen's nine strings, which it carries by ancestry - #126 is an
+ancestor of its record commit - while he had been told the wording would arrive in the
+next update after 168. The first two were caught by accident, reading a merge list
+against a card.
+
+**Why.** The card is the only account of a build he reads, and the copy baked into the
+APK cannot be corrected without a rebuild. A card that repeats commit subjects is a
+summary of the log, not of the build.
+
+**What this does not cover.** The card still may not claim a device run before it
+completes (D-015), and a correction to a published card is appended to it, never folded
+into it (D-014).

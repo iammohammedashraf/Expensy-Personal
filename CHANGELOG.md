@@ -312,6 +312,7 @@ clerk: 1.22.8.0.150
 ### Changed
 - **The account page's filters wrap instead of scrolling.** Five chips do not fit the line four were tuned to, and a chip sliced at the edge reads as broken: the row takes a second line when the width runs out, the same order and the same gap, and the selected chip is drawn whole wherever it lands.
 - **The record of two earlier builds says what they carried.** 1.22.11.14.168's entry names the four screens it actually carried, and 1.22.10.0.152's says it shipped the rule that an imported category keeps the name the file gave it until he maps it.
+- **This build carries the position screen's wording, and its card did not say so.** The position screen's nine strings are in 1.22.11.15.170: the pull request that wrote them merged at 18:10, before this build's record commit, and no line above names them. They were written and reviewed for 1.22.11.14.168 and did not make that build because their pull request merged after its cut; 1.22.11.14.168's corrected entry says the same from its own side. Added 26 December, after the merge list was read against the card.
 
 
 ## [1.22.11.15.169] - 2026-12-26 · own-run
@@ -1557,6 +1558,7 @@ alloy: 1.22.6.0.146
 ### متغير
 - **مرشّحات صفحة الحساب تصطفّ في سطر ثانٍ بدل أن تُمرَّر.** خمسة أزرار لا تتسع في السطر الذي ضُبطت له أربعة، والزر المقطوع عند الحافة يُقرأ كعطل: الصف يأخذ سطرًا ثانيًا حين تضيق المساحة، بالترتيب نفسه والفراغ نفسه، والزر المختار يُرسم كاملًا أينما وقع.
 - **سجل بناءين سابقين يقول ما حملاه.** صار سطر 1.22.11.14.168 يسمّي الشاشات الأربع التي حملها فعلًا، وسطر 1.22.10.0.152 يقول إنه حمل قاعدة أن التصنيف المستورد يبقى بالاسم الذي جاء به حتى يربطه.
+- **هذا البيلد يحمل نصوص شاشة المركز، وسطره لم يقل ذلك.** نصوص شاشة المركز التسعة موجودة في 1.22.11.15.170: طلب الدمج الذي كتبها دُمج الساعة 18:10، قبل commit السجل لهذا البيلد، ولا سطر أعلاه يسمّيها. كُتبت ورُوجعت من أجل 1.22.11.14.168 ولم تدخل ذلك البيلد لأن طلب دمجها وقع بعد قطعه؛ وسطر 1.22.11.14.168 المصحَّح يقول الشيء نفسه من جهته. أُضيف في 26 ديسمبر، بعد قراءة قائمة الدمج مقابل الكرت.
 
 
 ## [1.22.11.15.169] - 2026-12-26 · own-run
