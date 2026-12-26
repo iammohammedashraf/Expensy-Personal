@@ -270,4 +270,60 @@ void main() {
         app, bank, const <AppTransaction>[], (d) => '${d.year}-${d.month}');
     expect(totals, isEmpty);
   });
+
+  group('the money a lend and an instalment moved', () {
+    AccountMovement movement(AccountMovementKind kind, double amount) =>
+        AccountMovement(
+          kind: kind,
+          label: kind.name,
+          amount: amount,
+          date: DateTime(2026, 12, 20),
+        );
+
+    test('is counted in money in / out, not in the balance\'s own changes',
+        () {
+      final sums = AccountPeriodMath.periodSums(
+        app,
+        bank,
+        const <AppTransaction>[],
+        [
+          movement(AccountMovementKind.lending, -5000),
+          movement(AccountMovementKind.loanPayment, -1200),
+        ],
+      );
+      expect(sums.moved, -6200);
+      expect(sums.balanceChanges, 0);
+      expect(sums.routed, -6200);
+    });
+
+    test('a movement of another kind stays in the balance\'s own changes', () {
+      final sums = AccountPeriodMath.periodSums(
+        app,
+        bank,
+        const <AppTransaction>[],
+        [
+          movement(AccountMovementKind.lending, -5000),
+          movement(AccountMovementKind.savingsContribution, -300),
+          movement(AccountMovementKind.loan, 24000),
+        ],
+      );
+      expect(sums.moved, -5000);
+      expect(sums.balanceChanges, 23700);
+      expect(sums.routed, -5000);
+    });
+
+    test('the period total counts the money once, whichever figure carries it',
+        () {
+      final sums = AccountPeriodMath.periodSums(
+        app,
+        bank,
+        const <AppTransaction>[],
+        [movement(AccountMovementKind.lending, -5000)],
+      );
+      // What the page calls what the period did to the account: the same
+      // number before and after the money changed figure.
+      final total = sums.income - sums.expense + sums.balanceChanges + sums.routed;
+      expect(total, -5000);
+    });
+  });
 }
