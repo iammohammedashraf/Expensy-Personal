@@ -433,3 +433,25 @@ main's, and the release's run is cancelled exactly as it was before the fix. Key
 group on `github.event.workflow_run.head_branch`. A workflow triggered by `push` does not
 have this problem: there `github.ref` is the pushed ref, which is why the build half of
 the same change worked and the emulator half did not.
+
+## D-015 - A release note may not claim a device run before it has completed
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after two published
+release bodies claimed a device run neither release had.
+
+**The rule.** A release note says what changed. It may not claim that a device run
+proves anything until that run has completed; the run's result is reported separately,
+when there is one. The same goes for the in-app card, which is baked into the APK and
+cannot be corrected without a rebuild.
+
+**What happened.** 167's note and 168's note both said the emulator walk and the three
+screenshots were that build's first run on a device. Neither had a run: 167's was
+cancelled at 14:47, the run on the commit after it at 15:39, and 168's own at 15:39 as
+well. The last green device run was 51950394778, on 166's commit. Both bodies carry a
+correction now - appended, not deleted - because a body that never mentioned the claim
+and a body that says why are not the same thing.
+
+**The pattern, three times in one day.** A green check that was not a verdict; a
+review that read the test and not the source, and was reported as a pass; and a card
+that claimed a run it had not had. Each was a claim published before the evidence
+existed, and each looked correct at the time it was made.
