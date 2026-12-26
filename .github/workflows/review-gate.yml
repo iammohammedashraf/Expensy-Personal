@@ -18,6 +18,9 @@ name: Review gate
 #   - the review read the whole diff: its own log shows no failed chunk and no clipped file.
 #     The reviewer publishes a review it only half-read, and until 25 December this gate called
 #     that a pass. A head reviewed in part is red here, with the counts in the description.
+#     A coverage footer that names files the review did not read is a PARTIAL-REVIEW, and
+#     PARTIAL-REVIEW is not a pass however green the reviewer's own check-run is: the head is
+#     split rather than merged, and nobody reads the green and stops at it.
 #   - every inline finding the reviewer posted on this head carries a disposition.
 #
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
