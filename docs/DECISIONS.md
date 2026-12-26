@@ -387,3 +387,15 @@ and would also make every other review more expensive and slower; the reviewer's
 model is not the tool for judging whether Arabic reads well, and the person who
 owns the wording is. The mechanical check covers the ways a copy change actually
 breaks something, and the table covers the rest.
+
+**What does not fit, and how it lands.** A head that cannot be made small enough
+to be read whole - a new tool file, a generated artefact, a migration - is read by
+a person, and the merge message says who read it and what they read, line by line
+and check by check, and names what was run against it. That is not an exception to
+the gate: it is the gate being honest about the difference between nobody looked
+and a person looked. It is the same shape as #100 and the trimmed runner head, and
+it is written here rather than in a new document so the next person finds it beside
+the rule it belongs to. `tool/check_strings.py` landed this way on 26 December: the
+reviewer clipped it on four attempts at 4,268, 4,330, 4,687 and 4,637 diff tokens
+against a ceiling just under 4,200, and a 124-line tool file does not get smaller
+than its checks.
