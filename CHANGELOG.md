@@ -433,6 +433,7 @@ clerk: 1.22.8.0.150
 - **The instalment sheet is three sections.** What you're buying, what it costs, the plan; the total and the monthly payment stay pinned at the top while you scroll.
 - **The plan line states the whole schedule in one line.** 12 x 916.67 EGP from CIB Credit, first on 1 Dec.
 - **A fee is never a row of its own.** It stays inside the transaction it belongs to and moves and edits with it.
+- **The record for this build, corrected on 26 December.** This build carried the rule that an imported category keeps the name the file gave it until he maps it: the importer learns from how he filed before, so a word he has already classified lands where he put it, an unknown name is kept exactly as it arrived with a map-it action on the review screen, and nothing is filed until he presses import. This card named the fees work and never named any of that. The importer itself was carded, at 1.22.0.0.124 and again at 1.22.2.1.135; the round that was never carded is this one. Two limits the gate found after this build merged, and neither can happen on his own file, where both parents carry no lines of their own: a kept parent that has lines of its own leaves its kept children as roots, and the review section can list an empty parent that apply will not create.
 
 ### Fixed
 - **The Pay pill on a transaction with fees** was deleting the fee rows and crediting the money back.
@@ -1666,6 +1667,7 @@ alloy: 1.22.6.0.146
 - **نافذة التقسيط صارت ثلاثة أقسام.** ما تشتريه، وما يكلّفك، والخطة؛ والمجموع والقيمة الشهرية مثبّتان في الأعلى أثناء التمرير.
 - **سطر الخطة يصف الجدول كله في سطر واحد.** ١٢ × ٩١٦٫٦٧ ج.م من CIB Credit، أولها ١ ديسمبر.
 - **الرسم لا يكون صفاً مستقلاً أبداً.** يبقى داخل المعاملة التي يخصّها وينتقل ويتعدّل معها.
+- **سجل هذا البناء، مصحَّحاً في ٢٦ ديسمبر.** هذا البناء حمل قاعدة أن التصنيف المستورد يبقى بالاسم الذي جاء به حتى يربطه: المستورد يتعلم من تصنيفاته السابقة، فالكلمة التي صنّفها قبل ذلك تنزل حيث وضعها؛ والاسم الغريب يبقى كما وصل وتعرض شاشة المراجعة زر الربط؛ ولا يُسجَّل شيء قبل أن يضغط استيراد. هذه البطاقة ذكرت عمل الرسوم ولم تذكر شيئاً من ذلك. المستورد نفسه ذُكر في ١.٢٢.٠.٠.١٢٤ ومرة أخرى في ١.٢٢.٢.١.١٣٥؛ أما الجولة التي لم تُذكر فهي هذه. وحدّان وجدتهما البوابة بعد دمج هذا البناء، ولا يقع أي منهما على ملفه، حيث لا يحمل الأبوان أي سطور خاصة بهما: الأب المحتفظ به الذي له سطور خاصة يترك أبناءه المحتفظ بهم جذوراً، وقسم المراجعة قد يعرض أباً فارغاً لا ينشئه التطبيق.
 
 ### مصلح
 - **زر الدفع في معاملة عليها رسوم** كان يحذف صفوف الرسوم ويعيد المبلغ.
