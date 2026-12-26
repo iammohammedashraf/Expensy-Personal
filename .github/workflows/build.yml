@@ -15,8 +15,12 @@ on:
 permissions:
   contents: write
 
+# Scoped by ref for the same reason as the emulator's group: a tag build must not queue
+# behind a main build. It could not be cancelled - cancel-in-progress is false, so a
+# release is never lost - but on 26 December the release waited seventeen minutes behind
+# a main build for a group it had no reason to share.
 concurrency:
-  group: apk-build
+  group: apk-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
