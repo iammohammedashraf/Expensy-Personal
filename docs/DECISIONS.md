@@ -677,3 +677,32 @@ summary of the log, not of the build.
 **What this does not cover.** The card still may not claim a device run before it
 completes (D-015), and a correction to a published card is appended to it, never folded
 into it (D-014).
+
+## D-023 - The record commit goes through a pull request, and no bypass is left behind
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after D-021 showed that
+main's protection was a habit rather than a rule while `enforce_admins` stayed false.
+
+**The order.** A round still reaches main as reviewed pieces. What changes is the end of
+it: the record commit is made on a branch, opened as a pull request, reviewed by the same
+gate as everything else, merged, and only then is the tag pushed - on the merged commit,
+so the tag names a commit that is on main together with its record.
+
+**Why this way, and not a named exception.** D-021 put two options on the table: a ruleset
+naming the release job as a bypass actor, or reordering the release so that nothing needs
+to pass over the protection. The second is chosen. A named exception is a permanent hole
+with a friendly name, and every future reader has to trust that only the release uses it.
+Reordering removes the need instead of licensing it.
+
+**What it costs.** The record and the tag are no longer written in the same instant:
+between the merge and the tag push, main carries a record commit whose tag does not exist
+yet. That window is seconds and it is visible. A gap anyone can see is a better trade than
+a rule anyone can step over.
+
+**What it depends on.** `enforce_admins` set to true on main, so the owner's token cannot
+push to main either. If a release ever cannot go through its pull request, that is a
+question for Mohamed through the main agent, not a bypass.
+
+**How it is proven.** By the next release, cut end to end under this order, with the cost
+of each step reported. A release that breaks under it is a finding about the order, and
+the answer to a broken order is to fix the order, not to step over it again.
