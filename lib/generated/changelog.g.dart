@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.11.165';
-const String kChangelogBuild = '165';
-const String kChangelogWork = 'not-credit';
-const String kChangelogVersionName = 'Not Credit';
+const String kChangelogVersion = '1.22.11.12.166';
+const String kChangelogBuild = '166';
+const String kChangelogWork = 'one-mask';
+const String kChangelogVersionName = 'One Mask';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-mask': ChangelogWork('one-mask', 'One Mask', 'إخفاء واحد', '1.22.11.12.166'),
   'not-credit': ChangelogWork('not-credit', 'Not Credit', 'مش ائتمان', '1.22.11.11.165'),
   'fee-chip': ChangelogWork('fee-chip', 'Fee Chip', 'شريحة الرسوم', '1.22.11.10.164'),
   'promised': ChangelogWork('promised', 'Promised', 'اللي اتوعد', '1.22.11.9.163'),
@@ -108,6 +109,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.12.166', '2026-12-26', 'one-mask', 'one-mask', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The hidden balance is one mask', 'The dots that stand in for a hidden amount are held together with no-break spaces, so the mask can no longer wrap in a narrow column and bidi cannot pull the dots apart in Arabic. Every place that prints it prints the same one', 'الرقم المخفي بقى قناع واحد', 'النقط اللي بتقف مكان المبلغ المخفي بقت ماسكة في بعضها بمسافات مش بتنكسر، فالقناع ما بقاش ينكسر في عمود ضيق والعربي ما بقاش يفرّق النقط. وكل مكان بيطبعها بيطبع نفس الواحدة', null),
+    ChangelogLine('Fixed', 'The update notice arrives without opening the app', 'The check ran every six hours behind a battery constraint and the app\'s own window was six hours too, so a build that landed while Qirsh was closed could sit unannounced for a day. It runs hourly now, it checks when he comes back to the app, and the one permission ask is spent by an answer rather than by the asking, so a missed dialog no longer silences the notice for good. Settings has a row that says when the notice is muted and asks from there', 'إشعار التحديث بيوصل من غير ما تفتح التطبيق', 'الفحص كان كل ست ساعات ورا شرط البطارية، ونافذة التطبيق نفسها كانت ست ساعات، فبيلد ينزل والتطبيق مقفول كان ممكن يقعد يوم من غير ما حد يقول. بقى كل ساعة، وبيفحص لما ترجع للتطبيق، والسؤال الواحد للصلاحية بقى بيتصرف لما حد يرد عليه مش لما يتسأل، فدالوج ضاع ما بقاش يسكّت الإشعار للأبد. وفي الإعدادات سطر بيقول لما الإشعار مقفول وبيسأل من هناك', null),
+    ChangelogLine('Fixed', 'A tapped figure opens a list that adds up to it', 'The Money in/out figure counted rows its chip never showed, so tapping it landed on a list that did not sum to the number tapped. The chip counts what the figure counts, and income and expense filter on the same test the figures use', 'الرقم اللي بتدوس عليه بيفتح لستة بتجمع معاه', 'رقم الداخل والخارج كان بيعدّ سطور الشريحة ما بتوريهاش، فالدوس عليه كان بيوديك على لستة مش بتجمع للرقم اللي دسيته. الشريحة بقت بتعدّ اللي الرقم بيعدّه، والداخل والخارج بيفلتروا على نفس الاختبار اللي الأرقام بتستخدمه', null),
+  ]),
   ChangelogEntry('1.22.11.11.165', '2026-12-26', 'not-credit', 'not-credit', <ChangelogLine>[
     ChangelogLine('Fixed', 'The deck stops calling a paylater card\'s room credit', 'The Cards tab\'s header named its right figure "Credit available" whatever the deck held, and that figure sums the room on every card it counts, a Fawry card\'s included. A deck holding nothing but a paylater card read OWED beside CREDIT AVAILABLE: a shop\'s facility under a bank\'s word. The header says Credit available only when every card in the deck is a credit card, and says Available otherwise; the card\'s own tile and its page say the word the deck says. The Arabic never had the fault, because it said the room and not the credit, and it keeps its two words', 'الرف ما بقاش يسمّي المتاح على بطاقة دفع آجل «ائتمان»', 'عنوان تاب البطاقات كان بيسمّي الرقم اللي على اليمين «المتاح من الحد» مهما كان اللي في الرف، والرقم ده بيجمع المتاح على كل بطاقة بيعدّها، بطاقة فوري معاهم. رف فيه بطاقة دفع آجل بس كان بيقرا المستحق جنب «متاح من الحد»، يعني تسهيل محل تحت اسم بنك. العنوان بقى يقول «متاح من الحد» بس لما كل بطاقة في الرف تكون بطاقة ائتمان، وغير كده بيقول «المتاح»؛ وكارت البطاقة وصفحتها بيقولوا نفس الكلمة اللي الرف بيقولها. والعربي ما كانش فيه العيب أصلاً لأنه كان بيقول المتاح مش الائتمان، وفضل بكلمتيه', null),
   ]),

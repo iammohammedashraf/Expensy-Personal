@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-mask:
+  en: One Mask
+  ar: إخفاء واحد
+  opened: 1.22.11.12.166
 not-credit:
   en: Not Credit
   ar: مش ائتمان
@@ -281,6 +285,14 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.12.166] - 2026-12-26 · one-mask
+
+### Fixed
+- **The hidden balance is one mask.** The dots that stand in for a hidden amount are held together with no-break spaces, so the mask can no longer wrap in a narrow column and bidi cannot pull the dots apart in Arabic. Every place that prints it prints the same one.
+- **The update notice arrives without opening the app.** The check ran every six hours behind a battery constraint and the app's own window was six hours too, so a build that landed while Qirsh was closed could sit unannounced for a day. It runs hourly now, it checks when he comes back to the app, and the one permission ask is spent by an answer rather than by the asking, so a missed dialog no longer silences the notice for good. Settings has a row that says when the notice is muted and asks from there.
+- **A tapped figure opens a list that adds up to it.** The Money in/out figure counted rows its chip never showed, so tapping it landed on a list that did not sum to the number tapped. The chip counts what the figure counts, and income and expense filter on the same test the figures use.
 
 
 ## [1.22.11.11.165] - 2026-12-26 · not-credit
@@ -1241,6 +1253,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-mask:
+  en: One Mask
+  ar: إخفاء واحد
+  opened: 1.22.11.12.166
 not-credit:
   en: Not Credit
   ar: مش ائتمان
@@ -1463,6 +1479,14 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.12.166] - 2026-12-26 · one-mask
+
+### مصلح
+- **الرقم المخفي بقى قناع واحد.** النقط اللي بتقف مكان المبلغ المخفي بقت ماسكة في بعضها بمسافات مش بتنكسر، فالقناع ما بقاش ينكسر في عمود ضيق والعربي ما بقاش يفرّق النقط. وكل مكان بيطبعها بيطبع نفس الواحدة.
+- **إشعار التحديث بيوصل من غير ما تفتح التطبيق.** الفحص كان كل ست ساعات ورا شرط البطارية، ونافذة التطبيق نفسها كانت ست ساعات، فبيلد ينزل والتطبيق مقفول كان ممكن يقعد يوم من غير ما حد يقول. بقى كل ساعة، وبيفحص لما ترجع للتطبيق، والسؤال الواحد للصلاحية بقى بيتصرف لما حد يرد عليه مش لما يتسأل، فدالوج ضاع ما بقاش يسكّت الإشعار للأبد. وفي الإعدادات سطر بيقول لما الإشعار مقفول وبيسأل من هناك.
+- **الرقم اللي بتدوس عليه بيفتح لستة بتجمع معاه.** رقم الداخل والخارج كان بيعدّ سطور الشريحة ما بتوريهاش، فالدوس عليه كان بيوديك على لستة مش بتجمع للرقم اللي دسيته. الشريحة بقت بتعدّ اللي الرقم بيعدّه، والداخل والخارج بيفلتروا على نفس الاختبار اللي الأرقام بتستخدمه.
 
 
 ## [1.22.11.11.165] - 2026-12-26 · not-credit
