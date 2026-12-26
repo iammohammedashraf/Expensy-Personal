@@ -842,20 +842,31 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               ),
             ],
           ),
-          // One row of filters. Four chips wrapped onto a second line, and a
-          // wrapped row reads as two groups of controls; the row scrolls
-          // instead, so it stays one control at any width and any language.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final f in const ['all', 'income', 'expense', 'dw', 'bc']) ...[
-                  if (f != 'all') const SizedBox(width: 8),
-                  ChoiceChip(
+          // The filters, one line while they fit and two when they do not.
+          //
+          // Four chips were tuned to fit one line and five do not: at 390 wide
+          // the fifth was cut mid-word in both languages, which reads as broken
+          // rather than as "swipe me". Shortening a label was the other way and
+          // it does not work either - All, Income, Expense and Money in / out
+          // already come to about 379 of the 390, so the fifth would still have
+          // to steal from the label that says what the figure means.
+          //
+          // So the row wraps, and it wraps by itself: one line on a wide screen,
+          // a second when the width runs out, the same order either way. A Wrap
+          // and not a scroller, because a chip sliced at the edge is the one
+          // outcome that reads as a fault. The active chip is on whichever line
+          // it lands on, fully drawn, with the row's own gap and radius.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final f in const ['all', 'income', 'expense', 'dw', 'bc'])
+                ChoiceChip(
                     key: ValueKey('accFilter_$f'),
                     showCheckmark: false,
-                    // Four chips on one line: the density and the label padding
-                    // are what let the longest of them fit in both languages.
+                    // The density and the label padding are what let the
+                    // longest chip read at this size in both languages; the
+                    // wrap above is what lets five of them live in the row.
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -885,9 +896,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     selected: _filter == f,
                     onSelected: (_) => setState(() => _filter = f),
                   ),
-                ],
-              ],
-            ),
+            ],
           ),
           const SizedBox(height: 8),
           TextField(
