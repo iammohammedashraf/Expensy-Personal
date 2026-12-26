@@ -344,6 +344,21 @@ class UpdateNotifier {
     return run(canAsk: false);
   }
 
+  /// Whether the shade will take a notice now. The settings row reads this.
+  Future<bool> noticesAllowed() async {
+    await initialize();
+    return announcer.hasPermission();
+  }
+
+  /// The ask, reached from Settings. A granted answer posts the notice for a
+  /// build that is already waiting.
+  Future<bool?> askForNotices() async {
+    await initialize();
+    final answer = await announcer.requestPermission();
+    if (answer == true) await run(force: true);
+    return answer;
+  }
+
   Future<void> _adoptSavedLanguage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
