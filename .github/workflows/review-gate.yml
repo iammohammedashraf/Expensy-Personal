@@ -199,7 +199,9 @@ jobs:
               in the log and in its own comment. A review that read half the diff is not a
               clean pass on the head, so this gate reads the log and counts what it dropped.
               Returns (failed_chunks, clipped_files), or (None, None) when the log cannot be
-              read, which is reported rather than assumed either way.
+              read, which is reported rather than assumed either way. clipped_files is a list
+              of paths, one per file, because that is the fact a reader needs: which file the
+              review did not read.
               """
               req = urllib.request.Request(API + "/repos/%s/actions/runs/%s/logs" % (REPO, run_id))
               req.add_header("Authorization", "Bearer " + TOKEN)
@@ -239,7 +241,13 @@ jobs:
               if re.search(r"Skipping action: \w+", text):
                   return -1, 0
               failed = len(re.findall(r"Failed to review chunk \d+", text))
-              clipped = len(re.findall(r"Clipped large patch for file:", text))
+              # One file, one line per review phase: clip_single_patch logs the same path
+              # twice in the same millisecond, so counting lines reports one clipped file as
+              # two and sends a reader looking for a file that was never dropped. The names
+              # are collected and deduplicated, and the description names them.
+              clipped = sorted({re.sub(r"\x1b\[[0-9;]*m", "", name)
+                                for name in re.findall(
+                                    r"Clipped large patch for file:\s*(\S+)", text)})
               return failed, clipped
 
           done = [r for r in runs
@@ -278,8 +286,13 @@ jobs:
                   detail = "the reviewer skipped this head and read nothing" 
               elif failed_chunks or clipped_files:
                   state, target = "PARTIAL-REVIEW", "failure"
-                  detail = ("the review did not read the whole diff: %d chunk(s) failed, "
-                            "%d file(s) clipped" % (failed_chunks, clipped_files))
+                  missed = []
+                  if failed_chunks:
+                      missed.append("%d chunk(s) failed" % failed_chunks)
+                  if clipped_files:
+                      missed.append("%d file(s) clipped: %s" % (
+                          len(clipped_files), ", ".join(clipped_files)))
+                  detail = "the review did not read the whole diff: " + "; ".join(missed)
               elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
