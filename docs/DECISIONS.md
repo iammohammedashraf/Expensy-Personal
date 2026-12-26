@@ -422,3 +422,14 @@ with the reason, because a number he would have quoted is worse than no number.
 **What this does not change.** The sweep itself: one surface a head, the from-to
 table in the body, the seven mechanical checks green, and no figure, period or
 action moved. Only how the work left is counted.
+
+## D-013 - `github.ref` on a workflow_run event is the default branch
+
+**Recorded** Dec 26, 2026, after a fix that looked right and changed nothing. The
+emulator workflow runs from `workflow_run`, and on that event `github.ref` is always
+`refs/heads/main` - even when the build that triggered it was a tag push. A concurrency
+group keyed on `github.ref` therefore puts a release's device run in the same group as
+main's, and the release's run is cancelled exactly as it was before the fix. Key such a
+group on `github.event.workflow_run.head_branch`. A workflow triggered by `push` does not
+have this problem: there `github.ref` is the pushed ref, which is why the build half of
+the same change worked and the emulator half did not.
