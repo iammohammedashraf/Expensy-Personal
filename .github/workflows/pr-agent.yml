@@ -144,13 +144,21 @@ jobs:
           CONFIG.NUM_RETRIES: "0"
           CONFIG.ENABLE_AUTO_APPROVAL: "false"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "131072"
-          # 5,000, not 7,500: the chunk runner sends every chunk at once, and a model's free
-          # minute carries 8,000 tokens. At 7,500 a three-chunk review asked for about 22,500
-          # tokens in one minute and 2 of the 3 chunks died (pull request 21, 25 December). At
-          # 5,000 each model's minute carries exactly one chunk, so the three-model chain
-          # covers three chunks. The review prompt costs about 2,500 tokens, so each chunk
-          # carries about 2,500 tokens of diff.
-          CONFIG.MAX_MODEL_TOKENS: "5000"
+          # 7,000, not 5,000 and not 7,500. The chunk runner sends every chunk at once and a
+          # model's free minute carries 8,000 tokens, so the ceiling has to leave the review
+          # prompt room inside one model's minute: the prompt is about 2,500 tokens, which
+          # leaves about 4,500 for the diff and keeps a chunk under 8,000. At 7,500 a
+          # three-chunk review asked for about 22,500 tokens in one minute and 2 of the 3
+          # chunks died (pull request 21, 25 December).
+          #
+          # Why it moved from 5,000 on 26 December: a single NEW file arrives as one unbroken
+          # hunk with no context for the clipper to trim, and at 5,000 the reviewer clipped a
+          # 139-line test file (pull request 141) and fell through to the fallback model. The
+          # gate refused the head, correctly. A ceiling that cannot read a 139-line test is not
+          # a gate, it is a queue - and a pass that depends on the diff being small is luck
+          # rather than review. If 7,000 still clips a head of that size, the next move is to
+          # send a new file's content once instead of a patch plus context, not a bigger number.
+          CONFIG.MAX_MODEL_TOKENS: "7000"
           # gpt-oss spends reasoning tokens from the same completion budget and has already
           # returned an empty response at finish_reason length on this repository. Low leaves
           # the room for the review itself.

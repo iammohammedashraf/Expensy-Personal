@@ -183,6 +183,20 @@ jobs:
           notes = [(str((c.get("user") or {}).get("login") or ""), c.get("body") or "")
                    for c in pages("/repos/%s/issues/%d/comments" % (REPO, pr_number))]
 
+          # Which model did the review, and did it fall back? The reviewer says so in its own
+          # comment only when it fell back - a smaller model finishing a job the configured one
+          # could not carry. That belongs in the verdict line, not buried in a comment nobody
+          # reads: a head passed by a fallback model should look different, at a glance, from one
+          # passed by the model we chose. It also means the 140-character description has to
+          # carry the name first, so the truncation cannot cut it off.
+          fallback = ""
+          for author, body in notes:
+              if author not in ("github-actions", "github-actions[bot]"):
+                  continue
+              found = re.search(r"fallback model `?([A-Za-z0-9._/-]+)`?", body)
+              if found:
+                  fallback = found.group(1)
+
           print("Head %s: %d run(s) of the reviewer, %d finding(s) posted on this head, "
                 "%d comment(s) on the pull request." % (head, len(runs), len(findings), len(notes)))
           def reviewed(run_id):
@@ -339,6 +353,8 @@ jobs:
                   detail = ("string-only head: placeholders and keys intact by "
                             "strings/mechanical; reviewed by its from-to table, not by the "
                             "diff reader")
+                  if fallback:
+                      detail = "FALLBACK %s · %s" % (fallback, detail)
               elif failed_chunks or clipped_files:
                   state, target = "PARTIAL-REVIEW", "failure"
                   detail = ("the review did not read the whole diff: %d chunk(s) failed, "
@@ -351,6 +367,8 @@ jobs:
                   state, target = "PRESENT", "success"
                   detail = ("the reviewer ran on this head, read the whole diff, and every "
                             "finding it posted here is dispositioned")
+                  if fallback:
+                      detail = "FALLBACK %s · %s" % (fallback, detail)
 
           # The head is re-read before anything is written: a push that landed while this ran
           # must not get a verdict about the head before it. That head's own review run starts
