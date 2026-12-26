@@ -309,3 +309,32 @@ The gate counts lines - `re.findall(r"Clipped large patch for file:", text)` - s
 **The rule.** A clip means that file's patch was over the ceiling and that file's review cannot be trusted. The remedy is a smaller patch for that file - less commentary, fewer lines - not a different head, and never a test split to satisfy a token budget. Pull request 80 is the proof of the remedy: the same test at 66 added lines, 2,830 characters of patch, `Tokens: 2996, total tokens under limit: 5000, returning full diff`, and `review/pr-agent` green saying the reviewer read the whole diff.
 
 **And the instrument.** A gate that reports a count instead of a name hides exactly the fact the reader needs. The description should name the clipped files, once each. That is a change to `review-gate.yml`, small and in the stricter direction, and it goes in its own pull request proven against that pull request's own head, like every other change to the gate.
+
+**A ninth lesson: the ceiling covers the prompt, and the batch is what refuses.** `MAX_MODEL_TOKENS` becomes the reviewer's context window, and the diff budget is that window minus a 1,500-token output reserve minus the prompt (`OUTPUT_BUFFER_TOKENS_SOFT_THRESHOLD = 1500` in `pr_processing.py`; `AttemptTokenBudget.available_tokens` in `token_budget.py`). So a review is read whole only when **prompt + diff + reserve <= ceiling**, and at today's 5,000 the boundary is **3,500 tokens of prompt + diff**.
+
+Eight runs, no exception: 2,685 (#71), 2,996 (#80), 2,976 (#83), 3,105 (#62) read whole; 3,560 (#79), 4,033 (#72), 4,100 (#78), 4,916 (#76), 5,754 (#77), 5,926 (mask #86), 7,528 (#74), 9,131 (#38), 10,049 (#82), 11,703 (#75), 18,067 (#21) pruned. The clip follows the same line, because the packer's per-chunk budget is that same soft budget.
+
+The prompt measures about 2,200 tokens, not 2,500, by differencing each run's logged total against the same diff counted with tiktoken; the config's 2,500 is a safe upper bound. It does not matter much, because **the prompt is inside the ceiling**: a ceiling of 6,500 means a request of about 6,500 tokens including the prompt, not 2,500 plus 6,500.
+
+What binds is the batch. Groq's own error text, 25 December: `Limit 8000, Used 6095, Requested 5938` on `openai/gpt-oss-120b`; 8,000 TPM on `openai/gpt-oss-20b`; 7,000 input tokens per minute on `qwen/qwen3.8-27b` - per model, per organization, free tier. The reviewer sends one request per chunk, dispatched together, and each request is about ceiling minus 1,500. At the 7,500 ceiling that meant two ~5,938-token requests in one minute, one served and two refused. **7,500 is the measured failure; the number nobody should propose again.** At 5,000 each request is about 3,500, which the three models' buckets can carry.
+
+For a head to be read whole its prompt + diff must fit the ceiling minus 1,500: the mask head at 5,926 needs 7,426, and at 7,426 it splits into two requests of ~5,926 that reproduce the 25 December refusal. There is no ceiling between 5,000 and 8,000 at which that head is both read whole and reliably served. **The remedy for an oversized diff is a smaller diff, never a bigger window.**
+
+**A tenth lesson: a pruned review is not a review of the change, and a clip can take the source.** The reviewer reports success whether or not it read everything; coverage lives only in its log. On the mask head the clipped file was `lib/screens/account_detail_screen.dart` - the source - so the review that came back was of the test alone, and its green verdict said nothing about the code.
+
+Audited across every merged pull request that has a PR Agent run (31 of 52 merged heads; older runs are outside the API's window), the clips were:
+
+| pull request | prompt + diff | clipped file | source or test |
+| --- | --- | --- | --- |
+| 21 | 18,067 | test/row_title_is_category_test.dart | test |
+| 38 | 9,131 | test/cards_available_credit_test.dart | test |
+| 44 | 3,771 | test/paylater_figures_frames_test.dart | test |
+| 46 | 4,627 | **lib/utils/account_ledger.dart** | **source** |
+| 47 | 4,185 | test/account_ledger_test.dart | test |
+| 49 | 5,255 | test/account_card_taps_test.dart, **lib/screens/account_detail_screen.dart** | test and **source** |
+| 51 | 5,760 | **lib/screens/account_detail_screen.dart** | **source** |
+| 52 | 3,996 | test/account_list_merged_rows_test.dart | test |
+
+Three merged heads went in with their source unread: 46, 49 and 51. 51 and 52 are already recorded as the two bypasses; 46 and 49 are not, and they merged on a green check that was a green check on part of the diff.
+
+**The doctrine, corrected.** The first half stands: a green check-run is not the verdict, because the check says the action exited zero and the verdict is the commit status. The second half is new: **a green verdict on a pruned or clipped run is not a verdict on the code at all**, because the file that was dropped may be the one that mattered and the action still exits zero. A reader of a green status has to ask what the review covered, and the only place that answer exists is the run log.
