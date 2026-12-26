@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.8.162';
-const String kChangelogBuild = '162';
-const String kChangelogWork = 'money-in-out';
-const String kChangelogVersionName = 'Money in / out';
+const String kChangelogVersion = '1.22.11.9.163';
+const String kChangelogBuild = '163';
+const String kChangelogWork = 'promised';
+const String kChangelogVersionName = 'Promised';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'promised': ChangelogWork('promised', 'Promised', 'اللي اتوعد', '1.22.11.9.163'),
   'money-in-out': ChangelogWork('money-in-out', 'Money in / out', 'الداخل والخارج', '1.22.11.8.162'),
   'credit-figure': ChangelogWork('credit-figure', 'Credit Figure', 'رقم الائتمان', '1.22.11.5.159'),
   'weld': ChangelogWork('weld', 'Weld', 'لحام', '1.22.11.2.156'),
@@ -105,6 +106,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.9.163', '2026-12-26', 'promised', 'promised', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The instalment plan says what it is', 'Opening a plan from its own page now reads "Edit instalment plan" with "Save plan" under it; before, the title and the button both said new-purchase words over the plan\'s own total, months and fees. That is the defect he reported on 25 Dec', 'خطة التقسيط بقت بتقول هي إيه', 'لما يفتح خطة من صفحتها بقى مكتوب «تعديل خطة التقسيط» وتحتها «حفظ الخطة»؛ قبل كده العنوان والزرار الاتنين كانوا بكلام الشراء الجديد فوق إجمالي الخطة وشهورها ورسومها. ده العيب اللي قال عليه يوم ٢٥ ديسمبر', null),
+    ChangelogLine('Fixed', 'Each figure stays with its label', 'The line under the account\'s answer now holds a label and its figure together and puts the dot at the start of the unit it introduces, so the Arabic line no longer splits a label in half and no line ends on a dot', 'كل رقم بقى مع اسمه', 'السطر اللي تحت إجابة الحساب بقى بيمسك الاسم ورقمه مع بعض، والنقطة بقت في أول الوحدة اللي هي بتاعتها، فالسطر العربي مش بقى بيقطع اسم نصين ولا سطر بينتهي بنقطة', null),
+    ChangelogLine('Fixed', 'The two new words, in English and Arabic', 'The instalment plan\'s two labels are written in both languages; ten languages fall back to English for them for now, as they already do for "New instalment purchase"', 'الكلمتين الجداد، بالإنجليزي والعربي', 'كلمتين خطة التقسيط مكتوبين باللغتين؛ عشر لغات بترجع للإنجليزي فيهم دلوقتي، زي ما هي بتعمل مع «شراء بالتقسيط»', null),
+  ]),
   ChangelogEntry('1.22.11.8.162', '2026-12-26', 'money-in-out', 'money-in-out', <ChangelogLine>[
     ChangelogLine('Added', 'The account list carries every operation', 'A lend, an instalment, a transfer, a correction and a change made by hand sit in the account\'s history with the transactions, in date order, and a row the schedule still owes waits on its due date as pending instead of appearing when it is paid. The four figures under the answer are the shortcuts to the chips that filter that list', 'قايمة الحساب بقت شايلة كل حركة', 'السلفة والقسط والتحويل والتصحيح والتغيير اليدوي بقوا في تاريخ الحساب مع العمليات، بترتيب التاريخ، والسطر اللي الجدول لسه مدينه بيقف على يوم استحقاقه «متوقع» بدل ما يظهر يوم ما يتدفع. والأربع أرقام اللي تحت الإجابة بقوا اختصارات للفلاتر اللي بتفلتر القايمة دي', null),
     ChangelogLine('Fixed', 'The movements read in the screen\'s language', 'The block that holds them has its own heading, the minus sits with the number instead of in front of the line, and each row says what it was - money in, money out, a lend, a repayment - in every language', 'الحركات بتتكلم لغة الشاشة', 'البلوك اللي شايلها بقى ليه عنوان لوحده، والسالب بقى مع الرقم بدل ما يكون قدام السطر، وكل سطر بقى بيقول هو إيه - دخل، خرج، سلفة، سداد - في كل اللغات', null),

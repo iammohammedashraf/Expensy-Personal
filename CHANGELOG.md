@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+promised:
+  en: Promised
+  ar: اللي اتوعد
+  opened: 1.22.11.9.163
 money-in-out:
   en: Money in / out
   ar: الداخل والخارج
@@ -269,6 +273,16 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.9.163] - 2026-12-26 · promised
+
+### Fixed
+- **The instalment plan says what it is.** Opening a plan from its own page now reads "Edit instalment plan" with "Save plan" under it; before, the title and the button both said new-purchase words over the plan's own total, months and fees. That is the defect he reported on 25 Dec.
+- **Each figure stays with its label.** The line under the account's answer now holds a label and its figure together and puts the dot at the start of the unit it introduces, so the Arabic line no longer splits a label in half and no line ends on a dot.
+- **The two new words, in English and Arabic.** The instalment plan's two labels are written in both languages; ten languages fall back to English for them for now, as they already do for "New instalment purchase".
+
+
 
 
 ## [1.22.11.8.162] - 2026-12-26 · money-in-out
@@ -1419,6 +1433,16 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.9.163] - 2026-12-26 · promised
+
+### مصلح
+- **خطة التقسيط بقت بتقول هي إيه.** لما يفتح خطة من صفحتها بقى مكتوب «تعديل خطة التقسيط» وتحتها «حفظ الخطة»؛ قبل كده العنوان والزرار الاتنين كانوا بكلام الشراء الجديد فوق إجمالي الخطة وشهورها ورسومها. ده العيب اللي قال عليه يوم ٢٥ ديسمبر.
+- **كل رقم بقى مع اسمه.** السطر اللي تحت إجابة الحساب بقى بيمسك الاسم ورقمه مع بعض، والنقطة بقت في أول الوحدة اللي هي بتاعتها، فالسطر العربي مش بقى بيقطع اسم نصين ولا سطر بينتهي بنقطة.
+- **الكلمتين الجداد، بالإنجليزي والعربي.** كلمتين خطة التقسيط مكتوبين باللغتين؛ عشر لغات بترجع للإنجليزي فيهم دلوقتي، زي ما هي بتعمل مع «شراء بالتقسيط».
+
+
 
 
 ## [1.22.11.8.162] - 2026-12-26 · money-in-out
