@@ -76,7 +76,15 @@ void main() {
     }
   }
 
+  // Whether the current surface has been converted for screenshots.
+  var converted = false;
+
   Future<AppProvider> boot(WidgetTester tester) async {
+    // Each test runs on its own surface, and a surface that has been converted
+    // for screenshots does not stay converted across tests: the second test's
+    // first capture threw "Call convertFlutterSurfaceToImage() before taking a
+    // screenshot". The flag follows the surface, so it is reset with it.
+    converted = false;
     // A fresh install starts on the language screen, and this test drives the
     // provider rather than the screens, so every capture used to be that one
     // onboarding frame. The app is put in the state a person is in after
@@ -102,7 +110,6 @@ void main() {
         listen: false);
   }
 
-  var converted = false;
   // Every capture's bytes, so the test can hold that the three states are three
   // pictures. Identical files were the whole defect: three names over one frame,
   // and a run that passed because nothing compared them.
