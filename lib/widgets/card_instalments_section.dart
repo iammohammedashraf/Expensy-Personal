@@ -1061,7 +1061,12 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     ];
 
     return EntryCard(
-      title: l10n.card_instalmentNew,
+      // A plan opened from its own page is the plan, not a new purchase: the
+      // sheet holds its total, its months and its fees, and a title that said
+      // "new" over them read as though the edit had started something else.
+      title: widget.existing == null
+          ? l10n.card_instalmentNew
+          : l10n.card_instalmentEdit,
       pinnedTop: EntryAmountHero(
         controller: _totalCtrl,
         currencyLabel: currencyLabel,
@@ -1145,7 +1150,11 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               onChanged: (_) => setState(() {}),
             )
           : null,
-      saveLabel: l10n.card_instalmentSave,
+      // The button under a plan he opened says what it will do to that plan,
+      // not what it would do to a new one.
+      saveLabel: widget.existing == null
+          ? l10n.card_instalmentSave
+          : l10n.card_instalmentSaveEdit,
       saveKey: const Key('instalmentSave'),
       saveColor: cardColor,
       saveLabelColor: Colors.white,

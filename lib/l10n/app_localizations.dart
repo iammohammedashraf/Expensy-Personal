@@ -8916,6 +8916,12 @@ abstract class AppLocalizations {
   /// **'New instalment purchase'**
   String get card_instalmentNew;
 
+  /// No description provided for @card_instalmentEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit instalment plan'**
+  String get card_instalmentEdit;
+
   /// No description provided for @card_instalmentLeft.
   ///
   /// In en, this message translates to:
@@ -8975,6 +8981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create plan'**
   String get card_instalmentSave;
+
+  /// No description provided for @card_instalmentSaveEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get card_instalmentSaveEdit;
 
   /// No description provided for @card_instalmentHint.
   ///
