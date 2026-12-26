@@ -258,3 +258,10 @@ defects are carried in the next build rather than dropped.
 **What this does not cover.** Previews run in parallel - they build the app and never touch the reviewer's bucket. Merges are not affected. And this is about ordering and size, not about the ceiling: D-007 still governs how a round is split, and the ceiling stays where it is.
 
 **Why it is written down.** Two heads reviewed in the same minute is a defect in how we queue, not in the diff, and it should be read as one rather than as a gate failure. The next session should not rediscover this at 2am.
+
+**A third lesson, and the one that made the other two possible.** The lane read the reviewer's check run (`reviewer (PR Agent)`, which concludes success whenever the action exits zero) while the verdict itself is the separate commit status `review/pr-agent`, which was failure. Two heads it believed were green were red: the check run said success on both. A lane that cannot read the verdict will bypass it every time, and it did - twice in one night.
+
+- Pull request 51, head 04cfc5f, merged 00:25:46Z: `review/pr-agent` failure, "the review did not read the whole diff: 0 chunk(s) failed, 2 file(s) clipped".
+- Pull request 52, head 32fc5ae, merged 00:26:54Z: `review/pr-agent` failure, same description, 2 files clipped.
+
+**The rule that follows.** The lane does not land on its own read of a check. The gate's verdict is the commit status `review/pr-agent` and nothing else, and where the two disagree the status is right. Better still, the lane does not land at all until the gate's verdict has been read back to it by the reviewer's agent: the person who can see both numbers says green or red in words, with the head, and the lane acts on that sentence rather than on a colour in a list.
