@@ -1,9 +1,29 @@
 // Runs the real app on an Android emulator (CI job "Emulator tests").
 // Uses a throw-away dataset created here. Nothing personal.
+//
+// Two conventions this file has to keep. Both were learned the hard way on
+// 26 December, and both are about a test that hangs or lies instead of failing.
+//
+// 1. Never `pumpAndSettle` on a screen that carries VersionIndicator. Its dot
+//    repeats forever by design (`_pulse.repeat` in lib/widgets/version_indicator.dart),
+//    so the tree never settles: pumpAndSettle waits out its ten-minute timeout
+//    and throws. That is exactly how the walk died in 170's run, at boot, on the
+//    Home screen. Wait for the widget the next step actually needs, through
+//    waitFor() below, which fails by name when it is missing instead of sleeping
+//    past it. The dot itself is right; a test that asks a pulsing screen to
+//    settle is wrong.
+//
+// 2. Home is a ListView, and its account rows sit below the net-worth and
+//    safe-to-spend cards, so a row can be absent from the tree until it is
+//    scrolled into view. revealOnHome() scrolls to it and fails by name when it
+//    is not in the list at all, so "below the fold" and "not rendered" stay two
+//    different answers.
 import 'package:expensy/main.dart' as app;
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/database/db_helper.dart';
+import 'package:expensy/screens/add_transaction_screen.dart';
+import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -13,6 +33,33 @@ import 'dart:convert';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  /// Pumps until [finder] is in the tree, or fails with the name of the thing
+  /// that never came. Never settles the tree: see note 1 at the top of the file.
+  Future<void> waitFor(WidgetTester tester, Finder finder, String what,
+      {Duration timeout = const Duration(seconds: 40)}) async {
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    fail('$what did not appear within ${timeout.inSeconds}s');
+  }
+
+  /// Scrolls Home down until [finder] is on screen. Fails with the name of the
+  /// thing that was never there, which is a different answer from "it is
+  /// further down": a row that is missing after a full scroll is a screen that
+  /// did not render it, not a row that needs another flick.
+  Future<void> revealOnHome(WidgetTester tester, Finder finder, String what) async {
+    for (var i = 0; i < 15; i++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    if (finder.evaluate().isEmpty) {
+      fail('$what is not on the home screen even after scrolling to the bottom');
+    }
+  }
 
   Future<AppProvider> boot(WidgetTester tester) async {
     // A fresh install starts on the language screen, and this test drives the
@@ -33,7 +80,9 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 500));
     }
-    await tester.pumpAndSettle();
+    // The app is up when Home's first card is: that is the screen the walk
+    // starts on, and waiting for it is waiting for the thing the next line uses.
+    await waitFor(tester, find.byType(NetWorthCard), 'the home screen');
     return Provider.of<AppProvider>(tester.element(find.byType(app.ExpensyApp)),
         listen: false);
   }
@@ -48,7 +97,9 @@ void main() {
       await binding.convertFlutterSurfaceToImage();
       converted = true;
     }
-    await tester.pumpAndSettle();
+    // One frame, not a settle: the caller has already waited for the content it
+    // is about to assert, and a screen carrying the version dot never settles.
+    await tester.pump(const Duration(milliseconds: 100));
     final bytes = await binding.takeScreenshot(name);
     shots[name] = bytes;
     expect(bytes, isNotEmpty, reason: '$name came back empty');
@@ -65,7 +116,8 @@ void main() {
         id: 'it_t1', type: 'expense', amount: 250, description: 'Test lunch',
         accountId: 'it_a1', categoryId: 'cw_general_misc',
         date: DateTime.now(), currency: 'EGP'));
-    await tester.pumpAndSettle();
+    await revealOnHome(tester, find.text('Test Bank'),
+        'the account the walk created, on the home screen');
     expect(p.accountById('it_a1')!.balance, 4750);
     await shot(tester, '02_home_with_data');
 
@@ -90,7 +142,8 @@ void main() {
         date: DateTime.now(), currency: 'EGP'));
     expect(p.accountById('it_a1')!.balance, before - 100);
     await p.restoreBackupData(json);
-    await tester.pumpAndSettle();
+    await revealOnHome(tester, find.text('Test Bank'),
+        'the account the restore brought back, on the home screen');
     expect(p.accountById('it_a1')!.balance, before);
     expect(p.transactions.any((t) => t.id == 'it_t2'), isFalse);
     expect(p.transactions.any((t) => t.id == 'it_t1'), isTrue);
@@ -100,8 +153,15 @@ void main() {
     final fab = find.byType(FloatingActionButton);
     if (fab.evaluate().isNotEmpty) {
       await tester.tap(fab.first);
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await waitFor(tester, find.byType(AddTransactionScreen),
+          'the add-transaction screen');
       await shot(tester, '04_add_transaction');
+      // Back to Home before this test ends. The next test boots the app again in
+      // the same process, and a screen left pushed by this one would sit over
+      // Home while the next test asserted about Home.
+      Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
+      await waitFor(tester, find.byType(NetWorthCard),
+          'the home screen after closing the add-transaction screen');
     }
 
     // The assertion that stops this drifting back: a launch, a home screen with
@@ -136,25 +196,32 @@ void main() {
         id: 'walk_t1', type: 'expense', amount: 250, description: 'Walk lunch',
         accountId: 'walk_a1', categoryId: 'cw_general_misc',
         date: DateTime.now(), currency: 'EGP'));
-    await tester.pumpAndSettle();
+    await revealOnHome(tester, find.text('Walk Bank'),
+        'the account the walk created, on the home screen');
 
     expect(find.text('Walk Bank'), findsWidgets,
         reason: 'the home screen did not render the account it was given');
     await shot(tester, 'walk_home_en');
 
-    await tester.tap(find.byKey(const ValueKey('accountCard_walk_a1')).first);
-    await tester.pumpAndSettle();
+    // The row itself opens the account page; the keyed card lives on the
+    // Accounts tab, which is not the screen this test is walking.
+    final row = find.text('Walk Bank').first;
+    await tester.ensureVisible(row);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(row);
+    await waitFor(tester, find.textContaining('Walk lunch'),
+        'the account page\'s transaction');
     expect(find.text('Walk Bank'), findsWidgets,
         reason: 'the account page did not render the account name');
-    expect(find.textContaining('Walk lunch'), findsWidgets,
-        reason: 'the account page did not render the transaction');
     await shot(tester, 'walk_account_en');
 
     Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
-    await tester.pumpAndSettle();
+    await waitFor(tester, find.byType(NetWorthCard),
+        'the home screen after going back from the account page');
 
     p.updateSetting('languageCode', 'ar');
-    await tester.pumpAndSettle();
+    await revealOnHome(tester, find.text('Walk Bank'),
+        'the account on the Arabic home screen');
     expect(find.text('Walk Bank'), findsWidgets,
         reason: 'the Arabic home screen did not render the account');
     await shot(tester, 'walk_home_ar');
