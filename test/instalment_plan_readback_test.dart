@@ -66,6 +66,7 @@ void main() {
     double? extraFee,
     double? advanceFee,
     double? price,
+    int freqVal = 12,
   }) =>
       RecurringPayment(
         id: 'plan_1',
@@ -73,7 +74,7 @@ void main() {
         accountId: 'card_1',
         categoryId: 'cat_tech',
         amount: 1000,
-        freqVal: 12,
+        freqVal: freqVal,
         freqUnit: 'months',
         startDate: DateTime(2026, 12, 1),
         nextDate: DateTime(2026, 12, 1),
@@ -278,6 +279,121 @@ void main() {
 
     // The save schedules a widget refresh and a net-worth snapshot; let both
     // fire before the tree goes away.
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  // The gate's point about #76, as a test: the reviewer never opened this
+  // file, so only the suite could see that the row the sheet staged on had
+  // been deleted. The plan here is built the way the app builds one - through
+  // the sheet's own create path - so the month count and the end date are the
+  // app's and not a fixture's.
+  Future<void> pumpFresh(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: InstalmentPurchaseSheet(card: provider.accounts.single),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeRow(WidgetTester tester, String key, String value) async {
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('emberTextField')), value);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeTotal(WidgetTester tester, String digits) async {
+    await tester.tap(find.byType(EntryAmountHero));
+    await tester.pumpAndSettle();
+    final pad = find.byType(AppNumericKeypad);
+    for (final d in digits.split('')) {
+      await tester.tap(
+          find.descendant(of: pad, matching: find.text(d)).first);
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('a fee typed through the chip survives the save and the reopen',
+      (tester) async {
+    await pumpFresh(tester);
+    await typeRow(tester, 'instalmentName', 'Watch');
+    await typeTotal(tester, '12000');
+    await typeRow(tester, 'instalmentMonths', '12');
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring, hasLength(1));
+    final created = provider.recurring.single;
+    expect(created.totalPayments, 12,
+        reason: 'a plan made here carries its own month count');
+    expect(created.amount, 1000, reason: '12,000 over twelve months');
+
+    // Reopen it and give it a fee the way he does: through the chip. The
+    // save popped the sheet's route, so the tree is torn down before the next
+    // one is built, or the Navigator keeps its empty route stack.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, created);
+    final chip = find.descendant(
+        of: find.byKey(const Key('instalmentFeeChip')),
+        matching: find.byType(GestureDetector));
+    await tester.tap(chip.first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('feeSheetHero')), findsOneWidget,
+        reason: 'the chip opens the fee sheet, so a fee can be given a value');
+    await tester.tap(find.byKey(const Key('feeSheetHero')));
+    await tester.pumpAndSettle();
+    final keypad = find.byKey(const Key('feeSheetKeypad'));
+    expect(keypad, findsOneWidget);
+    for (final digit in <String>['2', '5', '0']) {
+      await tester.tap(find.descendant(of: keypad, matching: find.text(digit)));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('feeSheetDone')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring, hasLength(1));
+    final saved = provider.recurring.single;
+    expect(saved.extraFeeAmount, 250,
+        reason: "the fee typed through the chip is the plan's fee");
+    // A fee is taken today from an account; it is not financed, so the
+    // instalment itself does not move. What moves is what leaves the account
+    // today, which the sheet calls cash today.
+    expect(saved.amount, created.amount,
+        reason: 'an extra fee is paid today, so the instalment is unchanged');
+
+    // And it is still there when the plan is opened again: a fee that survives
+    // the save but not the reopen is the same class of defect as the row that
+    // vanished in the first place.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, saved);
+    expect(find.textContaining('250'), findsWidgets,
+        reason: 'the reopened plan shows the fee it kept');
+
     await tester.pump(const Duration(seconds: 2));
   });
 
