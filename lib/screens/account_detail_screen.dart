@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
+import '../utils/hidden_text.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/account_ledger.dart';
 import '../models/models.dart';
@@ -408,7 +409,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   const SizedBox(height: 14),
                   if (hideBalance)
                     const Text(
-                      '• • • •',
+                      kHiddenAmount,
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w900,
@@ -502,7 +503,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         alignment: AlignmentDirectional.centerStart,
                         child: hideBalance
                             ? const Text(
-                                '• • •',
+                                kHiddenAmount,
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w900,
@@ -546,7 +547,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           const SizedBox(height: 2),
                           hideBalance
                               ? Text(
-                                  '• • •',
+                                  kHiddenAmount,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
@@ -581,7 +582,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           text: '${l10n.accounts_income.replaceAll(' ', '\u00A0')}\u00A0',
                           recognizer: _incomeTap),
                       TextSpan(
-                        text: hideBalance ? '• • •' : bare(inSum),
+                        text: hideBalance ? kHiddenAmount : bare(inSum),
                         recognizer: _incomeTap,
                         style: const TextStyle(
                             color: kSuccessColor, fontWeight: FontWeight.w800),
@@ -590,7 +591,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           text: '  ·\u00A0${l10n.accounts_expense.replaceAll(' ', '\u00A0')}\u00A0',
                           recognizer: _expenseTap),
                       TextSpan(
-                        text: hideBalance ? '• • •' : bare(outSum),
+                        text: hideBalance ? kHiddenAmount : bare(outSum),
                         recognizer: _expenseTap,
                         style: const TextStyle(
                             color: kDangerColor, fontWeight: FontWeight.w800),
@@ -604,7 +605,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                             recognizer: _movedTap),
                         TextSpan(
                           text: hideBalance
-                              ? '• • •'
+                              ? kHiddenAmount
                               : (moved > 0 ? '+' : '') + bare(moved),
                           recognizer: _movedTap,
                           style: const TextStyle(
@@ -615,7 +616,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         TextSpan(
                             text: '  ·\u00A0${l10n.balanceChanges_title.replaceAll(' ', '\u00A0')}\u00A0'),
                         TextSpan(
-                          text: hideBalance ? '• • •' : bare(balanceChanges),
+                          text: hideBalance ? kHiddenAmount : bare(balanceChanges),
                           style: const TextStyle(
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
@@ -1396,7 +1397,7 @@ class _MovementRow extends StatelessWidget {
           ),
           if (hideAmount)
             Text(
-              '• • •',
+              kHiddenAmount,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
