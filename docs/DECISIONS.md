@@ -282,3 +282,48 @@ patch for file:", log))`: occurrences of a log line, not distinct files. A
 one-file diff reported "2 file(s) clipped", so the arithmetic in the
 description overstates. The presence of the line is still true evidence of a
 clip; the count is not. It gets its own head.
+
+## D-010 - Ten things the review gate taught us on 26 December
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after a day in
+which every head that mattered came back PARTIAL-REVIEW and three separate
+mechanisms each reported success while having read less than the whole.
+
+1. **The verdict is the commit status, not the check-run colour.** A green
+   `reviewer (PR Agent)` check beside a failing `review/pr-agent` status means
+   the gate is unsatisfied. Land after the status, never after the tick.
+2. **A review started by a comment cannot bind to a head.** An `issue_comment`
+   run publishes against the default branch's commit, so the gate - which
+   matches runs by the pull request's head - can never see it. The trigger that
+   binds a review to a head is a `pull_request` event: close the pull request
+   and reopen it. Every `/review` we posted today produced a verdict the gate
+   was right to ignore.
+3. **Parallel chunks against a per-minute budget are a coin toss.** Three chunks
+   at a 7,500 ceiling asked for 22,500 tokens in a minute against 8,000; a
+   four-file head of 1,400 tokens of diff lost two of its three. One chunk, one
+   call.
+4. **A coverage footer that names files it did not read is a PARTIAL-REVIEW,
+   and PARTIAL-REVIEW is not a pass** however green the reviewer's own check-run
+   is. The head gets split.
+5. **A finding is dispositioned, not obeyed.** The reviewer reads a chunk of a
+   file and can call a correct line wrong: a nullable assignment inside a null
+   check, an import that resolves a symbol it cannot see. The disposition cites
+   the enclosing context, or it reads as an opinion.
+6. **The finding id must be a bare whitespace-separated token** in the
+   disposition comment. `(review comment 123456)` does not match; `123456` does.
+7. **The clip count counts log lines, not files.** `coverage()` counts
+   occurrences of one log message, and the fallback chain writes it once per
+   attempt, so a one-file diff reported "2 file(s) clipped". The presence of the
+   line is true evidence of a clip; the arithmetic is not.
+8. **A stacked pull request merges into its base, not into main.** A test head
+   opened against a fix branch lands on that branch, and needs a second pull
+   request to reach main. Check the base before merging, and carry it the rest
+   of the way.
+9. **A branch cut before a neighbour landed shows that neighbour's work as a
+   revert.** Fetch main and rebase immediately before marking ready, not when
+   the branch is cut; a diff against today's main otherwise reads as a deletion
+   to anyone who did not do the merge.
+10. **A slow preview is waited on; a queued one is a different problem.** Twelve
+    minutes on a preview is slow, not broken, and merging past it lands an
+    unbuildable commit. Twenty minutes with no progress means the run is queued
+    behind another, which has its own answer.
