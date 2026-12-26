@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.13.167';
-const String kChangelogBuild = '167';
-const String kChangelogWork = 'plain-words';
-const String kChangelogVersionName = 'Plain Words';
+const String kChangelogVersion = '1.22.11.14.168';
+const String kChangelogBuild = '168';
+const String kChangelogWork = 'plain-screens';
+const String kChangelogVersionName = 'Plain Screens';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'plain-screens': ChangelogWork('plain-screens', 'Plain Screens', 'شاشات فصيحة', '1.22.11.14.168'),
   'plain-words': ChangelogWork('plain-words', 'Plain Words', 'كلام واضح', '1.22.11.13.167'),
   'one-mask': ChangelogWork('one-mask', 'One Mask', 'إخفاء واحد', '1.22.11.12.166'),
   'not-credit': ChangelogWork('not-credit', 'Not Credit', 'مش ائتمان', '1.22.11.11.165'),
@@ -110,6 +111,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.14.168', '2026-12-26', 'plain-screens', 'plain-screens', <ChangelogLine>[
+    ChangelogLine('Fixed', 'Five more screens speak plain Arabic: accounts, settings, backup, the position screen and the tail of the everyday copy', 'Forty-six strings, and the rule held on every one of them: no figure, no period and no action changed meaning, only the register. كارت became بطاقة with the agreement following it, جوّاه became ضمنه, and the colloquial مفيش and اللي and ده constructions are gone from these screens', 'خمس شاشات أخرى تتكلم عربية فصحى: الحسابات، والإعدادات، والنسخ الاحتياطي، وشاشة المركز، وبقية النصوص اليومية', 'ستة وأربعون نصًا، والقاعدة لم تُخرَق في واحد منها: لا رقم ولا فترة ولا فعل تغيّر معناه، تغيّر المستوى فقط. صار «كارت» «بطاقة» وتبعه المطابقة، و«جوّاه» «ضمنه»، وخرجت تراكيب «مفيش» و«اللي» و«ده» من هذه الشاشات', null),
+    ChangelogLine('Fixed', 'A release keeps its own device proof and its own build slot', 'The emulator and build workflows shared one concurrency group across every ref, so a run on main cancelled a run on a tag. Twice on 26 December a released build lost its device run and a run on a later commit was substituted for it, which is sound only while the later commit carries no app code. Both groups are scoped by ref now, and within a ref a newer commit still cancels the older one', 'الإصدار يحتفظ بدليل جهازه وبمكانه في الطابور', 'كان سير عمل المحاكي والبناء يتشاركان مجموعة تزامن واحدة عبر كل المراجع، فكان تشغيل على main يلغي تشغيلًا على وسم. مرتين في 26 ديسمبر فقد بيلد منشور تشغيله على الجهاز واستُبدل بتشغيل على commit لاحق، وهذا سليم فقط ما دام اللاحق لا يحمل كودًا. صارت المجموعتان مقيّدتين بالمرجع، وداخل المرجع يظل الأحدث يلغي الأقدم', null),
+  ]),
   ChangelogEntry('1.22.11.13.167', '2026-12-26', 'plain-words', 'plain-words', <ChangelogLine>[
     ChangelogLine('Fixed', 'Four everyday surfaces speak plain Arabic: the update card, the version sheet, the transactions list and the Home net-worth lines', 'Not the whole app - these four. Their words move from Egyptian colloquial to plain MSA and every figure, every period and every action stays exactly where it was: the empty transactions list, the zero-count day row, the no-filters line, the net-change caption under the Home figure in all four of its periods, and the line that says the net has not moved. The other ten languages are untouched, and the Arabic plural branches are kept as Arabic counts them', 'أربع شاشات يومية تتكلم عربية فصحى: كرت التحديث، وورقة الإصدار، وقائمة المعاملات، وسطور صافي الثروة في الرئيسية', 'ليست التطبيق كله، بل هذه الأربع. انتقلت كلماتها من العامية المصرية إلى الفصحى، وبقي كل رقم وكل فترة وكل فعل في مكانه: قائمة المعاملات الفارغة، وسطر اليوم الذي عدده صفر، وسطر «لا توجد تصفية مطبقة»، وسطر تغيّر الصافي تحت رقم الرئيسية في فتراته الأربع، والسطر الذي يقول إن الصافي لم يتغيّر. واللغات العشر الأخرى لم تُمسّ، وفروع الجمع العربية باقية كما تعدّ العربية', null),
     ChangelogLine('Fixed', 'The emulator walk proves the screens it walks', 'The walk seeds a lend, a turn and a transaction and asserts that the home and account surfaces show them, in Arabic as well as English, instead of only opening the screens. This build is its first run on a device, and so is the next line\'s', 'جولة المحاكي تُثبت الشاشات التي تمشي عليها', 'الجولة تزرع قرضًا وسلفة ومعاملة وتتحقق من أن الرئيسية وشاشة الحساب تعرضانها، بالعربية كما بالإنجليزية، بدلًا من أن تفتح الشاشات فقط. هذا البيلد أول تشغيل لها على جهاز، وكذلك السطر التالي', null),
