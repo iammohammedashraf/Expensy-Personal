@@ -6084,7 +6084,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get update_markTooltip => 'فيه نسخة أحدث';
+  String get update_markTooltip => 'توجد نسخة أحدث';
 
   @override
   String get update_markLabel => 'تحديث';
@@ -6099,44 +6099,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String update_runningVersion(Object version) {
-    return 'انت على $version';
+    return 'أنت على $version';
   }
 
   @override
   String get update_now => 'تحديث';
 
   @override
-  String get update_wait => 'استنى';
+  String get update_wait => 'انتظر';
 
   @override
   String get update_downloadingShort => 'جاري التنزيل';
 
   @override
   String update_downloading(Object percent) {
-    return 'بيتنزل $percent%';
+    return 'يُنزَّل $percent%';
   }
 
   @override
-  String get update_ready => 'نزل. فاضل تأكيد أندرويد نفسه.';
+  String get update_ready => 'تم التنزيل. يتبقى تأكيد أندرويد نفسه.';
 
   @override
   String get update_systemStep =>
-      'التنزيل بيحصل جوه التطبيق. وأندرويد بيعرض تأكيده هو قبل أي تثبيت.';
+      'التنزيل يتم داخل التطبيق. ويعرض أندرويد تأكيده قبل أي تثبيت.';
 
   @override
   String get update_permission =>
       'أندرويد عايز إذن واحد الأول: اسمح بالتثبيت من قرش في الشاشة اللي هتفتح. دي مرة واحدة، وهي بتاعة أندرويد مش التطبيق.';
 
   @override
-  String get update_openSettings => 'افتح الإعداد';
+  String get update_openSettings => 'افتح الإعدادات';
 
   @override
   String update_failed(Object reason) {
-    return 'التنزيل مكملش: $reason. ومفيش حاجة اتثبتت.';
+    return 'لم يكتمل التنزيل: $reason. ولم يُثبَّت أي شيء.';
   }
 
   @override
-  String get update_retry => 'حاول تاني';
+  String get update_retry => 'أعد المحاولة';
 
   @override
   String get update_differentApp =>
@@ -6175,7 +6175,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get update_checking => 'بيشوف فيه نسخة أحدث';
+  String get update_checking => 'جارٍ البحث عن نسخة أحدث';
 
   @override
   String get correction_title => 'تصحيح رصيد';
