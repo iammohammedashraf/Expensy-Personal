@@ -564,3 +564,50 @@ the reviewer fell back to a smaller model. All seventeen were green on coverage,
 nothing in the verdict said which model had done the reading. From this date the gate
 names a fallback in its own verdict line, at the front, so a head passed by a fallback
 model looks different at a glance from one passed by the configured model.
+
+## D-019 - For machinery and a harness, what it does after it lands is the proof
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, when two machinery heads
+(#117, the review gate's own workflow, and #139, the device walk's fix) had been read
+only by a fallback model and could not be re-reviewed after merging.
+
+**The rule.** A review is the best evidence available for a change whose effects are
+invisible until much later. Where the effects are immediate and observable, the
+observation outranks the review. For machinery and for a harness, the proof is what the
+thing does once it is running, not what a reviewer said about it before.
+
+**What it settles.** When a fallback review is acceptable and when it is not. It is
+acceptable for a head whose behaviour is exercised within hours of landing - the gate
+kept refusing clipped heads and unreviewed heads for six hours after #117, and 170's run
+answers #139 on a device. It is not acceptable for app code whose effects surface only
+in his hands days later, where nothing else will notice a mistake.
+
+**The example.** #117 and #139 were left as they were rather than reverted and re-landed.
+A re-review would have told us what a model thinks of a diff that had already been
+exercised all evening, and the observation was the stronger evidence.
+
+**What it does not license.** A fallback on a head nobody will observe is still a
+fallback. The rule needs an observation, not an intention to have one.
+
+## D-020 - A finding is answered, not obeyed
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, on the first wrong finding
+the gate held a head red for.
+
+**The rule.** The gate requires every inline finding on a head to carry a disposition.
+That makes the reviewer's mistakes into work, and the work is to answer them, not to
+satisfy them. Changing working code to satisfy a bad finding is worse than the finding:
+the code was right, the report was wrong, and only one of the two is in the app.
+
+**The example.** On #138 the reviewer reported `shownMovements` as "created but never
+used, so the intended filtering does not take effect". It is used in three places in
+`lib/screens/account_detail_screen.dart` on that head - line 153 where it is built, line
+794 where the section tests it, line 797 where the section draws it - and the finding
+reads as though the section still drew the unfiltered list. It was written against the
+branch's first commit, before the section was switched over. The disposition was a
+comment on the pull request naming the finding's id and quoting the three lines; the
+code was not touched and the verdict went green.
+
+**Why it needs saying.** A gate that must be satisfied will, sooner or later, be
+satisfied by whatever makes it quiet. Naming this now is what stops the next one from
+being a code change made to please a machine.
