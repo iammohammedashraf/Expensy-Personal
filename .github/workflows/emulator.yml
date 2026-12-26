@@ -14,8 +14,13 @@ permissions:
   contents: read
   actions: read
 
+# Scoped by ref: a run on main must not cancel a run on a tag. Twice on 26 December a
+# release lost its device proof that way and a run on a later commit was substituted for
+# it - true while the later commit carried no app code, and a silent lie the first time one
+# does. Within a ref, cancel-in-progress stays: a newer commit on main should still cancel
+# the older one, which is what it is for.
 concurrency:
-  group: emulator-tests
+  group: emulator-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
