@@ -195,3 +195,15 @@ jobs:
           set -eu
           gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" \
             -f body="The reviewer did not complete on this head. Nothing is decided by that on its own: the required check \`review/pr-agent\` stays unsatisfied until a review completes here, so the merge is held. Run: $RUN_URL"
+      - name: Say what the reviewer's token line means
+        # The reviewer prints "Tokens: N, total tokens over limit: 5000" and then prunes. The
+        # 5000 in that sentence is the model ceiling; the line it actually enforced is 3500,
+        # because 1500 of the ceiling is reserved for the reply before any diff is counted. On
+        # 26 December a head at 4,587 was reported "over limit: 5000", which reads as a
+        # contradiction, and two people read it as one. The sentence comes from inside the
+        # pinned image and cannot be edited here, so it is answered where it is printed.
+        if: always()
+        run: |
+          echo "::notice title=The token line above::'Tokens: N, total tokens over limit: 5000' prints the model ceiling, not the line that was enforced."
+          echo "A head is read whole only when prompt plus diff is under 3500: the 5000 ceiling minus a 1500-token output reserve."
+          echo "N over 3500 is pruned; a file whose own patch is over the remaining budget is clipped, and a pruned or clipped review is PARTIAL-REVIEW, not a pass."
