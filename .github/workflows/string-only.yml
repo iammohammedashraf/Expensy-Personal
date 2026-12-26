@@ -9,6 +9,10 @@ name: String-only check
 # diff touches nothing but the ARB files and their generated output is therefore reviewed by
 # its from-to table, read by a person, and by this check.
 #
+# It publishes on the pull request's head commit, not on `github.sha`: a pull_request run
+# checks out the merge commit, and a status written there is invisible to the gate, which
+# reads the head. The first string-only head proved that the hard way.
+#
 # This publishes `strings/mechanical`. The review gate reads it on a string-only head as the
 # mechanical half of the verdict; on any other head the gate ignores it and the diff reviewer
 # decides, as before. Nothing here can pass a head that touches Dart, layout or logic: the
@@ -34,7 +38,8 @@ jobs:
         id: check
         run: |
           set +e
-          python3 tool/check_strings.py "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" > /tmp/strings.txt 2>&1
+          python3 tool/check_strings.py "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}" > /tmp/strings.txt 2>&1
           code=$?
           cat /tmp/strings.txt
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -58,7 +63,7 @@ jobs:
           curl -sS -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}" \
             -d "$(python3 - "$state" "$line" "${{ github.run_id }}" "${{ github.repository }}" <<'PY'
           import json, sys
           state, line, run, repo = sys.argv[1:5]
