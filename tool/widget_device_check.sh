@@ -42,7 +42,7 @@ tap_node() { # $1 = text or resource id to look for, $2 = name for the dump
 # The Kotlin namespace the providers are declared in. Read from Gradle so the
 # harness follows the source instead of restating it.
 NS=$(sed -nE 's/^[[:space:]]*namespace[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' android/app/build.gradle | head -1)
-note "== The widgets, on the device"
+note "== Widget providers: a smoke check, not a claim that widgets work"
 note "widget providers are declared in: ${NS:-NOT FOUND}"
 
 prefs() { adb shell "run-as $PKG cat shared_prefs/HomeWidgetPreferences.xml" 2>/dev/null | tr -d '\r'; }
