@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """The mechanical check behind a string-only pull request (docs/DECISIONS.md D-011).
 
-A copy head cannot be read by the diff reviewer, so a head whose diff touches nothing
-but the ARB files and their generated output is checked here instead, and reviewed by
-its from-to table. This proves that every ARB parses; that no key was added or removed;
-that every placeholder kept its name, its number of uses and its form; that every plural
-in an Arabic string carries Arabic's branches; that no key is repeated; and that no
-Arabic value is empty where English has text. The generated file matching
-`flutter gen-l10n` is the required `preview` check's job and is not repeated here.
+A copy head cannot be read by the diff reviewer, so a head that touches nothing but the
+ARB files and their generated output is checked here instead, and reviewed by its
+from-to table. Proves: the ARBs parse; no key added or removed; every placeholder keeps
+its name, its number of uses and its form; every Arabic plural carries Arabic's
+branches; no repeated key; no empty Arabic value where English has text. The generated
+file matching `flutter gen-l10n` is the `preview` check's job, not this one.
 
-Usage: check_strings.py <base-ref> <head-ref>. Prints NOT-STRING-ONLY and exits 0 when
-the diff reaches outside the strings, STRING-ONLY OK and exits 0 when every check
-passes, and FAILED with the first failure and exit 1 otherwise.
+Usage: check_strings.py <base-ref> <head-ref>; prints NOT-STRING-ONLY, STRING-ONLY OK,
+or FAILED with the first failure.
 """
 
 import json
@@ -21,8 +19,7 @@ import sys
 
 FILES = re.compile(r"^lib/l10n/(app_[A-Za-z_]+\.arb|app_localizations[A-Za-z_]*\.dart)$")
 
-# Arabic's plural branches. =1 and =2 are how this project's ARB files write one and
-# two; few, many and other cannot be written any other way.
+# Arabic's branches; =1 and =2 are how this project's ARB files write one and two.
 NEEDED = {"one": ("one", "=1"), "two": ("two", "=2"),
           "few": ("few",), "many": ("many",), "other": ("other",)}
 
