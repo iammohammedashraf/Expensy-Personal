@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 // Flutter's, and these rows need Flutter's.
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:provider/provider.dart';
+import '../utils/hidden_text.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../screens/add_transaction_screen.dart';
@@ -142,8 +143,8 @@ class _BalanceEditRow extends StatelessWidget {
     // Numbers only: the page and the delta beside them already carry the
     // currency, and the full "1,000.00 EGP" twice pushed the date off the row.
     final range = l10n.balanceChanges_range(
-      hideAmount ? '• • •' : _plain(edit.oldBalance),
-      hideAmount ? '• • •' : _plain(edit.newBalance),
+      hideAmount ? kHiddenAmount : _plain(edit.oldBalance),
+      hideAmount ? kHiddenAmount : _plain(edit.newBalance),
     );
     final row = Row(
         children: [
@@ -206,7 +207,7 @@ class _BalanceEditRow extends StatelessWidget {
           ),
           Text(
             hideAmount
-                ? '• • •'
+                ? kHiddenAmount
                 // The sign is part of the amount, not glued in front of it:
                 // outside the isolate it drifts away from its figure in an
                 // Arabic line, and an ASCII hyphen is not the app's minus.
