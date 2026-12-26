@@ -521,6 +521,10 @@ of the device walk's nested test.
 and passing on the fix, in the same session, with the failure naming the thing it
 caught. A test that has only ever passed is a claim about the test, not about the code.
 
+**The rule in one line.** The guard has to be shown failing against the bug it was written
+for, not only passing against the fix; a guard that has only ever been seen green is
+untested, whatever colour it reports.
+
 **The example.** `test/integration_test_shape_test.dart` (#141) reads the device walk and
 reports the brace depth of every test in it. Against main as it stood before #139 it
 fails and names line 114, which was the live fault; against main with #139 merged it
