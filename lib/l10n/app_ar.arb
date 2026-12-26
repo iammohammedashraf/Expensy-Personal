@@ -215,7 +215,7 @@
   "categories_moveRowsTo": "{count, plural, one{فيه معاملة واحدة هنا. تروح فين؟} few{فيه {count} معاملات هنا. يروحوا فين؟} many{فيه {count} معاملة هنا. تروح فين؟} other{فيه {count} معاملة هنا. تروح فين؟}}",
   "common_cancel": "إلغاء",
   "common_move": "انقل واحذف",
-  "categories_systemCannotDelete": "دي من فئات التطبيق الأساسية ومينفعش تتحذف",
+  "categories_systemCannotDelete": "هذه من فئات التطبيق الأساسية ولا يمكن حذفها",
   "picker_next": "التالي",
   "backup_integrityTitle": "سلامة البيانات",
   "backup_integritySub": "افحص السجلات اللي بتشاور على حاجة مش موجودة",
@@ -1517,7 +1517,7 @@
     }
   },
   "outlook_total": "الإجمالي",
-  "gam3ya_payoutNoTurn": "مبلغ القبض {amount}، الدور مش متسجل",
+  "gam3ya_payoutNoTurn": "مبلغ القبض {amount}، والدور لم يُسجَّل",
   "@gam3ya_payoutNoTurn": {
     "placeholders": {
       "amount": {
@@ -1526,7 +1526,7 @@
     }
   },
   "gam3ya_turnRow": "دورك",
-  "gam3ya_turnNotSet": "مش متسجل لسه",
+  "gam3ya_turnNotSet": "لم يُسجَّل بعد",
   "gam3ya_turnValue": "الشهر {month} · {date}",
   "@gam3ya_turnValue": {
     "placeholders": {
@@ -1546,7 +1546,7 @@
       }
     }
   },
-  "gam3ya_turnUnsetHint": "مش محسوب في التوقعات",
+  "gam3ya_turnUnsetHint": "غير محسوب في التوقعات",
   "gam3ya_payoutAmount": "مبلغ القبض {amount}",
   "gam3ya_overdueLine": "{count, plural, one{{countText} متأخر · أقدمها {date}} two{{countText} متأخران · أقدمها {date}} few{{countText} متأخرة · أقدمها {date}} many{{countText} متأخرًا · أقدمها {date}} other{{countText} متأخر · أقدمها {date}}}",
   "@gam3ya_overdueLine": {
@@ -1754,7 +1754,7 @@
   "card_instalmentSave": "إنشاء الخطة",
   "card_instalmentSaveEdit": "حفظ الخطة",
   "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
-  "card_instalmentDownPosted": "المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.",
+  "card_instalmentDownPosted": "خُصم المقدم من البطاقة بالفعل، فلا يمكن حذفه من الخطة.",
   "card_instalmentSectionBuying": "اللي هتشتريه",
   "card_instalmentSectionCosts": "اللي هتدفعه",
   "card_instalmentSectionPlan": "الخطة",
@@ -2090,7 +2090,7 @@
   "update_downloading": "يُنزَّل {percent}%",
   "update_ready": "تم التنزيل. يتبقى تأكيد أندرويد نفسه.",
   "update_systemStep": "التنزيل يتم داخل التطبيق. ويعرض أندرويد تأكيده قبل أي تثبيت.",
-  "update_permission": "أندرويد عايز إذن واحد الأول: اسمح بالتثبيت من قرش في الشاشة اللي هتفتح. دي مرة واحدة، وهي بتاعة أندرويد مش التطبيق.",
+  "update_permission": "يحتاج أندرويد إلى إذن واحد أولًا: اسمح بالتثبيت من قرش في الشاشة التي ستفتح. يُطلب مرة واحدة فقط، وهو من أندرويد لا من التطبيق.",
   "update_openSettings": "افتح الإعدادات",
   "update_failed": "لم يكتمل التنزيل: {reason}. ولم يُثبَّت أي شيء.",
   "update_retry": "أعد المحاولة",
@@ -2208,7 +2208,7 @@
   "recurring_selectBtn": "تحديد",
   "recurring_paySelected": "دفع {count}",
   "recurring_skipSelected": "تخطي {count}",
-  "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها",
+  "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا لا تُحسب في المستحق حتى تستأنفها",
   "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{countText} ميزانيات}}",
   "more_goalsSub": "{count, plural, =1{هدف واحد} other{{countText} أهداف}}",
   "home_netChanged": "{amount} في هذه الفترة",
@@ -2269,8 +2269,8 @@
   "theming_screen_more": "المزيد",
   "theming_screen_settings": "الإعدادات",
   "bill_pill": "تقاسم فاتورة",
-  "bill_whoWasWith": "مين كان معاك في الفاتورة",
-  "bill_hint": "نصيبهم مبيتحسبش على تكلفتك. اللي اتدفع بيدخل حساب، واللي لسه عليهم بيبقى دين عليهم.",
+  "bill_whoWasWith": "من كان معك في الفاتورة",
+  "bill_hint": "نصيبهم لا يُحسب على تكلفتك. ما دُفع يُضاف إلى حساب، وما بقي عليهم يبقى دينًا عليهم.",
   "bill_addPerson": "ضيف حد",
   "bill_name": "الاسم",
   "bill_amount": "المبلغ",
