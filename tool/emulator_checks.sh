@@ -128,7 +128,15 @@ for i in $(seq 1 90); do
   fi
   sleep 2
 done
-[ "$ANSWERED" = "1" ] || note "CHECK: no permission dialog appeared (the grant was enough, or the app did not ask)"
+if [ "$ANSWERED" != "1" ]; then
+  # The driver prints this before it hands the notifier the newer release it was
+  # given, so a miss says which miss it is: no ask offered, or no driver.
+  if grep -q "QIRSH_STEP test: ask expected from the run below" "$OUT/notice_drive.log"; then
+    note "FAIL: the app did not offer the permission ask on a launch that found a newer release"
+  else
+    note "FAIL: the driver never reached the ask (see notice_drive.log)"
+  fi
+fi
 if [ "$POSTED" = "1" ]; then
   note "PASS: the notifier posted the notice"
   adb shell dumpsys notification --noredact > "$OUT/notice_dumpsys.txt" 2>/dev/null || true
