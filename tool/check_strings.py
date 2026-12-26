@@ -1,15 +1,11 @@
-#!/usr/bin/env python3
-"""The mechanical check behind a string-only pull request (docs/DECISIONS.md D-011).
+"""The mechanical check behind a string-only pull request (D-011).
 
-A copy head cannot be read by the diff reviewer, so a head that touches nothing but the
-ARB files and their generated output is checked here instead, and reviewed by its
-from-to table. Proves: the ARBs parse; no key added or removed; every placeholder keeps
-its name, its number of uses and its form; every Arabic plural carries Arabic's
-branches; no repeated key; no empty Arabic value where English has text. The generated
-file matching `flutter gen-l10n` is the `preview` check's job, not this one.
+Proves: the ARBs parse; no key added or removed; every placeholder keeps its name, its
+number of uses and its form; every Arabic plural carries Arabic's branches; no repeated
+key; no empty Arabic value where English has text. The generated file matching
+`flutter gen-l10n` is the `preview` check's job, not this one.
 
-Usage: check_strings.py <base-ref> <head-ref>; prints NOT-STRING-ONLY, STRING-ONLY OK,
-or FAILED with the first failure.
+check_strings.py <base-ref> <head-ref> -> NOT-STRING-ONLY, STRING-ONLY OK, or FAILED.
 """
 
 import json
@@ -18,7 +14,6 @@ import subprocess
 import sys
 
 FILES = re.compile(r"^lib/l10n/(app_[A-Za-z_]+\.arb|app_localizations[A-Za-z_]*\.dart)$")
-
 # Arabic's branches; =1 and =2 are how this project's ARB files write one and two.
 NEEDED = {"one": ("one", "=1"), "two": ("two", "=2"),
           "few": ("few",), "many": ("many",), "other": ("other",)}
@@ -31,12 +26,10 @@ def git(*args):
 def load(text, path):
     """The ARB as a dict, refusing one that repeats a key."""
     dupes = []
-
     def hook(pairs):
         keys = [key for key, _ in pairs]
         dupes.extend(key for key in keys if keys.count(key) > 1)
         return dict(pairs)
-
     data = json.loads(text, object_pairs_hook=hook)
     if dupes:
         raise ValueError("%s repeats %s" % (path, ", ".join(sorted(set(dupes)))))
@@ -44,7 +37,6 @@ def load(text, path):
 
 
 def args_of(value):
-    """Every placeholder in a message: how often it appears, and in which form."""
     counts, forms, i = {}, {}, 0
     while i < len(value):
         if value[i] == "{":
@@ -61,7 +53,6 @@ def args_of(value):
 
 
 def branches(value):
-    """The branch labels of every plural in a message."""
     found = set()
     for match in re.finditer(r",\s*(plural|selectordinal)\s*,", value):
         depth, i, start = 1, match.end(), match.end()
@@ -76,22 +67,18 @@ def branches(value):
 def main():
     base, head = sys.argv[1], sys.argv[2]
     files = [f for f in git("diff", "--name-only", base, head).split() if f]
-    if not files:
-        print("NOT-STRING-ONLY: the diff is empty")
-        return 0
     outside = [f for f in files if not FILES.match(f)]
     if outside:
-        print("NOT-STRING-ONLY: %d file(s) outside lib/l10n, first is %s"
-              % (len(outside), outside[0]))
+        print("NOT-STRING-ONLY: %d outside lib/l10n, first %s" % (len(outside), outside[0]))
         return 0
-
     changed = 0
     for path in sorted(f for f in files if f.endswith(".arb")):
         try:
             old = load(git("show", "%s:%s" % (base, path)), path)
             new = load(git("show", "%s:%s" % (head, path)), path)
-            english = (load(git("show", "%s:%s" % (head, path.replace("_ar.arb", "_en.arb"))), path)
-                       if path.endswith("_ar.arb") else {})
+            english = {}
+            if path.endswith("_ar.arb"):
+                english = load(git("show", "%s:%s" % (head, path.replace("_ar.arb", "_en.arb"))), path)
         except Exception as error:
             print("FAILED: %s" % error)
             return 1
@@ -114,7 +101,7 @@ def main():
                     return 1
             if path.endswith("_ar.arb"):
                 if english.get(key, " ").strip() and not new[key].strip():
-                    print("FAILED: %s %s is empty where English has text" % (path, key))
+                    print("FAILED: %s %s empty where English has text" % (path, key))
                     return 1
                 for name, form in now[1].items():
                     if form & {"plural", "selectordinal"}:
@@ -125,9 +112,8 @@ def main():
                                   % (path, key, name, ", ".join(sorted(missing))))
                             return 1
             changed += 1
-
     if not changed:
-        print("FAILED: no string changed, so there is nothing to review")
+        print("FAILED: no string changed")
         return 1
     print("STRING-ONLY OK: %d file(s), %d string(s) changed, placeholders and keys intact, "
           "Arabic branches present" % (len(files), changed))
