@@ -1,0 +1,72 @@
+name: String-only check
+
+# The mechanical half of the string-only review policy (docs/DECISIONS.md D-011).
+#
+# A copy head cannot be read by the diff reviewer: Arabic costs about 1.6 tokens a character
+# against Dart, and a copy head is many small hunks - one per string, in the ARB and again in
+# the generated file - so the reviewer clips it, the gate calls that a partial read, and a
+# translation change ends up blocked behind a reviewer that could not see it. A head whose
+# diff touches nothing but the ARB files and their generated output is therefore reviewed by
+# its from-to table, read by a person, and by this check.
+#
+# This publishes `strings/mechanical`. The review gate reads it on a string-only head as the
+# mechanical half of the verdict; on any other head the gate ignores it and the diff reviewer
+# decides, as before. Nothing here can pass a head that touches Dart, layout or logic: the
+# script says NOT-STRING-ONLY and no status is published.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  strings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the strings
+        id: check
+        run: |
+          set +e
+          python3 tool/check_strings.py "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" > /tmp/strings.txt 2>&1
+          code=$?
+          cat /tmp/strings.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          printf 'line=%s\n' "$(head -1 /tmp/strings.txt | cut -c1-120)" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Publish the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          line="${{ steps.check.outputs.line }}"
+          code="${{ steps.check.outputs.code }}"
+          case "$line" in
+            NOT-STRING-ONLY*)
+              echo "Not a string-only head; nothing is published and the diff reviewer decides."
+              exit 0
+              ;;
+          esac
+          if [ "$code" = "0" ]; then state=success; else state=failure; fi
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -d "$(python3 - "$state" "$line" "${{ github.run_id }}" "${{ github.repository }}" <<'PY'
+          import json, sys
+          state, line, run, repo = sys.argv[1:5]
+          print(json.dumps({
+              "state": state,
+              "context": "strings/mechanical",
+              "description": line[:140],
+              "target_url": "https://github.com/%s/actions/runs/%s" % (repo, run),
+          }))
+          PY
+          )"

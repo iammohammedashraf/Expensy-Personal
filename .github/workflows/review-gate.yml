@@ -22,6 +22,11 @@ name: Review gate
 #     PARTIAL-REVIEW is not a pass however green the reviewer's own check-run is: the head is
 #     split rather than merged, and nobody reads the green and stops at it.
 #   - every inline finding the reviewer posted on this head carries a disposition.
+#   - or the head is string-only: its diff touches nothing but the ARB files and their
+#     generated output, and `strings/mechanical` is green on it. Such a head is reviewed by
+#     its from-to table, read by a person, and by that check, because the diff reviewer
+#     cannot read it: Arabic costs about 1.6 tokens a character against Dart and a copy head
+#     is many small hunks, so it clips and every copy change would be red. D-011.
 #
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
 # the pull request that names the finding's id. A finding belongs to the head it was posted
@@ -245,6 +250,37 @@ jobs:
               clipped = len(re.findall(r"Clipped large patch for file:", text))
               return failed, clipped
 
+          STRING_FILE = re.compile(
+              r"^lib/l10n/(app_[A-Za-z_]+\.arb|app_localizations[A-Za-z_]*\.dart)$")
+
+          def string_only_head(pr_number):
+              """True when this head's diff touches nothing but strings and their output.
+
+              Read from the pull request's own file list rather than from a status: the
+              question is what this head changed, and a file list cannot be claimed by the
+              branch being judged. A head that adds a key, a Dart file or a layout file is
+              not string-only and goes to the diff reviewer as before.
+              """
+              page, files = 1, []
+              while True:
+                  batch = get("/repos/%s/pulls/%d/files?per_page=100&page=%d"
+                              % (REPO, pr_number, page)) or []
+                  files.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              if not files:
+                  return False
+              return all(STRING_FILE.match(item.get("filename") or "") for item in files)
+
+          def status_state(sha, context):
+              """The state of one commit status on this head, or an empty string."""
+              statuses = get("/repos/%s/commits/%s/status" % (REPO, sha)).get("statuses") or []
+              for item in statuses:
+                  if item.get("context") == context:
+                      return item.get("state") or ""
+              return ""
+
           done = [r for r in runs
                   if r.get("status") == "completed" and r.get("conclusion") == "success"
                   and reviewed(r.get("id"))]
@@ -279,6 +315,15 @@ jobs:
               elif failed_chunks < 0:
                   state, target = "NOT-RUN", "failure"
                   detail = "the reviewer skipped this head and read nothing" 
+              elif (not open_findings and string_only_head(pr_number)
+                    and status_state(head, "strings/mechanical") == "success"):
+                  # A copy head the reviewer cannot read is not a head nobody read: the
+                  # mechanical check read every string it changed, and the person who owns
+                  # the wording read the table. The verdict says which review it got.
+                  state, target = "STRING-ONLY", "success"
+                  detail = ("string-only head: placeholders and keys intact by "
+                            "strings/mechanical; reviewed by its from-to table, not by the "
+                            "diff reader")
               elif failed_chunks or clipped_files:
                   state, target = "PARTIAL-REVIEW", "failure"
                   detail = ("the review did not read the whole diff: %d chunk(s) failed, "
