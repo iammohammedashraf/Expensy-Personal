@@ -611,3 +611,40 @@ code was not touched and the verdict went green.
 **Why it needs saying.** A gate that must be satisfied will, sooner or later, be
 satisfied by whatever makes it quiet. Naming this now is what stops the next one from
 being a code change made to please a machine.
+
+## D-021 - The token can step over main's protection, and the bypass has one use
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after the record commit for
+1.22.11.15.170 landed on main while the push answered "2 of 2 required status checks are
+expected".
+
+**What is actually configured**, read from the repository rather than inferred from the
+message:
+
+- `main` carries classic branch protection with two required status checks, `preview` and
+  `review/pr-agent`.
+- `enforce_admins` is **false**, and there are no rulesets at all.
+- The push was made with the owner's token, which is an administrator.
+
+So the commit landed because an administrator pushed it, and the "2 of 2 required status
+checks are expected" line is a warning printed to an administrator, not a refusal. Both
+facts were true at once, which is why they looked contradictory.
+
+**What it means.** The gate has been holding tonight because the lane chose to honour it,
+not because the branch made it. Every commit merged since the gate started could have
+been pushed straight to main the same way. A protection rule an administrator can step
+over silently is a habit, not a protection.
+
+**The rule.** The bypass is used for one thing: the D-007 record commit, which must be
+atomic with its tag, and which is exactly the case the exception exists for. It is never
+used for code, for a fix, or to rescue a head the gate has refused. A code commit on main
+outside a pull request remains the failure D-010 and D-018 describe, and the fact that it
+is possible does not make it permitted.
+
+**What would have to change for the branch to enforce it.** `enforce_admins` set to true.
+That would also stop the record commit, so the release path would then need one of two
+things: the record commit routed through a pull request, with the tag pushed only after
+it merges - which lets the record and the tag disagree while the PR waits - or a ruleset
+that names the release job as a bypass actor and nothing else. Neither is chosen here;
+this entry records the hole and the one use it has, so that the next reader knows the
+difference between the gate holding and the branch enforcing.
