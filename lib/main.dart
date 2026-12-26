@@ -72,13 +72,19 @@ class ExpensyApp extends StatefulWidget {
   State<ExpensyApp> createState() => _ExpensyAppState();
 }
 
-class _ExpensyAppState extends State<ExpensyApp> {
+class _ExpensyAppState extends State<ExpensyApp> with WidgetsBindingObserver {
   StreamSubscription<String?>? _quickAddSub;
   StreamSubscription<void>? _updateTapSub;
+
+  /// When the app last asked the feed because he came back to it: flipping
+  /// between apps must not become a poll.
+  DateTime? _lastResumeCheck;
+  static const Duration _resumeCheckInterval = Duration(minutes: 15);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     // The system notice: one ask at launch, and a tap that opens the card the
     // notice is about.
@@ -175,9 +181,23 @@ class _ExpensyAppState extends State<ExpensyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _quickAddSub?.cancel();
     _updateTapSub?.cancel();
     super.dispose();
+  }
+
+  /// Coming back is the moment a build published while the app sat in the
+  /// background can be told about: the background task cannot ask, and its own
+  /// run is at best an hour away.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !kSelfUpdaterEnabled) return;
+    final now = DateTime.now();
+    final last = _lastResumeCheck;
+    if (last != null && now.difference(last) < _resumeCheckInterval) return;
+    _lastResumeCheck = now;
+    UpdateNotifier.instance.run(force: true);
   }
 
   @override
