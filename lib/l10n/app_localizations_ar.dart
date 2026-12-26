@@ -5997,8 +5997,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText حسابات',
+      other: '$countText حساب',
+      many: '$countText حساب',
+      few: '$countText حسابات',
+      two: 'حسابان',
       one: 'حساب واحد',
+      zero: 'لا حسابات',
     );
     return '$_temp0';
   }
@@ -6008,8 +6012,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText كروت',
-      one: 'كارت واحد',
+      other: '$countText بطاقة',
+      many: '$countText بطاقة',
+      few: '$countText بطاقات',
+      two: 'بطاقتان',
+      one: 'بطاقة واحدة',
+      zero: 'لا بطاقات',
     );
     return '$_temp0';
   }
