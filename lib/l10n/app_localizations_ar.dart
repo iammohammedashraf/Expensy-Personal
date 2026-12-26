@@ -6984,7 +6984,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get position_empty =>
-      'لسه مفيش بيانات. أول ما تسجل معاملة أو حساب، المركز بيبدأ يتحسب.';
+      'لا توجد بيانات بعد. بمجرد تسجيل معاملة أو حساب، يبدأ حساب المركز.';
 
   @override
   String get position_safeToSpend => 'تقدر تصرف';
@@ -7034,7 +7034,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_partLoans => 'القروض';
 
   @override
-  String get position_partOwed => 'اللي عليك للناس';
+  String get position_partOwed => 'المستحق عليك للناس';
 
   @override
   String get position_partSavings => 'الادخار والجمعيات';
@@ -7070,19 +7070,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String position_assumedNoPayout(Object name) {
-    return '$name: الجمعية مش محسوب إنها بتدفع';
+    return '$name: لا يُفترض أن الجمعية تدفع';
   }
 
   @override
   String position_leftOutNoTurn(Object name) {
-    return '$name: مفيش شهر دور، فاتستبعدت';
+    return '$name: لا يوجد شهر دور، فاستُبعدت';
   }
 
   @override
   String get position_cash => 'الكاش';
 
   @override
-  String get position_gold => 'الدهب';
+  String get position_gold => 'الذهب';
 
   @override
   String get position_assets => 'الأصول';
@@ -7122,7 +7122,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get position_circlesNotCounted =>
-      'الجمعيات (مش محسوبة في صافي الثروة)';
+      'الجمعيات (غير محسوبة في صافي الثروة)';
 
   @override
   String get position_addAsset => 'إضافة أصل';
@@ -7145,7 +7145,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_variable => 'المتوقع للمعيشة';
 
   @override
-  String get position_nothingThatDay => 'مفيش حاجة اليوم ده';
+  String get position_nothingThatDay => 'لا شيء في هذا اليوم';
 
   @override
   String get position_tab => 'المركز';
@@ -7154,7 +7154,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_title => 'المركز المالي';
 
   @override
-  String get position_subtitle => 'اللي في إيدك، واللي جاي، واللي فات';
+  String get position_subtitle => 'ما في يدك، وما هو قادم، وما مضى';
 
   @override
   String get position_bandNow => 'الآن';
@@ -7163,7 +7163,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_bandNext => 'الجاي';
 
   @override
-  String get position_bandPast => 'اللي فات';
+  String get position_bandPast => 'ما مضى';
 
   @override
   String get backup_importFromCashew => 'استيراد من كاشيو (‎.sql أو ‎.csv)';
