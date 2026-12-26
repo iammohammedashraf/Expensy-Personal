@@ -90,7 +90,7 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, zipfile
+          import io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 
           API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
           TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -273,6 +273,21 @@ jobs:
                   return False
               return all(STRING_FILE.match(item.get("filename") or "") for item in files)
 
+          def wait_for_status(sha, context, seconds=180):
+              """The state of a commit status, waiting briefly for a workflow still running.
+
+              A string-only head is decided by two workflows, and the gate is woken by the
+              reviewer's completion, which can land first. Deciding on a check that has not
+              finished would call a head partial for being early, so this waits for a verdict
+              rather than for the clock.
+              """
+              deadline = time.time() + seconds
+              while True:
+                  state = status_state(sha, context)
+                  if state in ("success", "failure", "error") or time.time() > deadline:
+                      return state
+                  time.sleep(10)
+
           def status_state(sha, context):
               """The state of one commit status on this head, or an empty string."""
               statuses = get("/repos/%s/commits/%s/status" % (REPO, sha)).get("statuses") or []
@@ -316,7 +331,7 @@ jobs:
                   state, target = "NOT-RUN", "failure"
                   detail = "the reviewer skipped this head and read nothing" 
               elif (not open_findings and string_only_head(pr_number)
-                    and status_state(head, "strings/mechanical") == "success"):
+                    and wait_for_status(head, "strings/mechanical") == "success"):
                   # A copy head the reviewer cannot read is not a head nobody read: the
                   # mechanical check read every string it changed, and the person who owns
                   # the wording read the table. The verdict says which review it got.
