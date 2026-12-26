@@ -766,7 +766,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           // ── Other movements ──────────────────────────────────────────
           if (movements.isNotEmpty) ...[
             const SizedBox(height: 18),
-            _SectionLabel(text: l10n.accountDetail_linkedItems),
+            _SectionLabel(text: l10n.accountDetail_otherMovements),
             for (final m in movements)
               _MovementRow(
                 movement: m,
@@ -981,13 +981,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         kind = l10n.accountDetail_filterDw;
     }
     final amount = r.amount.abs();
-    final text = formatAmount(amount, r.currency.isEmpty ? acc.currency : r.currency);
+    final text = moneyAmount(amount, r.currency.isEmpty ? acc.currency : r.currency,
+        sign: r.amount > 0 ? '+' : '-');
     return TransactionRow(
       key: Key('accExtra_${r.id}'),
       data: TransactionRowData(
         title: r.label.isEmpty ? kind : r.label,
         timeText: '',
-        amountText: (r.amount > 0 ? '+' : '-') + text,
+        amountText: text,
         isIncome: r.amount > 0,
         isExpense: r.amount < 0,
         leadingIcon: icon,
@@ -1396,8 +1397,10 @@ class _MovementRow extends StatelessWidget {
             )
           else
             EmberMoney(
-              '${isIncome ? '+' : '-'}'
-              '${formatAmount(movement.absAmount, currency)}',
+              // The sign is the number's, not the string's: a concatenated
+              // minus lands at the wrong end of the run in Arabic.
+              moneyAmount(movement.absAmount, currency,
+                  sign: isIncome ? '+' : '-'),
               size: 13,
               color: isIncome ? kSuccessColor : kDangerColor,
               weight: FontWeight.w800,
