@@ -5043,6 +5043,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get card_instalmentNew => 'New instalment purchase';
 
   @override
+  String get card_instalmentEdit => 'Edit instalment plan';
+
+  @override
   String card_instalmentLeft(String remaining, String total) {
     return '$remaining of $total payments left';
   }
@@ -5081,6 +5084,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get card_instalmentSave => 'Create plan';
+
+  @override
+  String get card_instalmentSaveEdit => 'Save plan';
 
   @override
   String get card_instalmentHint =>

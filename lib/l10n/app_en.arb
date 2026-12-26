@@ -3054,6 +3054,7 @@
   "cardDetail_noTransactions": "No transactions on this card yet.",
   "card_instalmentsNone": "No instalment plans on this card yet.",
   "card_instalmentNew": "New instalment purchase",
+  "card_instalmentEdit": "Edit instalment plan",
   "card_instalmentLeft": "{remaining} of {total} payments left",
   "@card_instalmentLeft": {
     "placeholders": {
@@ -3102,6 +3103,7 @@
     }
   },
   "card_instalmentSave": "Create plan",
+  "card_instalmentSaveEdit": "Save plan",
   "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
   "card_instalmentDownPosted": "The down payment has already been charged to the card, so it cannot be cleared from the plan.",
   "card_instalmentSectionBuying": "What you are buying",

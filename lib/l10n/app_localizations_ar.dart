@@ -5193,6 +5193,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get card_instalmentNew => 'شراء بالتقسيط';
 
   @override
+  String get card_instalmentEdit => 'تعديل خطة التقسيط';
+
+  @override
   String card_instalmentLeft(String remaining, String total) {
     return 'باقي $remaining من $total أقساط';
   }
@@ -5231,6 +5234,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get card_instalmentSave => 'إنشاء الخطة';
+
+  @override
+  String get card_instalmentSaveEdit => 'حفظ الخطة';
 
   @override
   String get card_instalmentHint =>

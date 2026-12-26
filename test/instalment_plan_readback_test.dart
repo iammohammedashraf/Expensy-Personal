@@ -14,6 +14,8 @@ import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/recurring_detail_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
@@ -337,5 +339,37 @@ void main() {
 
     // The refusal is a snackbar with its own timer; let it run out.
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('the pencil on a plan opens it under its own name',
+      (tester) async {
+    final p = plan(interestType: 'percent', interestValue: 10, extraFee: 40);
+    await open(tester, p);
+
+    // The screen, not the sheet: what he taps is the pencil on the plan's page.
+    await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+      value: provider,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: RecurringDetailScreen(
+            recurring: p, fmt: (v) => formatAmount(v, 'EGP')),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+
+    expect(find.text('Edit instalment plan'), findsOneWidget,
+        reason: 'a plan opened from its own page says so');
+    expect(find.text('New instalment purchase'), findsNothing,
+        reason: 'and it does not announce itself as a new purchase');
+    expect(find.text('Save plan'), findsOneWidget,
+        reason: 'the button says what it will do to the plan he opened');
+    expect(find.text('Create plan'), findsNothing);
+    expect(find.textContaining('40'), findsWidgets,
+        reason: 'the plan it opened is the plan: its extra fee is on the sheet');
   });
 }
