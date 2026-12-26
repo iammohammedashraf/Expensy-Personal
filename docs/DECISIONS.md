@@ -434,6 +434,27 @@ group on `github.event.workflow_run.head_branch`. A workflow triggered by `push`
 have this problem: there `github.ref` is the pushed ref, which is why the build half of
 the same change worked and the emulator half did not.
 
+## D-014 - The published changelog entries keep the register they were written in
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, at the end of the copy
+sweep, when the what's-new card's live strings moved to MSA and the question came up
+of what to do with the 109 Arabic entries already published.
+
+**The rule.** The card's live strings are app UI and follow the app's MSA rule. The
+published entries are a historical record and keep the register they were written in.
+The change of voice is visible at the version it happened - colloquial before 167,
+plain MSA from it - rather than spread backwards over the archive.
+
+**Why.** Each entry is a record of what that release said at the time; rewriting the
+archive to match today's voice makes it a record nobody ever read. He has read most of
+them, and a card that silently changes words he remembers is a small lie about
+something he can check. A product's voice changing on a known date is the truth about
+what happened; a corpus that was always this way is not.
+
+**What this does not cover.** A live string that is still colloquial anywhere in the
+app is a defect of the app's voice, not of the record, and is swept as ordinary copy
+work.
+
 ## D-015 - A release note may not claim a device run before it has completed
 
 **Decided** by Mohamed through the main agent, Dec 26, 2026, after two published
@@ -455,3 +476,56 @@ and a body that says why are not the same thing.
 review that read the test and not the source, and was reported as a pass; and a card
 that claimed a run it had not had. Each was a claim published before the evidence
 existed, and each looked correct at the time it was made.
+
+## D-016 - A comment-triggered review can never satisfy the gate
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, after #137 and #138 both
+stalled on a reviewer that had run and a gate that could not see it.
+
+**What happens.** The gate binds a review to a head by asking GitHub for runs of
+`pr-agent.yml` whose `head_sha` is the pull request's head, and keeping those whose
+review step actually ran (`review-gate.yml`, the `runs = [...]` line). A run started by
+an `issue_comment` event executes on the default branch, so its `head_sha` is the
+default branch's head and never the pull request's. The gate therefore finds no run,
+and publishes `failure` with the description "no PR Agent run names this head" - on a
+head that was reviewed, by a review the gate itself asked for.
+
+**Why it matters.** `/review` was documented in `pr-agent.yml` as the way to re-ask.
+It is not a way to pass the gate. It produces a review nobody can bind to a head, so
+the cycle it was meant to rescue is the cycle it wastes. Twice on 26 December: #137 on
+c74e85b2 and #138 on 99525d00.
+
+**What does work.** Only a run started by the `pull_request` event carries the pull
+request's head as its `head_sha`: `opened`, `reopened`, `ready_for_review` or
+`synchronize`. Closing and reopening the pull request is the reliable way to get one,
+because `reopened` fires on the head as it stands. Re-running the existing run would
+also do it, and is not available: the build token has no `actions:write` (the dispatch
+endpoint answers 403).
+
+**If someone fixes it rather than living with it.** The reviewer should publish its
+verdict on the head it actually read - a check-run or a status posted on that sha
+through the API - and the gate should accept that as the review of the head. That works
+from any trigger. Until it exists, the record should say plainly that `/review` is not
+a way to satisfy the gate, so nobody spends another cycle on it.
+
+**What it does not change.** The gate's refusal was correct in both cases. It refused
+to pass a head no bindable review named, which is what it is for; the fault is in the
+path that offered a review the gate could not use.
+
+## D-017 - A guard is proven both ways, or it is decoration
+
+**Decided** by Mohamed through the main agent, Dec 26, 2026, on the guard that came out
+of the device walk's nested test.
+
+**The rule.** A test that exists to catch a fault has to be shown failing on the fault
+and passing on the fix, in the same session, with the failure naming the thing it
+caught. A test that has only ever passed is a claim about the test, not about the code.
+
+**The example.** `test/integration_test_shape_test.dart` (#141) reads the device walk and
+reports the brace depth of every test in it. Against main as it stood before #139 it
+fails and names line 114, which was the live fault; against main with #139 merged it
+passes. Both runs are in the pull request. That is the shape to copy.
+
+**The failure it replaces.** A guard that cannot be false, plus a test asserting
+something always true, is worse than nothing: it buys a green check and no coverage, and
+it makes the next reader believe the surface is watched.
