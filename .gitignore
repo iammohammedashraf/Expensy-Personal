@@ -24,3 +24,6 @@ android/key.properties
 
 # Emulator test output (never commit)
 screenshots_out/
+
+# Python bytecode from the string check
+tool/__pycache__/
