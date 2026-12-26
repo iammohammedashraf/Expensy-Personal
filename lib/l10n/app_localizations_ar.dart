@@ -2037,6 +2037,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lended_lentMoney => 'المال المقرض';
 
   @override
+  String get accountMovement_borrowed => 'مُقترَض';
+
+  @override
+  String get accountMovement_loanReceived => 'قرض مستلم';
+
+  @override
+  String get accountMovement_loanPayment => 'دفعة قرض';
+
+  @override
   String get lended_overdue => 'متأخر';
 
   @override

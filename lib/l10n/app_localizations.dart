@@ -3581,6 +3581,24 @@ abstract class AppLocalizations {
   /// **'Lent Money'**
   String get lended_lentMoney;
 
+  /// No description provided for @accountMovement_borrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed'**
+  String get accountMovement_borrowed;
+
+  /// No description provided for @accountMovement_loanReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan received'**
+  String get accountMovement_loanReceived;
+
+  /// No description provided for @accountMovement_loanPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payment'**
+  String get accountMovement_loanPayment;
+
   /// No description provided for @lended_overdue.
   ///
   /// In en, this message translates to:

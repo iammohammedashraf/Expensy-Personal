@@ -2037,6 +2037,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lended_lentMoney => 'Denaro Prestato';
 
   @override
+  String get accountMovement_borrowed => 'Borrowed';
+
+  @override
+  String get accountMovement_loanReceived => 'Loan received';
+
+  @override
+  String get accountMovement_loanPayment => 'Loan payment';
+
+  @override
   String get lended_overdue => 'IN RITARDO';
 
   @override

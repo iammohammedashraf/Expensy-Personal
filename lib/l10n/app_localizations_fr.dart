@@ -2041,6 +2041,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lended_lentMoney => 'Argent prêté';
 
   @override
+  String get accountMovement_borrowed => 'Borrowed';
+
+  @override
+  String get accountMovement_loanReceived => 'Loan received';
+
+  @override
+  String get accountMovement_loanPayment => 'Loan payment';
+
+  @override
   String get lended_overdue => 'EN RETARD';
 
   @override

@@ -1986,6 +1986,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lended_lentMoney => '借出的钱';
 
   @override
+  String get accountMovement_borrowed => 'Borrowed';
+
+  @override
+  String get accountMovement_loanReceived => 'Loan received';
+
+  @override
+  String get accountMovement_loanPayment => 'Loan payment';
+
+  @override
   String get lended_overdue => '逾期';
 
   @override
