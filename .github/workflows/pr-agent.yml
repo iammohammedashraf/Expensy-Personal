@@ -30,17 +30,24 @@ name: PR Agent
 # bucket and a 429 on one moves to the next instead of ending the review. The free plan
 # allows 10 requests a minute, 100 requests a day and 8,000 tokens a minute for these
 # models; the per-minute token cap is the binding one, and it binds the batch, not the chunk:
-# the chunk runner dispatches every chunk at once. At a 7,500 ceiling the three chunks of a
-# large pull request asked for about 22,500 tokens in one minute against a budget of 8,000, so
-# one chunk was served and the other two died (the run on pull request 21 on 25 December
-# reviewed 1 of its 3 chunks). The ceiling is therefore 5,000, which is one chunk per model's
-# minute: the three-model chain covers a three-chunk review, one chunk on each model's own
-# bucket, and the review prompt costs about 2,500 tokens, so each chunk still carries about
-# 2,500 tokens of diff. A 2,400 ceiling was tried first and failed outright - the review prompt
-# alone is larger than that, so no model had input capacity left for a diff. A 5,000 ceiling is
-# also what once made a review come back "no source changes analyzed" while still reporting no
-# findings, which reads as a clean pass on code nobody read; that is why the partial-coverage
-# note in the reviewer's own comment matters more than its silence.
+# the chunk runner dispatches every chunk at once and nothing in this version serialises them or
+# spaces them out. That made the gate a coin toss rather than a review. On 26 December a
+# four-file head of 5,058 characters - about 1,400 tokens of diff - was split into three chunks,
+# two of them died on a rate limit, and the required check reported "2 chunk(s) failed" on a
+# change nobody had read in full. Three chunks at a 7,500 ceiling asked for about 22,500 tokens
+# in one minute against a budget of 8,000 (pull request 21, 25 December).
+#
+# So a review runs in ONE chunk: max_number_of_calls is 1, one model call is made, and the
+# minute carries about 7,500 tokens (2,500 of prompt plus up to 5,000 of diff), under the 8,000
+# the plan allows. A head that does not fit in that one call is then honestly partial: the files
+# left out are named in the coverage footer and the review gate reads that as PARTIAL-REVIEW.
+# A smaller review that says so, instead of a full one that randomly loses chunks.
+#
+# The trade is real and it is written here rather than implied: at this budget a genuinely large
+# pull request cannot be read whole. The answer to that is a bigger budget, not a bigger lie.
+# The ceiling stays 5,000 because a 2,400 ceiling left no input capacity after the prompt, and
+# 5,000 is also what once made a review come back "no source changes analyzed" while reporting
+# no findings, which is why the partial-coverage note matters more than the reviewer's silence.
 #
 # Why not Gemini: it was the first choice on koshari and it is not available at zero cost to
 # this account. Two keys from two different Google Cloud projects both answered 403 "The
@@ -144,12 +151,8 @@ jobs:
           CONFIG.NUM_RETRIES: "0"
           CONFIG.ENABLE_AUTO_APPROVAL: "false"
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: "131072"
-          # 5,000, not 7,500: the chunk runner sends every chunk at once, and a model's free
-          # minute carries 8,000 tokens. At 7,500 a three-chunk review asked for about 22,500
-          # tokens in one minute and 2 of the 3 chunks died (pull request 21, 25 December). At
-          # 5,000 each model's minute carries exactly one chunk, so the three-model chain
-          # covers three chunks. The review prompt costs about 2,500 tokens, so each chunk
-          # carries about 2,500 tokens of diff.
+          # 5,000 of diff in the one chunk: with the review prompt at about 2,500 tokens that
+          # is about 7,500 in the model's minute, under the 8,000 the free plan allows.
           CONFIG.MAX_MODEL_TOKENS: "5000"
           # gpt-oss spends reasoning tokens from the same completion budget and has already
           # returned an empty response at finish_reason length on this repository. Low leaves
@@ -158,8 +161,10 @@ jobs:
           # Large pull requests are split into chunks that each fit the token ceiling above,
           # instead of one oversized prompt being cut down to nothing.
           PR_REVIEWER.ENABLE_LARGE_PR_CHUNKING: "true"
-          # Three chunks, the most that fit in one model's minute at the ceiling above.
-          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "3"
+          # One chunk, deliberately: the runner dispatches every chunk at once and a model's
+          # free minute carries 8,000 tokens, so a second chunk is a rate-limit coin toss. A
+          # head too big for one call is partial, and the coverage footer names the files.
+          PR_REVIEWER.MAX_NUMBER_OF_CALLS: "1"
           # One comment per pull request, edited in place, and no "no major issues" noise on a
           # clean change.
           PR_REVIEWER.PERSISTENT_COMMENT: "true"
