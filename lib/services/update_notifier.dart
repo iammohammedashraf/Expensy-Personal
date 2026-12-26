@@ -263,13 +263,16 @@ class UpdateNotifier {
   Future<UpdateNoticeResult> run({
     UpdateCheck? answer,
     bool canAsk = true,
+    bool force = false,
   }) async {
     if (!kSelfUpdaterEnabled) {
       _trace('self updater is off, nothing to do');
       return const UpdateNoticeResult();
     }
     _trace(answer == null ? 'asking the feed' : 'answer handed in');
-    final check = answer ?? await service.check();
+    // force asks the feed even inside the window: the caller has its own
+    // throttle and a person looking at the app is worth one request.
+    final check = answer ?? await service.check(manual: force);
     final release = check.release;
     _trace('asking SharedPreferences');
     final prefs = await SharedPreferences.getInstance();

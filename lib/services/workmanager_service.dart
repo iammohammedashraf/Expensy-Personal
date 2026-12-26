@@ -79,16 +79,16 @@ class WorkmanagerService {
         ),
       );
 
-      // The update check needs the network and nothing else. Android runs it
-      // when it suits the phone, so a build published at night is announced
-      // when he next picks the phone up, not at a time this app chose.
+      // The update check needs the network and nothing else: one small JSON
+      // request, so the battery constraint only taught Android to skip it. An
+      // hour is what makes a build that lands while the app is shut reach him
+      // the same day, and WorkManager's floor is fifteen minutes.
       await Workmanager().registerPeriodicTask(
         'expensy_update_check_periodic',
         updateCheckTaskKey,
-        frequency: const Duration(hours: 6),
+        frequency: const Duration(hours: 1),
         constraints: Constraints(
           networkType: NetworkType.connected,
-          requiresBatteryNotLow: true,
         ),
       );
 

@@ -26,11 +26,11 @@ const String kAppPackageId = 'com.egyqirsh';
 const String kUpdateRepo = 'iammohammedashraf/qirsh';
 const String kUpdateApi = 'https://api.github.com/repos/$kUpdateRepo/releases/latest';
 
-/// The automatic check runs at most this often. GitHub answers an
-/// unauthenticated client sixty times an hour per address, and a check on every
-/// launch of a phone that gets opened fifty times a day would spend that on
+/// The automatic check runs at most this often: one request an hour, a
+/// sixtieth of GitHub's unauthenticated allowance. The background task uses the
+/// same number, because a task that runs more often than this window asks
 /// nothing.
-const Duration kUpdateCheckInterval = Duration(hours: 6);
+const Duration kUpdateCheckInterval = Duration(hours: 1);
 
 /// One release, as the API describes it.
 class UpdateRelease {
