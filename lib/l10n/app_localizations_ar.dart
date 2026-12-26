@@ -7486,7 +7486,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsNew_tourStep1Body =>
-      'كل فقاعة حساب. الأكبر يعني حصة أكبر من الإجمالي، والنسبة مكتوبة عليها. اضغط على واحدة لتفتحها.';
+      'كل فقاعة حساب. الأكبر يدل على حصة أكبر من الإجمالي، والنسبة مكتوبة عليها. اضغط على واحدة لتفتحها.';
 
   @override
   String get whatsNew_tourStep2Title => 'الديون والسلف';
@@ -7513,17 +7513,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsNew_tourStep4Body =>
-      'في حركة الفلوس، زر الفلتر فيه شرائح الحسابات والديون بنقاط ملوّنة، وحد أدنى وأقصى، وقسم تعديلات منفصل.';
+      'في حركة الأموال، زر الفلتر فيه شرائح الحسابات والديون بنقاط ملوّنة، وحد أدنى وأقصى، وقسم تعديلات منفصل.';
 
   @override
-  String get whatsNew_tourOpenTransactions => 'افتح حركة الفلوس';
+  String get whatsNew_tourOpenTransactions => 'افتح حركة الأموال';
 
   @override
   String get whatsNew_tourStep5Title => 'ارجع في أي وقت';
 
   @override
   String get whatsNew_tourStep5Body =>
-      'من الإعدادات > عن التطبيق > ما الجديد تفتح هذه البطاقة مرة أخرى، والإعدادات > سجل التغييرات فيه كل النسخ.';
+      'من الإعدادات > عن التطبيق > ما الجديد تفتح هذه البطاقة مرة أخرى، والإعدادات > سجل التغييرات يضم كل النسخ.';
 
   @override
   String whatsNew_stepOf(String step, String total) {
