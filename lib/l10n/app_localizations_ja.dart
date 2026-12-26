@@ -5690,6 +5690,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountDetail_linkedItems => 'Linked gam3ya, loans & recurring';
 
   @override
+  String get accountDetail_otherMovements => 'Other movements';
+
+  @override
   String get accountDetail_filterAll => 'All';
 
   @override
