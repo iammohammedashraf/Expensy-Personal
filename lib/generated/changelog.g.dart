@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.15.170';
-const String kChangelogBuild = '170';
-const String kChangelogWork = 'own-figure';
-const String kChangelogVersionName = 'Own Figure';
+const String kChangelogVersion = '1.22.11.16.171';
+const String kChangelogBuild = '171';
+const String kChangelogWork = 'own-path';
+const String kChangelogVersionName = 'Own Path';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'own-path': ChangelogWork('own-path', 'Own Path', 'مسار خاص', '1.22.11.16.171'),
   'own-figure': ChangelogWork('own-figure', 'Own Figure', 'رقم يملكه', '1.22.11.15.170'),
   'own-run': ChangelogWork('own-run', 'Own Run', 'تشغيل خاص', '1.22.11.15.169'),
   'plain-screens': ChangelogWork('plain-screens', 'Plain Screens', 'شاشات فصيحة', '1.22.11.14.168'),
@@ -113,6 +114,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.16.171', '2026-12-26', 'own-path', 'own-path', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The device walk waits for the screen instead of asking it to settle', 'The walk asked the app to come to rest, and the version dot on Home pulses for as long as it has something to say, so the first test sat for ten minutes and then failed - which is how this build\'s predecessor lost its device run. Every settle is a bounded wait for the widget the next step uses now, failing with its name when it is missing; Home is scrolled by its own list position, so a row below the fold is found instead of being mistaken for a row that was never drawn; and the account page is opened by tapping the row, which is what opens it; and each test converts its own surface before it captures, so the second test\'s pictures are not refused with the first test\'s answer', 'جولة الجهاز تنتظر الشاشة بدل أن تطلب منها أن تستقر', 'كانت الجولة تطلب من التطبيق أن يسكن، ونقطة الإصدار على الرئيسية تنبض ما دام عندها ما تقوله، فجلس الاختبار الأول عشر دقائق ثم فشل - وهذا ما أضاع تشغيل الجهاز للبناء السابق. صار كل انتظار انتظارًا محدودًا للودجة التي تحتاجها الخطوة التالية، ويفشل باسمها إن غابت؛ والرئيسية تُمرَّر بموضع قائمتها نفسه، فيُوجد السطر الذي تحت الطية بدل أن يُحسب سطرًا لم يُرسم؛ وصفحة الحساب تُفتح بالضغط على السطر، وهو ما يفتحها؛ وكل اختبار يحوّل سطحه هو قبل أن يصوّر، فلا تُرفض صور الاختبار الثاني بجواب الاختبار الأول', null),
+    ChangelogLine('Changed', 'A release\'s record goes through its own pull request', 'The record commit is made on a branch, reviewed by the same gate as everything else, merged, and only then is the tag pushed on the merged commit, so no release needs to step over main\'s protection. The owner\'s token is bound by it too', 'سجل الإصدار يمرّ بطلب دمجه هو', 'يُكتب commit السجل على فرع، ويُراجع بنفس البوابة، ويُدمج، ثم يُدفع الوسم على الـcommit المدموج، فلا يحتاج إصدار إلى تجاوز حماية main. وتوكن المالك ملتزم بها أيضًا', null),
+    ChangelogLine('Changed', 'A card is written from the log\'s files as well as its subjects', 'A head that touches the strings, or a screen that carries them, is a surface change whatever its title says, and the card names it - the third time in one day a card and its build disagreed is what made that a rule', 'الكرت يُكتب من ملفات السجل كما يُكتب من عناوينه', 'رأس يمسّ النصوص، أو شاشة تحملها، تغيير سطحي أيًّا قال عنوانه، والكرت يسمّيه - والمرة الثالثة في يوم واحد يختلف فيها كرت وبناؤه هي ما جعل ذلك قاعدة', null),
+  ]),
   ChangelogEntry('1.22.11.15.170', '2026-12-26', 'own-figure', 'own-figure', <ChangelogLine>[
     ChangelogLine('Fixed', 'Balance changes is a figure he can tap', 'The fourth figure under the account\'s answer opens the list that sums to it: the correction transactions and the movements that are not routed, with the chip row carrying Balance changes beside the other four. It was the one figure with no tap, and the reason written beside it answered the wrong question', '«تغييرات الرصيد» صار رقمًا يمكن الضغط عليه', 'الرقم الرابع تحت جواب الحساب يفتح القائمة التي تجمع إليه: معاملات التصحيح والحركات غير الموجَّهة، ويحمل صف الأزرار «تغييرات الرصيد» بجانب الأربعة الأخرى. كان الرقم الوحيد بلا ضغط، والسبب المكتوب بجانبه كان جوابًا على سؤال آخر', null),
     ChangelogLine('Fixed', 'The device walk\'s tests run again', 'The first test closed before the second was declared, so since 167 the emulator had been throwing "Can\'t call test() once tests have begun running" while every upgrade check before it passed. A test now reads that file and fails if any test is declared inside another, so the same mistake cannot reach an emulator again', 'اختبارات الجولة على الجهاز تعمل من جديد', 'الاختبار الأول كان يُغلق قبل إعلان الثاني، فمنذ 167 كان المحاكي يرمي «Can\'t call test() once tests have begun running» بينما كل فحوص الترقية قبله كانت تنجح. وصار اختبار يقرأ ذلك الملف ويفشل إذا أُعلن اختبار داخل آخر، فلا يصل الخطأ نفسه إلى محاكٍ مرة أخرى', null),
