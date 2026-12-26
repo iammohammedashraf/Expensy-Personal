@@ -279,3 +279,11 @@ The rule, which takes effect after the build rather than during a stack: `No rel
 The reviewer read every one of those diffs whole. Not badly - it is that a green check answers "did anything in this diff look wrong to a model", and none of these three looks wrong line by line. They look wrong on the screen.
 
 The rule: a change to what a screen shows is not finished on a green verdict. It carries a frame of the rendered screen, taken from the head that will merge, and the numbers on that frame are read by eye against the numbers the change claims to move. The verdict is a filter, not a proof; the frame is the proof.
+
+**A sixth lesson: a diff-shaped review cannot see the files the diff never touches.** Pull request 72, head 95da384, changed the account page's figure line so every label and its figure are joined by no-break spaces. The reviewer read the whole diff - 4,033 tokens, two chunks, both merged - saw the new test file, wrote "PR contains tests" and "No major issues detected", and the gate published green. The preview then failed Tests: `1412 tests passed, 3 failed`, and all three failed because they found the label by an ordinary space - `indexOf('Money in / out')`, `find.textContaining('Balance changes')` - and the line no longer contains that string.
+
+Nothing in the diff looked wrong, because nothing in the diff was wrong. The break was in three other files the diff does not open: a suite-wide contract about the rendered string, changed silently by a change that is correct on its own terms.
+
+The rule: a green verdict answers "does this diff look wrong to a model", and a diff is a small window. Where a change alters what is rendered, what is exported or what is stored, the run is the only thing that can see who else depended on the old shape, and the run has to be green before the head lands. A reviewer that says "contains tests" has seen that tests exist, not that the suite still passes.
+
+The corollary for whoever fixes such a break: change what the test looks through, not what it asserts. Both tap tests swap the no-break spaces back to ordinary ones, one character for one, so the index still points at the characters on screen; the section test accepts either space in a pattern. A test that passes because it stopped looking at the real string would be worse than the red.
