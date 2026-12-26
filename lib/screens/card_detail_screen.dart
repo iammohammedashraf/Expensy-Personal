@@ -234,7 +234,9 @@ class CardDetailScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            l10n.creditCard_availableCredit,
+                            acc.isPaylater
+                                ? l10n.accounts_availableLabel
+                                : l10n.creditCard_availableCredit,
                             maxLines: 1,
                             style: TextStyle(
                               fontSize: 10,

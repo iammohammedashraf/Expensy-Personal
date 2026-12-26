@@ -5992,6 +5992,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accounts_cardsAvailableLabel => 'Credit available';
 
   @override
+  String get accounts_availableLabel => 'Available';
+
+  @override
   String accounts_cardsCounted(num count, Object countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

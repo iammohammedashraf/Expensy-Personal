@@ -1394,6 +1394,17 @@ class AppProvider extends ChangeNotifier {
       ];
 
   /// The cards the two figures count.
+  /// Whether every card the deck counts is a credit card. The header's right
+  /// figure is credit only when it is: a deck of paylater cards has room left
+  /// on a facility, which is not credit.
+  bool get countedCardsAreAllCredit {
+    final cards = accounts.where((a) =>
+        !a.isDebit &&
+        (a.isCard || a.isPaylater) &&
+        !(a.excludeFromTotal || a.excludeFromBankTotal));
+    return cards.isNotEmpty && cards.every((a) => a.isCredit);
+  }
+
   int get countedCardCount => accounts
       .where((a) =>
           !a.isDebit &&

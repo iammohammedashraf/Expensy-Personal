@@ -3572,6 +3572,10 @@
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },
+  "accounts_availableLabel": "Available",
+  "@accounts_availableLabel": {
+    "description": "The room left on a facility that is not a credit card - a paylater card owes a shop, not a bank"
+  },
   "accounts_cardsCounted": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@accounts_cardsCounted": {
     "description": "Cards tab, under the two figures"

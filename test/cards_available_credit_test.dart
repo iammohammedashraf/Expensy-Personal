@@ -296,11 +296,16 @@ void main() {
         await tester.tap(find.text(l10n.accounts_tabCards));
         await settle(tester);
 
-        // The word survives once, in the tab's own header. What is gone is the
-        // figure under it on the card, and the label that stood above that
-        // figure - a card with no limit has nothing to report.
+        // The figure under it on the card is gone, and so is the label that
+        // stood above that figure: a card with no limit has nothing to report.
+        // The header keeps a figure, and it names it Available rather than
+        // Credit available, because the only card here is a paylater one.
+        expect(find.text(l10n.accounts_availableLabel.toUpperCase()),
+            findsOneWidget,
+            reason: 'the header names the room left, without calling it credit');
         expect(find.text(l10n.creditCard_availableCredit.toUpperCase()),
-            findsOneWidget);
+            findsNothing,
+            reason: 'nothing in this deck is a credit card');
         // The figure itself cannot be told apart by its text here: a card with
         // no limit owes its balance, so "1,200.00 EGP" is also the owed line.
         // The label above the figure is the proof - it appears once, in the
@@ -309,4 +314,42 @@ void main() {
       });
     }
   });
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('an empty deck says nothing about credit ($lang)',
+        (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = AppProvider();
+      await app.load();
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+      // "Every card the deck counts is a credit card" is vacuously true with
+      // no cards, so the answer has to be no on its own.
+      expect(app.countedCardsAreAllCredit, isFalse);
+
+      await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
+      await settle(tester);
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
+      await tester.tap(find.text(l10n.accounts_tabCards));
+      await settle(tester);
+      expect(find.text(l10n.creditCard_availableCredit.toUpperCase()),
+          findsNothing);
+      expect(find.text(l10n.accounts_availableLabel.toUpperCase()),
+          findsNothing);
+    });
+  }
 }

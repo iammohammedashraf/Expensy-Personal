@@ -6020,6 +6020,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardsAvailableLabel => 'المتاح من الحد';
 
   @override
+  String get accounts_availableLabel => 'المتاح';
+
+  @override
   String accounts_cardsCounted(num count, Object countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
