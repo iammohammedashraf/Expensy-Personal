@@ -5,6 +5,7 @@
 // shared multi-select actions (bulk edit and delete with undo), so those behave
 // the same everywhere too.
 import 'package:flutter/material.dart';
+import '../../utils/hidden_text.dart';
 
 import '../../theme/ember.dart';
 
@@ -202,9 +203,6 @@ TransactionRowData transactionRowData(
     hasNote: t.note.isNotEmpty,
   );
 }
-
-/// What a row prints in place of a figure when balances are hidden.
-const String kHiddenAmount = '• • •';
 
 /// The shared row. Pixel-for-pixel the row the Transactions list has always
 /// drawn: 40px leading, 14px w600 title, muted time, coloured amount, and the
