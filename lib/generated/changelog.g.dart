@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.14.168';
-const String kChangelogBuild = '168';
-const String kChangelogWork = 'plain-screens';
-const String kChangelogVersionName = 'Plain Screens';
+const String kChangelogVersion = '1.22.11.15.169';
+const String kChangelogBuild = '169';
+const String kChangelogWork = 'own-run';
+const String kChangelogVersionName = 'Own Run';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'own-run': ChangelogWork('own-run', 'Own Run', 'تشغيل خاص', '1.22.11.15.169'),
   'plain-screens': ChangelogWork('plain-screens', 'Plain Screens', 'شاشات فصيحة', '1.22.11.14.168'),
   'plain-words': ChangelogWork('plain-words', 'Plain Words', 'كلام واضح', '1.22.11.13.167'),
   'one-mask': ChangelogWork('one-mask', 'One Mask', 'إخفاء واحد', '1.22.11.12.166'),
@@ -111,6 +112,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.15.169', '2026-12-26', 'own-run', 'own-run', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The what\'s-new card\'s own words are plain Arabic too', 'Four strings in the card he reads after every update: the first tour line\'s يعني became يدل على, both mentions of حركة الفلوس became حركة الأموال so the button and the body agree, and the line that says the changelog holds every version says يضم instead of فيه. The other twenty-six strings on that card were already MSA and are untouched, and the entries already published keep the register they were written in', 'كلمات كرت «ما الجديد» صارت عربية فصحى أيضًا', 'أربعة نصوص في الكرت الذي يقرأه بعد كل تحديث: «يعني» في أول سطر من الجولة صارت «يدل على»، وذكرا «حركة الفلوس» صارا «حركة الأموال» حتى يتفق الزر مع النص، وسطر أن سجل التغييرات يحوي كل النسخ صار «يضم» بدل «فيه». والنصوص الستة والعشرون الأخرى في الكرت كانت فصحى ولم تُمسّ، والإصدارات المنشورة قبل ذلك تحتفظ بالمستوى الذي كُتبت به', null),
+    ChangelogLine('Fixed', 'The count labels count the way Arabic counts', 'The card count and the account count carried one and other only, so a count of two read 2 كروت and a count of eleven read 11 كروت. They carry zero, one, two, few, many and other now, and a test renders each at 0, 1, 2, 3, 7 and 11 and asserts what each reads', 'عدّادا البطاقات والحسابات يعدّان كما تعدّ العربية', 'كانا يحملان «واحد» و«غير ذلك» فقط، فكان العدد اثنين يُقرأ «2 كروت» والعدد أحد عشر يُقرأ «11 كروت». صارا يحملان صفر وواحد واثنين وقليل وكثير وغير ذلك، واختبار يعرض كلاً منهما عند 0 و1 و2 و3 و7 و11 ويتحقق مما يُقرأ', null),
+    ChangelogLine('Fixed', 'A release keeps its own device run and its own build slot', 'The emulator and build workflows shared one concurrency group across every ref, so a run on main cancelled a run on a tag, and twice on 26 December a released build lost its device run that way. Both groups are scoped now - the build by the pushed ref, the emulator by the branch of the build that triggered it - so the next release\'s device run is its own and a later merge cannot cancel it', 'الإصدار يحتفظ بتشغيله على الجهاز وبمكانه في الطابور', 'كان سير عمل المحاكي والبناء يتشاركان مجموعة تزامن واحدة عبر كل المراجع، فكان تشغيل على main يلغي تشغيلًا على وسم، ومرتين في 26 ديسمبر فقد بيلد منشور تشغيله على الجهاز بهذه الطريقة. صارت المجموعتان مقيّدتين: البناء بالمرجع المدفوع، والمحاكي بفرع البناء الذي أطلقه، فتشغيل الإصدار التالي تشغيله هو ولا يلغيه دمج لاحق', null),
+  ]),
   ChangelogEntry('1.22.11.14.168', '2026-12-26', 'plain-screens', 'plain-screens', <ChangelogLine>[
     ChangelogLine('Fixed', 'Five more screens speak plain Arabic: accounts, settings, backup, the position screen and the tail of the everyday copy', 'Forty-six strings, and the rule held on every one of them: no figure, no period and no action changed meaning, only the register. كارت became بطاقة with the agreement following it, جوّاه became ضمنه, and the colloquial مفيش and اللي and ده constructions are gone from these screens', 'خمس شاشات أخرى تتكلم عربية فصحى: الحسابات، والإعدادات، والنسخ الاحتياطي، وشاشة المركز، وبقية النصوص اليومية', 'ستة وأربعون نصًا، والقاعدة لم تُخرَق في واحد منها: لا رقم ولا فترة ولا فعل تغيّر معناه، تغيّر المستوى فقط. صار «كارت» «بطاقة» وتبعه المطابقة، و«جوّاه» «ضمنه»، وخرجت تراكيب «مفيش» و«اللي» و«ده» من هذه الشاشات', null),
     ChangelogLine('Fixed', 'A release keeps its own device proof and its own build slot', 'The emulator and build workflows shared one concurrency group across every ref, so a run on main cancelled a run on a tag. Twice on 26 December a released build lost its device run and a run on a later commit was substituted for it, which is sound only while the later commit carries no app code. Both groups are scoped by ref now, and within a ref a newer commit still cancels the older one', 'الإصدار يحتفظ بدليل جهازه وبمكانه في الطابور', 'كان سير عمل المحاكي والبناء يتشاركان مجموعة تزامن واحدة عبر كل المراجع، فكان تشغيل على main يلغي تشغيلًا على وسم. مرتين في 26 ديسمبر فقد بيلد منشور تشغيله على الجهاز واستُبدل بتشغيل على commit لاحق، وهذا سليم فقط ما دام اللاحق لا يحمل كودًا. صارت المجموعتان مقيّدتين بالمرجع، وداخل المرجع يظل الأحدث يلغي الأقدم', null),

@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-run:
+  en: Own Run
+  ar: تشغيل خاص
+  opened: 1.22.11.15.169
 plain-screens:
   en: Plain Screens
   ar: شاشات فصيحة
@@ -293,6 +297,14 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.15.169] - 2026-12-26 · own-run
+
+### Fixed
+- **The what's-new card's own words are plain Arabic too.** Four strings in the card he reads after every update: the first tour line's يعني became يدل على, both mentions of حركة الفلوس became حركة الأموال so the button and the body agree, and the line that says the changelog holds every version says يضم instead of فيه. The other twenty-six strings on that card were already MSA and are untouched, and the entries already published keep the register they were written in.
+- **The count labels count the way Arabic counts.** The card count and the account count carried one and other only, so a count of two read 2 كروت and a count of eleven read 11 كروت. They carry zero, one, two, few, many and other now, and a test renders each at 0, 1, 2, 3, 7 and 11 and asserts what each reads.
+- **A release keeps its own device run and its own build slot.** The emulator and build workflows shared one concurrency group across every ref, so a run on main cancelled a run on a tag, and twice on 26 December a released build lost its device run that way. Both groups are scoped now - the build by the pushed ref, the emulator by the branch of the build that triggered it - so the next release's device run is its own and a later merge cannot cancel it.
 
 
 ## [1.22.11.14.168] - 2026-12-26 · plain-screens
@@ -1276,6 +1288,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-run:
+  en: Own Run
+  ar: تشغيل خاص
+  opened: 1.22.11.15.169
 plain-screens:
   en: Plain Screens
   ar: شاشات فصيحة
@@ -1510,6 +1526,14 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.15.169] - 2026-12-26 · own-run
+
+### مصلح
+- **كلمات كرت «ما الجديد» صارت عربية فصحى أيضًا.** أربعة نصوص في الكرت الذي يقرأه بعد كل تحديث: «يعني» في أول سطر من الجولة صارت «يدل على»، وذكرا «حركة الفلوس» صارا «حركة الأموال» حتى يتفق الزر مع النص، وسطر أن سجل التغييرات يحوي كل النسخ صار «يضم» بدل «فيه». والنصوص الستة والعشرون الأخرى في الكرت كانت فصحى ولم تُمسّ، والإصدارات المنشورة قبل ذلك تحتفظ بالمستوى الذي كُتبت به.
+- **عدّادا البطاقات والحسابات يعدّان كما تعدّ العربية.** كانا يحملان «واحد» و«غير ذلك» فقط، فكان العدد اثنين يُقرأ «2 كروت» والعدد أحد عشر يُقرأ «11 كروت». صارا يحملان صفر وواحد واثنين وقليل وكثير وغير ذلك، واختبار يعرض كلاً منهما عند 0 و1 و2 و3 و7 و11 ويتحقق مما يُقرأ.
+- **الإصدار يحتفظ بتشغيله على الجهاز وبمكانه في الطابور.** كان سير عمل المحاكي والبناء يتشاركان مجموعة تزامن واحدة عبر كل المراجع، فكان تشغيل على main يلغي تشغيلًا على وسم، ومرتين في 26 ديسمبر فقد بيلد منشور تشغيله على الجهاز بهذه الطريقة. صارت المجموعتان مقيّدتين: البناء بالمرجع المدفوع، والمحاكي بفرع البناء الذي أطلقه، فتشغيل الإصدار التالي تشغيله هو ولا يلغيه دمج لاحق.
 
 
 ## [1.22.11.14.168] - 2026-12-26 · plain-screens
