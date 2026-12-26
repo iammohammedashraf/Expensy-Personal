@@ -6147,10 +6147,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
 
   @override
-  String get version_stateUnknown => 'لسه متشيكش';
+  String get version_stateUnknown => 'لم يُفحَص بعد';
 
   @override
-  String get version_copied => 'الإصدار اتنسخ';
+  String get version_copied => 'نُسخ الإصدار';
 
   @override
   String get version_sheetTitle => 'الإصدار';
@@ -6163,11 +6163,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String version_sheetBehind(String count) {
-    return 'ورا بـ $count إصدار';
+    return 'متأخر بـ $count إصدار';
   }
 
   @override
-  String get version_sheetCouldNotCheck => 'معرفتش أوصل لآخر إصدار';
+  String get version_sheetCouldNotCheck => 'لم أتمكن من الوصول إلى آخر إصدار';
 
   @override
   String version_sheetLastSeen(String build) {
@@ -6385,7 +6385,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get version_stateLatest => 'آخر نسخة';
 
   @override
-  String get version_stateUpdate => 'فيه تحديث';
+  String get version_stateUpdate => 'يوجد تحديث';
 
   @override
   String get version_stateOutdated => 'قديمة';
