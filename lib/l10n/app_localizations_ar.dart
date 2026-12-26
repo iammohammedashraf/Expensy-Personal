@@ -6555,26 +6555,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String home_netChangedSince(String amount, String date) {
-    return '$amount من $date';
+    return '$amount منذ $date';
   }
 
   @override
   String home_netChangedAllTime(String amount) {
-    return '$amount من الأول';
+    return '$amount منذ البداية';
   }
 
   @override
-  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
+  String get home_netUnchangedAllTime => 'لا تغيير في صافي الثروة منذ البداية';
 
   @override
-  String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
+  String get home_netUnchanged => 'لا تغيير في صافي الثروة في هذه الفترة';
 
   @override
-  String get home_netUnchangedToday => 'مفيش تغيير في صافي الثروة النهارده';
+  String get home_netUnchangedToday => 'لا تغيير في صافي الثروة اليوم';
 
   @override
   String home_netUnchangedSince(String date) {
-    return 'مفيش تغيير في صافي الثروة من $date';
+    return 'لا تغيير في صافي الثروة منذ $date';
   }
 
   @override
