@@ -362,7 +362,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_setAside => 'مُدّخر';
 
   @override
-  String get accounts_setAsideHint => 'منفصل عن اللي تقدر تصرفه، ويفضل ملكك';
+  String get accounts_setAsideHint =>
+      'منفصل عن المبلغ المتاح للصرف، ويبقى ملكك';
 
   @override
   String get accounts_refreshExchangeRates => 'تحديث أسعار الصرف';
@@ -398,10 +399,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_income => 'الدخل';
 
   @override
-  String get accounts_movedThisMonth => 'الحركة الشهر ده';
+  String get accounts_movedThisMonth => 'حركة هذا الشهر';
 
   @override
-  String get accounts_noMovementThisMonth => 'مفيش حركة على الحساب ده الشهر ده';
+  String get accounts_noMovementThisMonth =>
+      'لا حركة على هذا الحساب خلال هذا الشهر';
 
   @override
   String get accounts_expense => 'المصروفات';
@@ -5836,7 +5838,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountDetail_netThisPeriod => 'صافي الفترة';
 
   @override
-  String get accountDetail_beforeThat => 'الفترة اللي قبلها';
+  String get accountDetail_beforeThat => 'الفترة السابقة';
 
   @override
   String get accountDetail_dayMovement => 'حركة';
@@ -5984,11 +5986,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accounts_totalBalanceSub =>
-      'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
+      'النقد والبنك ناقص أرصدة البطاقات، دون الحسابات المستبعدة من الإجمالي';
 
   @override
   String accounts_cardsCountedHere(String amount) {
-    return 'محسوب جوّاه: $amount على الكروت';
+    return 'محسوب ضمنه: $amount على البطاقات';
   }
 
   @override
@@ -6027,12 +6029,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText كارت',
-      many: '$countText كارت',
-      few: '$countText كروت',
-      two: 'كارتان',
-      one: 'كارت واحد',
-      zero: 'لا كروت',
+      other: '$countText بطاقة',
+      many: '$countText بطاقة',
+      few: '$countText بطاقات',
+      two: 'بطاقتان',
+      one: 'بطاقة واحدة',
+      zero: 'لا بطاقات',
     );
     return '$_temp0';
   }
@@ -6042,12 +6044,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText كارت، $names مش محسوبين',
-      many: '$countText كارت، $names مش محسوبين',
-      few: '$countText كروت، $names مش محسوبين',
-      two: 'كارتان، $names مش محسوبين',
-      one: 'كارت واحد، $names مش محسوب',
-      zero: 'لا كروت',
+      other: '$countText بطاقة، $names غير محسوبة',
+      many: '$countText بطاقة، $names غير محسوبة',
+      few: '$countText بطاقات، $names غير محسوبة',
+      two: 'بطاقتان، $names غير محسوبتين',
+      one: 'بطاقة واحدة، $names غير محسوبة',
+      zero: 'لا بطاقات',
     );
     return '$_temp0';
   }
@@ -6065,22 +6067,22 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText كارت، رصيدها',
-      many: '$countText كارت، رصيدها',
-      few: '$countText كروت، رصيدها',
-      two: 'كارتان، رصيدهما',
-      one: 'كارت واحد، رصيده',
-      zero: 'لا كروت',
+      other: '$countText بطاقة، رصيدها',
+      many: '$countText بطاقة، رصيدها',
+      few: '$countText بطاقات، رصيدها',
+      two: 'بطاقتان، رصيدهما',
+      one: 'بطاقة واحدة، رصيدها',
+      zero: 'لا بطاقات',
     );
     return '$_temp0';
   }
 
   @override
-  String get accounts_cardsBalanceOne => 'كارت واحد، رصيده';
+  String get accounts_cardsBalanceOne => 'بطاقة واحدة، رصيدها';
 
   @override
   String accounts_cardsBalanceExcluded(Object count, Object names) {
-    return '$count كروت، $names مش محسوبين';
+    return '$count بطاقات، $names غير محسوبة';
   }
 
   @override
@@ -6395,7 +6397,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accounts_cardsOwedSub =>
-      'اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي';
+      'المستحق عليك في البطاقات، دون البطاقات المستبعدة من الإجمالي';
 
   @override
   String get accounts_owedLabel => 'المستحق';
