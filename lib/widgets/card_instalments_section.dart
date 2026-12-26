@@ -1009,43 +1009,6 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       ),
     ];
 
-    // The two charges: rows of the costs card, in the same shape as the down
-    // payment above them - the name, the line that says when the money leaves,
-    // the amount on the value column, and a tap that opens the sheet. As chips
-    // under the card they read as an appendix to the form rather than as what
-    // the plan costs. They appear once there is a payment to charge them from,
-    // or once one is already set.
-    final chargeRows = <Widget>[
-      if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
-        EmberRow(
-          key: const Key('instalmentFee'),
-          icon: Icons.request_quote_outlined,
-          label: l10n.entry_row_extraFee,
-          sub: l10n.card_instalmentExtraFeeWhere,
-          value: _extraFeeValue > 0 ? money(_extraFeeValue) : null,
-          valueColor: cardColor,
-          accent: cardColor,
-          hugValue: true,
-          labelMaxLines: 2,
-          onTap: _openExtraFeeSheet,
-        ),
-        // The advance fees: paid today together with the down payment, and
-        // they do not reduce what is financed.
-        EmberRow(
-          key: const Key('instalmentAdvanceFee'),
-          icon: Icons.payments_outlined,
-          label: l10n.card_instalmentAdvanceFeeLabel,
-          sub: l10n.card_instalmentAdvanceFeeWhere,
-          value: _advanceFeeValue > 0 ? money(_advanceFeeValue) : null,
-          valueColor: cardColor,
-          accent: cardColor,
-          hugValue: true,
-          labelMaxLines: 2,
-          onTap: _openAdvanceFeeSheet,
-        ),
-      ],
-    ];
-
     final planRows = <Widget>[
       EmberRow(
         icon: Icons.notifications_outlined,
@@ -1081,6 +1044,23 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         // needed.
         size: MediaQuery.sizeOf(context).height < 720 ? 34 : 42,
         onTapAmount: () => setState(() => _showKeypad = true),
+        // The chips sit inside the amount card, above the date line, the way
+        // the transaction screen puts its fee chip.
+        underAmount: Wrap(spacing: 8, runSpacing: 6, children: [
+          EntryFeeChip(
+              key: const Key('instalmentFeeChip'),
+              amountText: _extraFeeText,
+              currency: currency,
+              accent: cardColor,
+              onTap: _openExtraFeeSheet),
+          EntryFeeChip(
+              key: const Key('instalmentAdvanceChip'),
+              label: l10n.card_instalmentAdvanceFeeLabel,
+              amountText: _advanceFeeText,
+              currency: currency,
+              accent: cardColor,
+              onTap: _openAdvanceFeeSheet),
+        ]),
       ),
       rows: const <Widget>[],
       extras: [
@@ -1088,7 +1068,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         EmberGroup(children: buying),
         const SizedBox(height: 16),
         _sectionLabel(l10n.card_instalmentSectionCosts),
-        EmberGroup(children: [...costs, ...chargeRows]),
+        EmberGroup(children: costs),
 
         if (_monthly > 0 && _hasCosts) ...[
           const SizedBox(height: 12),
@@ -1146,6 +1126,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
               compact: true,
+              ember: true,
               controller: _totalCtrl,
               onChanged: (_) => setState(() {}),
             )

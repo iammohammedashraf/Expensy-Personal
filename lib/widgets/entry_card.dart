@@ -243,6 +243,9 @@ class EntryAmountHero extends StatelessWidget {
   /// A control at the far end of the top line.
   final Widget? corner;
 
+  /// The line under the amount, inside the card: a fee chip, say.
+  final Widget? underAmount;
+
   final double size;
 
   const EntryAmountHero({
@@ -259,6 +262,7 @@ class EntryAmountHero extends StatelessWidget {
     this.onTapMeta,
     this.onTapCurrency,
     this.corner,
+    this.underAmount,
     this.size = 42,
   });
 
@@ -294,6 +298,7 @@ class EntryAmountHero extends StatelessWidget {
       corner: corner,
       meta: meta ?? '',
       onMetaTap: onTapMeta,
+      underAmount: underAmount,
       amount: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTapAmount,
