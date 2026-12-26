@@ -3428,6 +3428,7 @@
   },
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
+  "accountDetail_otherMovements": "Other movements",
   "accountDetail_filterAll": "All",
   "accountDetail_filterDw": "Money in / out",
   "accountDetail_search": "Search transactions",
