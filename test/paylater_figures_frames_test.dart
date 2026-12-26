@@ -17,13 +17,15 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
+import 'package:expensy/screens/card_detail_screen.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
 
-Widget _app(AppProvider app, String lang) =>
+Widget _app(AppProvider app, String lang,
+        [Widget home = const AccountsScreen()]) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
@@ -32,7 +34,7 @@ Widget _app(AppProvider app, String lang) =>
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
         theme: testTheme(),
-        home: const RepaintBoundary(key: shotKey, child: AccountsScreen()),
+        home: RepaintBoundary(key: shotKey, child: home),
       ),
     );
 
@@ -150,6 +152,27 @@ void main() {
         await settle(tester);
       }
       await captureFrame(tester, 'paylater-figures-$lang');
+
+      // The header and the face must call the same figure the same thing: the
+      // deck holds a paylater card, so its room is not credit in either place.
+      // The header and the paylater tile name the room left; the two credit
+      // cards keep their own word. Before this the header called the whole sum
+      // credit because a shop's facility was part of it.
+      expect(find.text(l10n.accounts_availableLabel.toUpperCase()),
+          findsNWidgets(2),
+          reason: 'the header and the Fawry tile');
+      // Both labels are the same word in English, so the count is the proof:
+      // two credit tiles say it, and the header is not a third.
+      expect(find.text(l10n.creditCard_availableCredit.toUpperCase()),
+          findsNWidgets(2),
+          reason: 'the two credit cards keep their own label');
+
+      await tester.pumpWidget(_app(app, lang, CardDetailScreen(account: fawry)));
+      await settle(tester);
+      expect(find.text(l10n.accounts_availableLabel), findsOneWidget,
+          reason: 'the card face agrees with the deck that opens it');
+      expect(find.text(l10n.creditCard_availableCredit), findsNothing);
+      await captureFrame(tester, 'paylater-face-$lang');
     });
   }
 }

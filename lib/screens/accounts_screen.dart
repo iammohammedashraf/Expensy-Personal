@@ -296,7 +296,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: _cardFigure(
-                          label: l10n.accounts_cardsAvailableLabel,
+                          label: app.countedCardsAreAllCredit
+                              ? l10n.accounts_cardsAvailableLabel
+                              : l10n.accounts_availableLabel,
                           value: _amt(app, app.totalCardsAvailable,
                               app.settings.currency),
                           color: Ember.income,
@@ -2309,7 +2311,10 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
         // balance under a credit label. 1.22.11.5.159.
         if (acc.showsCreditAvailable)
           stat(
-              l10n.creditCard_availableCredit.toUpperCase(),
+              (acc.isPaylater
+                      ? l10n.accounts_availableLabel
+                      : l10n.creditCard_availableCredit)
+                  .toUpperCase(),
               available == null
                   ? '-'
                   : _amt(app, available, acc.currency)),
@@ -2632,7 +2637,9 @@ class _RealWorldCard extends StatelessWidget {
                         if (acc.showsCreditAvailable)
                           Expanded(
                             child: _faceFigure(
-                              label: l10n.creditCard_availableCredit,
+                              label: acc.isPaylater
+                                  ? l10n.accounts_availableLabel
+                                  : l10n.creditCard_availableCredit,
                               value: _amt(app, app.cardAvailable(acc)!, acc.currency),
                               end: true,
                             ),

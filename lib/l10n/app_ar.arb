@@ -2071,6 +2071,7 @@
   "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{countText} كروت}}",
   "accounts_cardsOwedLabel": "عليك",
   "accounts_cardsAvailableLabel": "المتاح من الحد",
+  "accounts_availableLabel": "المتاح",
   "accounts_cardsCounted": "{count, plural, zero{لا كروت} one{كارت واحد} two{كارتان} few{{countText} كروت} many{{countText} كارت} other{{countText} كارت}}",
   "accounts_cardsExcluded": "{count, plural, zero{لا كروت} one{كارت واحد، {names} مش محسوب} two{كارتان، {names} مش محسوبين} few{{countText} كروت، {names} مش محسوبين} many{{countText} كارت، {names} مش محسوبين} other{{countText} كارت، {names} مش محسوبين}}",
   "accounts_cardDueLine": "الاستحقاق يوم {day} · {amount}",

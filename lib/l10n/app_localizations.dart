@@ -10123,6 +10123,12 @@ abstract class AppLocalizations {
   /// **'Credit available'**
   String get accounts_cardsAvailableLabel;
 
+  /// The room left on a facility that is not a credit card - a paylater card owes a shop, not a bank
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get accounts_availableLabel;
+
   /// Cards tab, under the two figures
   ///
   /// In en, this message translates to:
