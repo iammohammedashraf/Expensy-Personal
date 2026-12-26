@@ -269,3 +269,13 @@ defects are carried in the next build rather than dropped.
 **A fourth lesson: a verdict is only as good as the findings it is willing to raise.** Pull request 62, head ad2fa7e6, changed `account_detail_screen.dart` with no test behind it. The reviewer read the whole diff, wrote "No relevant tests" in its own guide table, raised nothing, and the gate published green. That is not the reviewer being generous; it is a hole. A code change with no test is the kind of thing this gate exists to catch, and tonight it looked straight at it and shrugged.
 
 The rule, which takes effect after the build rather than during a stack: `No relevant tests` on a change under `lib/` is a finding, not a note, and it carries an id and a disposition like any other. It is a change to the reviewer's instructions and it goes in its own pull request, in the stricter direction, which is the direction the owner has already ruled for.
+
+**A fifth lesson: the frame is a gate, and the verdict is not.** On the night of 25-26 December a green verdict on `account_detail_screen.dart` missed three things in a row, each of which a rendered frame caught in seconds:
+
+- a heading printed twice, after a merge moved a section label;
+- four borrowed localization keys that read as headings and, in Arabic, as commands ("ساهم · الخميس ٢٥ ديسمبر" - "contribute!" where a past event belongs);
+- a period total that dropped the transfer leg, so the three figures beside it did not add up to the number above them.
+
+The reviewer read every one of those diffs whole. Not badly - it is that a green check answers "did anything in this diff look wrong to a model", and none of these three looks wrong line by line. They look wrong on the screen.
+
+The rule: a change to what a screen shows is not finished on a green verdict. It carries a frame of the rendered screen, taken from the head that will merge, and the numbers on that frame are read by eye against the numbers the change claims to move. The verdict is a filter, not a proof; the frame is the proof.
