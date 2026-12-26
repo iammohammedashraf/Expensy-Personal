@@ -295,3 +295,7 @@ Pull request 76 is the case. Its head d2e446b was reviewed, the gate raised a fi
 **The rule.** A head opens on the head you want measured. The clean shape is a draft pull request opened on the first head, fixes pushed while it is a draft, then marked ready: `ready_for_review` is a trigger, so it fires once, on the final head, on the same pull request, and the number stays. Closing and reopening also works and leaves a dead number behind - it is a fallback, not the habit.
 
 **Why it is written down.** The gate's silence looked like slowness and was a missing event. Anyone reading a `NOT-RUN` status should check how the head arrived before assuming the reviewer is behind.
+
+**The margin, which is the part worth keeping.** Pull request 77 was pushed at 07:26:56, its preview started at 07:27:24 - preview runs on a push, the reviewer does not - the pull request opened at 07:36:03, the reviewer finished at 07:36:50 and its verdict was published at 07:37:04, the preview completed green at 07:43:13, and the merge landed at 07:43:42. Twenty-nine seconds behind the preview.
+
+It was green, so nothing came of it. But twenty-nine seconds is not a margin: a preview a minute slower would have carried a suite the reviewer cannot see into main and into a release. On this class of defect the preview is not a formality to run alongside the merge - it is the whole gate, and the reviewer's green says nothing about it.
